@@ -437,13 +437,16 @@ void Mem_Stats_f (void);
 #define Mem_Check() _Mem_Check( __FILE__, __LINE__ )
 
 //
-// filesystem_engine.c [FWGS, 05.04.26]
+// filesystem_engine.c
 //
 void FS_Init (void);
 void FS_Shutdown (void);
 void *FS_GetNativeObject (const char *obj);
 int FS_Close (file_t *file);
-search_t *FS_Search (const char *pattern, int caseinsensitive, int gamedironly)
+
+// [FWGS, 01.12.26]
+/*search_t *FS_Search (const char *pattern, int caseinsensitive, int gamedironly)*/
+search_t *FS_Search (const char *pattern, int caseinsensitive, int search_flags)
 MALLOC_LIKE (_Mem_Free, 1) WARN_UNUSED_RESULT;
 file_t *FS_Open (const char *filepath, const char *mode, qboolean gamedironly)
 MALLOC_LIKE (FS_Close, 1) WARN_UNUSED_RESULT;
@@ -768,9 +771,10 @@ int COM_SizeofResourceList (resource_t *pList, resourceinfo_t *ri);
 int CSCR_LoadDefaultCVars (const char *scriptfilename);
 
 //
-// hpak.c
+// hpak.c [FWGS, 01.12.26]
 //
 const char *COM_ResourceTypeFromIndex (int index);
+qboolean COM_ResourceTypeSupported (int type);
 
 // [FWGS, 01.10.26]
 const char *COM_DownloadCachePath (char *buf, size_t size, const char *path, qboolean incomplete);

@@ -591,7 +591,6 @@ static int CL_DriftInterpolationAmount (int goal)
 		}
 
 	// [FWGS, 01.10.26]
-	/*int	msec = cl.local.interp_amount * 1000.0f;*/
 	int	msec = Q_rint (cl.local.interp_amount * 1000.0f);
 	msec = bound (0, msec, 100);
 
@@ -638,7 +637,6 @@ static void CL_ComputeClientInterpolationAmount (usercmd_t *cmd)
 
 	// [FWGS, 01.10.26]
 	interpolation_time = bound (min_interp, interpolation_time, max_interp);
-	/*cmd->lerp_msec = CL_DriftInterpolationAmount (interpolation_time * 1000);*/
 	cmd->lerp_msec = CL_DriftInterpolationAmount (Q_rint (interpolation_time * 1000.0f));
 	}
 
@@ -894,7 +892,7 @@ static void CL_CreateCmd (void)
 	input_override = 0;
 
 	// fix rounding error and framerate depending player move
-	double accurate_ms = host.frametime * 1000;
+	double	accurate_ms = host.frametime * 1000;
 	ms = (int)accurate_ms;
 	cl.frametime_remainder += accurate_ms - ms;		// accumulate rounding error each frame
 
@@ -968,15 +966,15 @@ static void CL_CreateCmd (void)
 	CL_PredictMovement (false);
 	}
 
-// [FWGS, 01.12.24]
 void CL_WriteUsercmd (connprotocol_t proto, sizebuf_t *msg, int from, int to)
 	{
 	const usercmd_t	nullcmd = { 0 };
 	const usercmd_t	*f;
 	usercmd_t	*t;
 
-	Assert ((from == -1) || ((from >= 0) && (from < MULTIPLAYER_BACKUP)));
-	Assert ((to >= 0) && (to < MULTIPLAYER_BACKUP));
+	// [FWGS, 01.12.26]
+	/*Assert ((from == -1) || ((from >= 0) && (from < MULTIPLAYER_BACKUP)));
+	Assert ((to >= 0) && (to < MULTIPLAYER_BACKUP));*/
 
 	f = (from == -1) ? &nullcmd : &cl.commands[from].cmd;
 	t = &cl.commands[to].cmd;
@@ -1277,7 +1275,6 @@ CL_Quit_f [FWGS, 01.10.26]
 void CL_Quit_f (void)
 	{
 	CL_Disconnect ();
-	/*Sys_Quit ("command");*/
 	Sys_Quit (Cmd_Argc () > 1 ? Cmd_Argv (1) : "command");
 	}
 
@@ -2100,8 +2097,10 @@ static void CL_QueryServer_f (void)
 		return;
 		}
 
+	// [FWGS, 01.12.26]
 	if (adr.port == 0)
-		adr.port = PORT_SERVER;
+		/*adr.port = PORT_SERVER;*/
+		adr.port = MSG_BigShort (PORT_SERVER);
 
 	if (!CL_StringToProtocol (Cmd_Argv (2), &proto))
 		return;
@@ -2260,8 +2259,8 @@ Handle a reply from a info
 static void CL_ParseStatusMessage (netadr_t from, sizebuf_t *msg)
 	{
 	static char	infostring[512 + 8];
-	char		*s = MSG_ReadString (msg);
-	int			numcl, maxcl, i;
+	char	*s = MSG_ReadString (msg);
+	int		numcl, maxcl, i;
 
 	if (!Info_IsValid (s))
 		return;
@@ -2542,7 +2541,7 @@ static void CL_NetRequestChallenge (netadr_t from, sizebuf_t *msg)
 		{
 		net_request_t	*nr = &clgame.net_requests[i];
 
-		if (!nr->pfnFunc || nr->resp.type == NETAPI_REQUEST_PING)
+		if (!nr->pfnFunc || (nr->resp.type == NETAPI_REQUEST_PING))
 			continue;
 
 		if (nr->challenge != -1)
@@ -2621,9 +2620,9 @@ static void CL_NetRequestRules (netadr_t from, sizebuf_t *msg)
 	MSG_SeekToBit (msg, (sizeof (uint32_t) + sizeof (uint8_t)) << 3, SEEK_SET);
 
 	int	count = MSG_ReadShort (msg);
-
 	s[0] = 0;
-	for (int i = 0; i < count && !MSG_CheckOverflow (msg); i++)
+
+	for (int i = 0; (i < count) && !MSG_CheckOverflow (msg); i++)
 		{
 		string	key;
 
@@ -2846,11 +2845,11 @@ static void CL_ClientConnect (connprotocol_t proto, const char *c, netadr_t from
 		// [FWGS, 01.07.26]
 		if (cls.netchan_pending_cookie != 0)
 			{
-			int server_extensions = Q_atoi (Info_ValueForKey (Cmd_Argv (1), "ext"));
+			int	server_extensions = Q_atoi (Info_ValueForKey (Cmd_Argv (1), "ext"));
 
 			if (FBitSet (server_extensions, NET_EXT_NETCHAN_COOKIE))
 				{
-				const char *cookie_str = Info_ValueForKey (Cmd_Argv (1), "cookie");
+				const char	*cookie_str = Info_ValueForKey (Cmd_Argv (1), "cookie");
 
 				if (Q_strlen (cookie_str) != 16)
 					{
@@ -2966,7 +2965,7 @@ static void CL_ErrorMsg (const char *c, const char *args, netadr_t from, sizebuf
 
 	if ((msg != NULL) && !Q_strcmp (c, S2C_ERRORMSG))
 		{
-		const char *s = MSG_ReadString (msg);
+		const char	*s = MSG_ReadString (msg);
 		Q_snprintf (formatted_msg, sizeof (formatted_msg), "^3Server message^7\n%s", s);
 		}
 	else if (c[0] == S2C_GOLDSRC_REJECT)
@@ -3679,7 +3678,7 @@ static qboolean CL_ShouldRescanFilesystem (void)
 		{
 		if (res->type == t_generic)
 			{
-			const char *ext = COM_FileExtension (res->szFileName);
+			const char	*ext = COM_FileExtension (res->szFileName);
 			if (!g_fsapi.IsArchiveExtensionSupported (ext, IAES_ONLY_REAL_ARCHIVES))
 				continue;
 
@@ -3695,7 +3694,6 @@ static qboolean CL_ShouldRescanFilesystem (void)
 	return retval;
 	}
 
-// [FWGS, 01.03.25]
 qboolean CL_PrecacheResources (void)
 	{
 	resource_t	*pRes;
@@ -3714,6 +3712,11 @@ qboolean CL_PrecacheResources (void)
 			continue;
 
 		cl.models[pRes->nIndex] = Mod_LoadWorld (pRes->szFileName, true);
+
+		// [FWGS, 01.12.26]
+		if (!cl.models[pRes->nIndex])
+			return false;
+
 		SetBits (pRes->ucFlags, RES_PRECACHED);
 		cl.nummodels = 1;
 		break;
@@ -4074,12 +4077,6 @@ static void CL_InitLocal (void)
 		"query server info from console");
 
 	// [FWGS, 01.10.26]
-	/*Cmd_AddCommand ("cd", CL_PlayCDTrack_f,
-		"Play cd-track (not real cd-player of course)");
-	Cmd_AddCommand ("mp3", CL_PlayCDTrack_f,
-		"Play mp3-track (based on virtual cd-player)");
-	Cmd_AddCommand ("waveplaylen", CL_WavePlayLen_f,
-		"Get approximate length of wave file");*/
 	Cmd_AddCommand ("cd", CL_CD_f,
 		"Play cd-track (not real cd-player of course)");
 	Cmd_AddCommand ("mp3", CL_MP3_f,

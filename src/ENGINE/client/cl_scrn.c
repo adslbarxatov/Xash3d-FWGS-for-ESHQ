@@ -493,7 +493,7 @@ static qboolean SCR_DrawPlaque (void)
 	{
 	if ((cl_allow_levelshots.value && !cls.changelevel) || cl.background)
 		{
-		int levelshot = ref.dllFuncs.GL_LoadTexture (cl_levelshot_name.string, NULL, 0, TF_IMAGE);
+		int	levelshot = ref.dllFuncs.GL_LoadTexture (cl_levelshot_name.string, NULL, 0, TF_IMAGE);
 		ref.dllFuncs.GL_SetRenderMode (kRenderNormal);
 		ref.dllFuncs.R_DrawStretchPic (0, 0, refState.width, refState.height, 0, 0, 1, 1, levelshot);
 		if (!cl.background)
@@ -584,10 +584,10 @@ void SCR_DirtyScreen (void)
 // [FWGS, 01.12.24]
 static void R_DrawTileClear (int texnum, int x, int y, int w, int h, float tw, float th)
 	{
-	float s1 = x / tw;
-	float t1 = y / th;
-	float s2 = (x + w) / tw;
-	float t2 = (y + h) / th;
+	float	s1 = x / tw;
+	float	t1 = y / th;
+	float	s2 = (x + w) / tw;
+	float	t2 = (y + h) / th;
 
 	ref.dllFuncs.GL_SetRenderMode (kRenderNormal);
 	ref.dllFuncs.Color4ub (255, 255, 255, 255);
@@ -831,7 +831,7 @@ static void SCR_InstallParticlePalette (void)
 // [FWGS, 01.12.24]
 int SCR_LoadPauseIcon (void)
 	{
-	int texnum = 0;
+	int	texnum = 0;
 
 	if (FS_FileExists ("gfx/paused.lmp", false))
 		texnum = ref.dllFuncs.GL_LoadTexture ("gfx/paused.lmp", NULL, 0, TF_IMAGE | TF_ALLOW_NEAREST);
@@ -923,11 +923,14 @@ void SCR_VidInit (void)
 		gameui.globals->scrHeight = refState.height;
 		}
 	
+	// [FWGS, 01.12.26] FIXME: while the engine uses clgame.scrInfo for its 2D drawing, call this here.
+	// Remove when clgame.scrInfo is refactored out
+	CL_GetScreenInfo (NULL);
+
 	// [FWGS, 01.11.26] notify vgui about screen size change
 	if (clgame.hInstance)
 		// do not pass client library here, it's only passed once after loading
 		VGui_Startup (NULL, refState.width, refState.height);
-		/*VGui_Startup (refState.width, refState.height);*/
 
 	CL_ClearSpriteTextures ();	// now all hud sprites are invalid
 

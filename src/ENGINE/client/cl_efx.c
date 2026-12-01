@@ -44,28 +44,17 @@ find nearest color in particle palette
 ***/
 short GAME_EXPORT R_LookupColor (byte r, byte g, byte b)
 	{
-	/*int	i, best;
-	float	diff, bestdiff;
-	float	rf, gf, bf;*/
-	float bestdiff = 999999;
-	int best = -1;
+	float	bestdiff = 999999;
+	int		best = -1;
 
-	/*bestdiff = 999999;
-	best = -1;
-
-	for (i = 0; i < 256; i++)*/
 	for (int i = 0; i < 256; i++)
 		{
-		/*rf = r - clgame.palette[i].r;
-		gf = g - clgame.palette[i].g;
-		bf = b - clgame.palette[i].b;*/
-		float rf = r - clgame.palette[i].r;
-		float gf = g - clgame.palette[i].g;
-		float bf = b - clgame.palette[i].b;
+		float	rf = r - clgame.palette[i].r;
+		float	gf = g - clgame.palette[i].g;
+		float	bf = b - clgame.palette[i].b;
 
 		// convert color to monochrome
-		/*diff = rf * (rf * 0.2f) + gf * (gf * 0.5f) + bf * (bf * 0.3f);*/
-		float diff = rf * (rf * 0.2f) + gf * (gf * 0.5f) + bf * (bf * 0.3f);
+		float	diff = rf * (rf * 0.2f) + gf * (gf * 0.5f) + bf * (bf * 0.3f);
 		if (diff < bestdiff)
 			{
 			bestdiff = diff;
@@ -96,13 +85,10 @@ CL_InitParticles [FWGS, 01.07.26]
 ***/
 void CL_InitParticles (void)
 	{
-	/*int	i;*/
-
 	cl_particles = Mem_Calloc (cls.mempool, sizeof (particle_t) * GI->max_particles);
 	CL_ClearParticles ();
 
 	// this is used for EF_BRIGHTFIELD
-	/*for (i = 0; i < NUMVERTEXNORMALS; i++)*/
 	for (int i = 0; i < NUMVERTEXNORMALS; i++)
 		{
 		cl_avelocities[i][0] = COM_RandomFloat (0.0f, 2.55f);
@@ -122,8 +108,6 @@ CL_ClearParticles [FWGS, 01.07.26]
 ***/
 void CL_ClearParticles (void)
 	{
-	/*int	i;*/
-
 	if (!cl_particles)
 		return;
 
@@ -131,7 +115,6 @@ void CL_ClearParticles (void)
 	cl_active_particles = NULL;
 	cl_active_tracers = NULL;
 
-	/*for (i = 0; i < GI->max_particles - 1; i++)*/
 	for (int i = 0; i < GI->max_particles - 1; i++)
 		cl_particles[i].next = &cl_particles[i + 1];
 
@@ -159,7 +142,7 @@ unconditionally give new particle pointer from cl_free_particles
 ***/
 particle_t *CL_AllocParticleFast (void)
 	{
-	particle_t *p = NULL;
+	particle_t	*p = NULL;
 
 	if (cl_free_particles)
 		{
@@ -179,7 +162,7 @@ can return NULL if particles is out
 ***/
 particle_t *GAME_EXPORT R_AllocParticle (void (*callback)(particle_t *, float))
 	{
-	particle_t *p;
+	particle_t	*p;
 
 	if (!cl_draw_particles.value)
 		return NULL;
@@ -233,7 +216,7 @@ can return NULL if particles is out
 ***/
 static particle_t *R_AllocTracer (const vec3_t org, const vec3_t vel, float life)
 	{
-	particle_t *p;
+	particle_t	*p;
 
 	if (!cl_draw_tracers.value)
 		return NULL;
@@ -276,9 +259,9 @@ static particle_t *R_AllocTracer (const vec3_t org, const vec3_t vel, float life
 VIEWBEAMS MANAGEMENT [FWGS, 01.12.24]
 ==============================================================
 ***/
-static BEAM *cl_active_beams;
-static BEAM *cl_free_beams;
-static BEAM *cl_viewbeams = NULL;	// beams pool
+static BEAM	*cl_active_beams;
+static BEAM	*cl_free_beams;
+static BEAM	*cl_viewbeams = NULL;	// beams pool
 
 /***
 ==============================================================
@@ -309,7 +292,7 @@ R_BeamAlloc
 ***/
 static BEAM *R_BeamAlloc (void)
 	{
-	BEAM *pBeam;
+	BEAM	*pBeam;
 
 	if (!cl_free_beams)
 		return NULL;
@@ -357,8 +340,6 @@ CL_ClearViewBeams [FWGS, 01.07.26]
 ***/
 void CL_ClearViewBeams (void)
 	{
-	/*int	i;*/
-
 	if (!cl_viewbeams)
 		return;
 
@@ -366,7 +347,6 @@ void CL_ClearViewBeams (void)
 	cl_free_beams = cl_viewbeams;
 	cl_active_beams = NULL;
 
-	/*for (i = 0; i < GI->max_beams - 1; i++)*/
 	for (int i = 0; i < GI->max_beams - 1; i++)
 		cl_viewbeams[i].next = &cl_viewbeams[i + 1];
 
@@ -397,6 +377,7 @@ cl_entity_t *R_BeamGetEntity (int index)
 	{
 	if (index < 0)
 		return clgame.dllFuncs.pfnGetUserEntity (BEAMENT_ENTITY (-index));
+
 	return CL_GetEntityByIndex (BEAMENT_ENTITY (index));
 	}
 
@@ -407,17 +388,16 @@ CL_KillDeadBeams [FWGS, 01.07.26]
 ***/
 void CL_KillDeadBeams (cl_entity_t *pDeadEntity)
 	{
-	BEAM *pbeam;
-	BEAM *pnewlist;
-	BEAM *pnext;
-	particle_t *pHead;	// build a new list to replace cl_active_beams
+	BEAM	*pbeam;
+	BEAM	*pnewlist;
+	BEAM	*pnext;
+	particle_t	*pHead;	// build a new list to replace cl_active_beams
 
 	pbeam = cl_active_beams;	// old list
 	pnewlist = NULL;			// new list
 
 	while (pbeam)
 		{
-		/*cl_entity_t *beament;*/
 		pnext = pbeam->next;
 
 		// link into new list
@@ -471,19 +451,14 @@ Optimized version of pointfile - use beams instead of particles
 ***/
 void CL_ReadLineFile_f (void)
 	{
-	/*byte	*afile;
-	char	*pfile;*/
 	vec3_t	p1, p2;
-	/*int		count, modelIndex;*/
 	int		modelIndex;
 	char	filename[MAX_QPATH];
-	/*model_t	*model;*/
 	string	token;
 
 	Q_snprintf (filename, sizeof (filename), "maps/%s.lin", clgame.mapname);
 	
-	/*afile = FS_LoadFile (filename, NULL, false);*/
-	byte *afile = FS_LoadFile (filename, NULL, false);
+	byte	*afile = FS_LoadFile (filename, NULL, false);
 	if (!afile)
 		{
 		Con_Printf (S_ERROR "couldn't open %s\n", filename);
@@ -492,29 +467,30 @@ void CL_ReadLineFile_f (void)
 
 	Con_Printf ("Reading %s...\n", filename);
 
-	/*count = 0;
-	pfile = (char *)afile;
-	model = CL_LoadModel (DEFAULT_LASERBEAM_PATH, &modelIndex);*/
-	int count = 0;
-	char *pfile = (char *)afile;
-	model_t *model = CL_LoadModel (DEFAULT_LASERBEAM_PATH, &modelIndex);
+	int		count = 0;
+	char	*pfile = (char *)afile;
+	model_t	*model = CL_LoadModel (DEFAULT_LASERBEAM_PATH, &modelIndex);
 
 	while (1)
 		{
 		pfile = COM_ParseFile (pfile, token, sizeof (token));
-		if (!pfile) break;
+		if (!pfile)
+			break;
 		p1[0] = Q_atof (token);
 
 		pfile = COM_ParseFile (pfile, token, sizeof (token));
-		if (!pfile) break;
+		if (!pfile)
+			break;
 		p1[1] = Q_atof (token);
 
 		pfile = COM_ParseFile (pfile, token, sizeof (token));
-		if (!pfile) break;
+		if (!pfile)
+			break;
 		p1[2] = Q_atof (token);
 
 		pfile = COM_ParseFile (pfile, token, sizeof (token));
-		if (!pfile) break;
+		if (!pfile)
+			break;
 
 		if (token[0] != '-')
 			{
@@ -523,15 +499,18 @@ void CL_ReadLineFile_f (void)
 			}
 
 		pfile = COM_ParseFile (pfile, token, sizeof (token));
-		if (!pfile) break;
+		if (!pfile)
+			break;
 		p2[0] = Q_atof (token);
 
 		pfile = COM_ParseFile (pfile, token, sizeof (token));
-		if (!pfile) break;
+		if (!pfile)
+			break;
 		p2[1] = Q_atof (token);
 
 		pfile = COM_ParseFile (pfile, token, sizeof (token));
-		if (!pfile) break;
+		if (!pfile)
+			break;
 		p2[2] = Q_atof (token);
 
 		count++;
@@ -540,15 +519,19 @@ void CL_ReadLineFile_f (void)
 			{
 			if (!model || model->type != mod_sprite)
 				Con_Printf (S_ERROR "failed to load \"%s\"!\n", DEFAULT_LASERBEAM_PATH);
-			else Con_Printf (S_ERROR "not enough free beams!\n");
+			else
+				Con_Printf (S_ERROR "not enough free beams!\n");
+
 			break;
 			}
 		}
 
 	Mem_Free (afile);
 
-	if (count) Con_Printf ("%i lines read\n", count);
-	else Con_Printf ("map %s has no leaks!\n", clgame.mapname);
+	if (count)
+		Con_Printf ("%i lines read\n", count);
+	else
+		Con_Printf ("map %s has no leaks!\n", clgame.mapname);
 	}
 
 /***
@@ -575,7 +558,7 @@ generic function. all beams must be passed through this
 static void R_BeamSetup (BEAM *pbeam, vec3_t start, vec3_t end, int modelIndex, float life, float width,
 	float amplitude, float brightness, float speed)
 	{
-	model_t *sprite = CL_ModelHandle (modelIndex);
+	model_t	*sprite = CL_ModelHandle (modelIndex);
 
 	if (!sprite)
 		return;
@@ -615,7 +598,8 @@ Check for expired beams
 ***/
 static qboolean CL_BeamAttemptToDie (BEAM *pBeam)
 	{
-	Assert (pBeam != NULL);
+	// [FWGS, 01.12.26]
+	/*Assert (pBeam != NULL);*/
 
 	// premanent beams never die automatically
 	if (FBitSet (pBeam->flags, FBEAM_FOREVER))
@@ -644,7 +628,7 @@ and all particle trails (if this is a beamfollow)
 ***/
 void GAME_EXPORT R_BeamKill (int deadEntity)
 	{
-	BEAM *beam;
+	BEAM	*beam;
 
 	for (beam = cl_active_beams; beam; beam = beam->next)
 		{
@@ -702,6 +686,7 @@ void CL_ParseViewBeam (sizebuf_t *msg, int beamType)
 					start[1] = MSG_ReadCoord (msg);
 					start[2] = MSG_ReadCoord (msg);
 					}
+
 				end[0] = MSG_ReadCoord (msg);
 				end[1] = MSG_ReadCoord (msg);
 				end[2] = MSG_ReadCoord (msg);
@@ -837,7 +822,7 @@ BEAM *GAME_EXPORT R_BeamEnts (int startEnt, int endEnt, int modelIndex, float li
 	mod = CL_ModelHandle (modelIndex);
 
 	// need a valid model
-	if (!mod || mod->type != mod_sprite)
+	if (!mod || (mod->type != mod_sprite))
 		return NULL;
 
 	start = R_BeamGetEntity (startEnt);
@@ -847,15 +832,17 @@ BEAM *GAME_EXPORT R_BeamEnts (int startEnt, int endEnt, int modelIndex, float li
 		return NULL;
 
 	// don't start temporary beams out of the PVS
-	if (life != 0 && (!start->model || !end->model))
+	if ((life != 0) && (!start->model || !end->model))
 		return NULL;
 
 	pbeam = R_BeamLightning (vec3_origin, vec3_origin, modelIndex, life, width, amplitude, brightness, speed);
-	if (!pbeam) return NULL;
+	if (!pbeam)
+		return NULL;
 
 	pbeam->type = TE_BEAMPOINTS;
 	SetBits (pbeam->flags, FBEAM_STARTENTITY | FBEAM_ENDENTITY);
-	if (life == 0) SetBits (pbeam->flags, FBEAM_FOREVER);
+	if (life == 0)
+		SetBits (pbeam->flags, FBEAM_FOREVER);
 
 	pbeam->startEntity = startEnt;
 	pbeam->endEntity = endEnt;
@@ -868,7 +855,7 @@ BEAM *GAME_EXPORT R_BeamEnts (int startEnt, int endEnt, int modelIndex, float li
 // [FWGS, 01.05.26]
 static qboolean R_BeamVisible (const vec3_t start, const vec3_t end)
 	{
-	vec3_t mins, maxs;
+	vec3_t	mins, maxs;
 
 	for (int i = 0; i < 3; i++)
 		{
@@ -901,7 +888,7 @@ Create beam between two points
 BEAM *GAME_EXPORT R_BeamPoints (vec3_t start, vec3_t end, int modelIndex, float life, float width, float amplitude,
 	float brightness, float speed, int startFrame, float framerate, float r, float g, float b)
 	{
-	BEAM *pbeam;
+	BEAM	*pbeam;
 
 	// [FWGS, 01.05.26]
 	if ((life != 0) && !R_BeamVisible (start, end))
@@ -917,7 +904,8 @@ BEAM *GAME_EXPORT R_BeamPoints (vec3_t start, vec3_t end, int modelIndex, float 
 		return NULL;
 
 	R_BeamSetup (pbeam, start, end, modelIndex, life, width, amplitude, brightness, speed);
-	if (life == 0) SetBits (pbeam->flags, FBEAM_FOREVER);
+	if (life == 0)
+		SetBits (pbeam->flags, FBEAM_FOREVER);
 
 	R_BeamSetAttributes (pbeam, r, g, b, framerate, startFrame);
 
@@ -934,7 +922,7 @@ Create beam cicrle
 BEAM *GAME_EXPORT R_BeamCirclePoints (int type, vec3_t start, vec3_t end, int modelIndex, float life, float width,
 	float amplitude, float brightness, float speed, int startFrame, float framerate, float r, float g, float b)
 	{
-	BEAM *pbeam = R_BeamLightning (start, end, modelIndex, life, width, amplitude, brightness, speed);
+	BEAM	*pbeam = R_BeamLightning (start, end, modelIndex, life, width, amplitude, brightness, speed);
 
 	if (!pbeam)
 		return NULL;
@@ -958,8 +946,8 @@ Create beam between entity and point
 BEAM *GAME_EXPORT R_BeamEntPoint (int startEnt, vec3_t end, int modelIndex, float life, float width, float amplitude,
 	float brightness, float speed, int startFrame, float framerate, float r, float g, float b)
 	{
-	BEAM *pbeam;
-	cl_entity_t *start;
+	BEAM	*pbeam;
+	cl_entity_t	*start;
 
 	start = R_BeamGetEntity (startEnt);
 
@@ -1002,8 +990,8 @@ Create beam between two ents
 BEAM *GAME_EXPORT R_BeamRing (int startEnt, int endEnt, int modelIndex, float life, float width, float amplitude,
 	float brightness, float speed, int startFrame, float framerate, float r, float g, float b)
 	{
-	BEAM *pbeam;
-	cl_entity_t *start, *end;
+	BEAM	*pbeam;
+	cl_entity_t	*start, *end;
 
 	start = R_BeamGetEntity (startEnt);
 	end = R_BeamGetEntity (endEnt);
@@ -1015,12 +1003,14 @@ BEAM *GAME_EXPORT R_BeamRing (int startEnt, int endEnt, int modelIndex, float li
 		return NULL;
 
 	pbeam = R_BeamLightning (vec3_origin, vec3_origin, modelIndex, life, width, amplitude, brightness, speed);
-	if (!pbeam) return NULL;
+	if (!pbeam)
+		return NULL;
 
 	pbeam->type = TE_BEAMRING;
 	SetBits (pbeam->flags, FBEAM_STARTENTITY | FBEAM_ENDENTITY);
 	if (life == 0)
 		SetBits (pbeam->flags, FBEAM_FOREVER);
+
 	pbeam->startEntity = startEnt;
 	pbeam->endEntity = endEnt;
 
@@ -1039,7 +1029,7 @@ Create beam following with entity
 BEAM *GAME_EXPORT R_BeamFollow (int startEnt, int modelIndex, float life, float width, float r, float g,
 	float b, float brightness)
 	{
-	BEAM *pbeam = R_BeamAlloc ();
+	BEAM	*pbeam = R_BeamAlloc ();
 
 	if (!pbeam)
 		return NULL;
@@ -1059,7 +1049,6 @@ BEAM *GAME_EXPORT R_BeamFollow (int startEnt, int modelIndex, float life, float 
 	return pbeam;
 	}
 
-
 /***
 ==============
 R_BeamLightning
@@ -1070,7 +1059,7 @@ template for new beams
 BEAM *GAME_EXPORT R_BeamLightning (vec3_t start, vec3_t end, int modelIndex, float life, float width,
 	float amplitude, float brightness, float speed)
 	{
-	BEAM *pbeam = R_BeamAlloc ();
+	BEAM	*pbeam = R_BeamAlloc ();
 
 	if (!pbeam)
 		return NULL;
@@ -1093,31 +1082,22 @@ set EF_BRIGHTFIELD effect
 ***/
 void GAME_EXPORT R_EntityParticles (cl_entity_t *ent)
 	{
-	/*float		angle;
-	float		sr, sp, sy, cr, cp, cy;
-	vec3_t		forward;
-	particle_t	*p;
-	int			i;
-
-	for (i = 0; i < NUMVERTEXNORMALS; i++)*/
 	for (int i = 0; i < NUMVERTEXNORMALS; i++)
 		{
-		/*p = R_AllocParticle (NULL);*/
-		particle_t *p = R_AllocParticle (NULL);
+		particle_t	*p = R_AllocParticle (NULL);
 		if (!p)
 			return;
 
-		/*angle = cl.time * cl_avelocities[i][0];*/
-		float sr, sp, sy, cr, cp, cy;
-		float angle = cl.time * cl_avelocities[i][0];
+		float	sr, sp, sy, cr, cp, cy;
+		float	angle = cl.time * cl_avelocities[i][0];
+
 		SinCos (angle, &sy, &cy);
 		angle = cl.time * cl_avelocities[i][1];
 		SinCos (angle, &sp, &cp);
 		angle = cl.time * cl_avelocities[i][2];
 		SinCos (angle, &sr, &cr);
 
-		/*VectorSet (forward, cp * cy, cp * sy, -sp);*/
-		vec3_t forward = { cp * cy, cp * sy, -sp };
+		vec3_t	forward = { cp * cy, cp * sy, -sp };
 
 		p->die = cl.time + 0.001f;
 		p->color = 111;	// yellow
@@ -1133,14 +1113,9 @@ R_ParticleExplosion [FWGS, 01.07.26]
 ***/
 void GAME_EXPORT R_ParticleExplosion (const vec3_t org)
 	{
-	/*particle_t *p;
-	int		i, j;
-
-	for (i = 0; i < 1024; i++)*/
 	for (int i = 0; i < 1024; i++)
 		{
-		/*p = R_AllocParticle (NULL);*/
-		particle_t *p = R_AllocParticle (NULL);
+		particle_t	*p = R_AllocParticle (NULL);
 		if (!p)
 			return;
 
@@ -1148,7 +1123,6 @@ void GAME_EXPORT R_ParticleExplosion (const vec3_t org)
 		p->ramp = COM_RandomLong (0, 3);
 		p->color = ramp1[0];
 
-		/*for (j = 0; j < 3; j++)*/
 		for (int j = 0; j < 3; j++)
 			{
 			p->org[j] = org[j] + COM_RandomFloat (-16.0f, 16.0f);
@@ -1169,19 +1143,12 @@ R_ParticleExplosion2 [FWGS, 01.07.26]
 ***/
 void GAME_EXPORT R_ParticleExplosion2 (const vec3_t org, int colorStart, int colorLength)
 	{
-	/*int			i, j;
-	int			colorMod = 0, packedColor;
-	particle_t	*p;
+	int	colorMod = 0;
+	int	packedColor = Host_IsQuakeCompatible () ? 255 : 0;	// use old code for blob particles
 
-	packedColor = Host_IsQuakeCompatible () ? 255 : 0;	// use old code for blob particles*/
-	int colorMod = 0;
-	int packedColor = Host_IsQuakeCompatible () ? 255 : 0;	// use old code for blob particles
-
-	/*for (i = 0; i < 512; i++)*/
 	for (int i = 0; i < 512; i++)
 		{
-		/*p = R_AllocParticle (NULL);*/
-		particle_t *p = R_AllocParticle (NULL);
+		particle_t	*p = R_AllocParticle (NULL);
 		if (!p)
 			return;
 
@@ -1192,7 +1159,6 @@ void GAME_EXPORT R_ParticleExplosion2 (const vec3_t org, int colorStart, int col
 
 		p->type = pt_blob;
 
-		/*for (j = 0; j < 3; j++)*/
 		for (int j = 0; j < 3; j++)
 			{
 			p->org[j] = org[j] + COM_RandomFloat (-16.0f, 16.0f);
@@ -1208,17 +1174,11 @@ R_BlobExplosion [FWGS, 01.07.26]
 ***/
 void GAME_EXPORT R_BlobExplosion (const vec3_t org)
 	{
-	/*particle_t *p;
-	int		i, j, packedColor;
+	int	packedColor = Host_IsQuakeCompatible () ? 255 : 0; // use old code for blob particles
 
-	packedColor = Host_IsQuakeCompatible () ? 255 : 0;	// use old code for blob particles*/
-	int packedColor = Host_IsQuakeCompatible () ? 255 : 0; // use old code for blob particles
-
-	/*for (i = 0; i < 1024; i++)*/
 	for (int i = 0; i < 1024; i++)
 		{
-		/*p = R_AllocParticle (NULL);*/
-		particle_t *p = R_AllocParticle (NULL);
+		particle_t	*p = R_AllocParticle (NULL);
 		if (!p)
 			return;
 
@@ -1236,7 +1196,6 @@ void GAME_EXPORT R_BlobExplosion (const vec3_t org)
 			p->color = COM_RandomLong (150, 155);
 			}
 
-		/*for (j = 0; j < 3; j++)*/
 		for (int j = 0; j < 3; j++)
 			{
 			p->org[j] = org[j] + COM_RandomFloat (-16.0f, 16.0f);
@@ -1254,9 +1213,6 @@ PARTICLE_EFFECT on server
 ***/
 void GAME_EXPORT R_RunParticleEffect (const vec3_t org, const vec3_t dir, int color, int count)
 	{
-	/*particle_t *p;
-	int		i;*/
-
 	if (count == 1024)
 		{
 		// rocket explosion
@@ -1264,11 +1220,9 @@ void GAME_EXPORT R_RunParticleEffect (const vec3_t org, const vec3_t dir, int co
 		return;
 		}
 
-	/*for (i = 0; i < count; i++)*/
 	for (int i = 0; i < count; i++)
 		{
-		/*p = R_AllocParticle (NULL);*/
-		particle_t *p = R_AllocParticle (NULL);
+		particle_t	*p = R_AllocParticle (NULL);
 		if (!p)
 			return;
 
@@ -1291,23 +1245,18 @@ particle spray
 void GAME_EXPORT R_Blood (const vec3_t org, const vec3_t ndir, int pcolor, int speed)
 	{
 	vec3_t	pos, dir, vec;
-	/*int		i, j;*/
 	int		pspeed = speed * 3;
-	/*particle_t	*p;*/
 
 	VectorNormalize2 (ndir, dir);
 
-	/*for (i = 0; i < (speed / 2); i++)*/
 	for (int i = 0; i < (speed / 2); i++)
 		{
 		VectorAddScalar (org, COM_RandomFloat (-3.0f, 3.0f), pos);
 		VectorAddScalar (dir, COM_RandomFloat (-0.06f, 0.06f), vec);
 
-		/*for (j = 0; j < 8; j++)*/
 		for (int j = 0; j < 8; j++)
 			{
-			/*p = R_AllocParticle (NULL);*/
-			particle_t *p = R_AllocParticle (NULL);
+			particle_t	*p = R_AllocParticle (NULL);
 			if (!p)
 				return;
 
@@ -1332,20 +1281,15 @@ particle spray 2
 ***/
 void GAME_EXPORT R_BloodStream (const vec3_t org, const vec3_t ndir, int pcolor, int speed)
 	{
-	/*particle_t	*p;
-	int			i, j;
-	float		arc;*/
 	int		accel = speed;	// must be integer due to bug in GoldSrc
 	vec3_t	dir;
 
 	VectorNormalize2 (ndir, dir);
 
-	/*for (arc = 0.05f, i = 0; i < 100; i++)*/
-	float arc = 0.05f;
+	float	arc = 0.05f;
 	for (int i = 0; i < 100; i++)
 		{
-		/*p = R_AllocParticle (NULL);*/
-		particle_t *p = R_AllocParticle (NULL);
+		particle_t	*p = R_AllocParticle (NULL);
 		if (!p)
 			return;
 
@@ -1362,14 +1306,10 @@ void GAME_EXPORT R_BloodStream (const vec3_t org, const vec3_t ndir, int pcolor,
 		accel -= 0.00001f;	// so last few will drip
 		}
 
-	/*for (arc = 0.075f, i = 0; i < (speed / 5); i++)*/
 	arc = 0.075f;
 	for (int i = 0; i < (speed / 5); i++)
 		{
-		/*float	num;
-
-		p = R_AllocParticle (NULL);*/
-		particle_t *p = R_AllocParticle (NULL);
+		particle_t	*p = R_AllocParticle (NULL);
 		if (!p)
 			return;
 
@@ -1383,15 +1323,13 @@ void GAME_EXPORT R_BloodStream (const vec3_t org, const vec3_t ndir, int pcolor,
 		p->vel[2] -= arc;
 		arc -= 0.005f;
 
-		/*num = COM_RandomFloat (0.0f, 1.0f);*/
-		float num = COM_RandomFloat (0.0f, 1.0f);
+		float	num = COM_RandomFloat (0.0f, 1.0f);
 		accel = speed * num;
 		num *= 1.7f;
 
 		VectorScale (p->vel, num, p->vel);
 		VectorScale (p->vel, accel, p->vel);
 
-		/*for (j = 0; j < 2; j++)*/
 		for (int j = 0; j < 2; j++)
 			{
 			p = R_AllocParticle (NULL);
@@ -1420,22 +1358,15 @@ R_LavaSplash [FWGS, 01.07.26]
 ***/
 void GAME_EXPORT R_LavaSplash (const vec3_t org)
 	{
-	/*particle_t	*p;
-	float		vel;*/
-	vec3_t		dir;
-	/*int			i, j, k;*/
+	vec3_t	dir;
 
-	/*for (i = -16; i < 16; i++)*/
 	for (int i = -16; i < 16; i++)
 		{
-		/*for (j = -16; j < 16; j++)*/
 		for (int j = -16; j < 16; j++)
 			{
-			/*for (k = 0; k < 1; k++)*/
 			for (int k = 0; k < 1; k++)
 				{
-				/*p = R_AllocParticle (NULL);*/
-				particle_t *p = R_AllocParticle (NULL);
+				particle_t	*p = R_AllocParticle (NULL);
 				if (!p)
 					return;
 
@@ -1452,8 +1383,8 @@ void GAME_EXPORT R_LavaSplash (const vec3_t org)
 				p->org[2] = org[2] + COM_RandomFloat (0.0f, 63.0f);
 
 				VectorNormalize (dir);
-				/*vel = COM_RandomFloat (50.0f, 113.0f);*/
-				float vel = COM_RandomFloat (50.0f, 113.0f);
+
+				float	vel = COM_RandomFloat (50.0f, 113.0f);
 				VectorScale (dir, vel, p->vel);
 				}
 			}
@@ -1467,19 +1398,13 @@ R_ParticleBurst [FWGS, 01.07.26]
 ***/
 void GAME_EXPORT R_ParticleBurst (const vec3_t org, int size, int color, float life)
 	{
-	/*particle_t	*p;*/
 	vec3_t	dir, dest;
-	/*int			i, j;
-	float		dist;*/
 
-	/*for (i = 0; i < 32; i++)*/
 	for (int i = 0; i < 32; i++)
 		{
-		/*for (j = 0; j < 32; j++)*/
 		for (int j = 0; j < 32; j++)
 			{
-			/*p = R_AllocParticle (NULL);*/
-			particle_t *p = R_AllocParticle (NULL);
+			particle_t	*p = R_AllocParticle (NULL);
 			if (!p)
 				return;
 
@@ -1491,8 +1416,7 @@ void GAME_EXPORT R_ParticleBurst (const vec3_t org, int size, int color, float l
 			VectorAddScalar (org, COM_RandomFloat (-size, size), dest);
 			VectorSubtract (dest, p->org, dir);
 
-			/*dist = VectorNormalizeLength (dir);*/
-			float dist = VectorNormalizeLength (dir);
+			float	dist = VectorNormalizeLength (dir);
 			VectorScale (dir, (dist / life), p->vel);
 			}
 		}
@@ -1505,19 +1429,13 @@ R_LargeFunnel [FWGS, 01.07.26]
 ***/
 void GAME_EXPORT R_LargeFunnel (const vec3_t org, int reverse)
 	{
-	/*particle_t	*p;
-	float		vel, dist;*/
 	vec3_t	dir, dest;
-	/*int			i, j;*/
 
-	/*for (i = -8; i < 8; i++)*/
 	for (int i = -8; i < 8; i++)
 		{
-		/*for (j = -8; j < 8; j++)*/
 		for (int j = -8; j < 8; j++)
 			{
-			/*p = R_AllocParticle (NULL);*/
-			particle_t *p = R_AllocParticle (NULL);
+			particle_t	*p = R_AllocParticle (NULL);
 			if (!p)
 				return;
 
@@ -1536,13 +1454,11 @@ void GAME_EXPORT R_LargeFunnel (const vec3_t org, int reverse)
 				VectorSubtract (org, p->org, dir);
 				}
 
-			/*vel = dest[2] / 8.0f;*/
-			float vel = dest[2] / 8.0f;
+			float	vel = dest[2] / 8.0f;
 			if (vel < 64.0f)
 				vel = 64.0f;
 
-			/*dist = VectorNormalizeLength (dir);*/
-			float dist = VectorNormalizeLength (dir);
+			float	dist = VectorNormalizeLength (dir);
 			vel += COM_RandomFloat (64.0f, 128.0f);
 			VectorScale (dir, vel, p->vel);
 			p->die = cl.time + (dist / vel);
@@ -1558,22 +1474,15 @@ R_TeleportSplash [FWGS, 01.07.26]
 ***/
 void GAME_EXPORT R_TeleportSplash (const vec3_t org)
 	{
-	/*particle_t	*p;*/
 	vec3_t	dir;
-	/*float		vel;
-	int			i, j, k;*/
 
-	/*for (i = -16; i < 16; i += 4)*/
 	for (int i = -16; i < 16; i += 4)
 		{
-		/*for (j = -16; j < 16; j += 4)*/
 		for (int j = -16; j < 16; j += 4)
 			{
-			/*for (k = -24; k < 32; k += 4)*/
 			for (int k = -24; k < 32; k += 4)
 				{
-				/*p = R_AllocParticle (NULL);*/
-				particle_t *p = R_AllocParticle (NULL);
+				particle_t	*p = R_AllocParticle (NULL);
 				if (!p)
 					return;
 
@@ -1590,8 +1499,8 @@ void GAME_EXPORT R_TeleportSplash (const vec3_t org)
 				p->org[2] = org[2] + k + COM_RandomFloat (0.0f, 3.0f);
 
 				VectorNormalize (dir);
-				/*vel = COM_RandomFloat (50.0f, 113.0f);*/
-				float vel = COM_RandomFloat (50.0f, 113.0f);
+
+				float	vel = COM_RandomFloat (50.0f, 113.0f);
 				VectorScale (dir, vel, p->vel);
 				}
 			}
@@ -1693,9 +1602,9 @@ void GAME_EXPORT R_RocketTrail (vec3_t start, vec3_t end, int type)
 
 			case 7:
 				{
-				float x = COM_RandomLong (0, 65535);
-				float y = COM_RandomLong (8, 16);
-				float s, c;
+				float	x = COM_RandomLong (0, 65535);
+				float	y = COM_RandomLong (8, 16);
+				float	s, c;
 
 				SinCos (x, &s, &c);
 				s *= y;
@@ -1732,16 +1641,13 @@ draw line from particles
 ***/
 static void PM_ParticleLine (const vec3_t start, const vec3_t end, int pcolor, float life, float zvel)
 	{
-	/*float len, curdist;*/
-	vec3_t diff, pos;
+	vec3_t	diff, pos;
 
 	// determine distance
 	VectorSubtract (end, start, diff);
 
-	/*len = VectorNormalizeLength (diff);
-	curdist = 0;*/
-	float len = VectorNormalizeLength (diff);
-	float curdist = 0;
+	float	len = VectorNormalizeLength (diff);
+	float	curdist = 0;
 
 	while (curdist <= len)
 		{
@@ -1773,9 +1679,7 @@ static void PM_DrawBBox (const vec3_t mins, const vec3_t maxs, const vec3_t orig
 	{
 	vec3_t	p[8], tmp;
 	float	gap = BOX_GAP;
-	/*int i;*/
 
-	/*for (i = 0; i < 8; i++)*/
 	for (int i = 0; i < 8; i++)
 		{
 		tmp[0] = (i & 1) ? mins[0] - gap : maxs[0] + gap;
@@ -1786,7 +1690,6 @@ static void PM_DrawBBox (const vec3_t mins, const vec3_t maxs, const vec3_t orig
 		VectorCopy (tmp, p[i]);
 		}
 
-	/*for (i = 0; i < 6; i++)*/
 	for (int i = 0; i < 6; i++)
 		{
 		PM_DrawRectangle (p[boxpnt[i][1]], p[boxpnt[i][0]], p[boxpnt[i][2]], p[boxpnt[i][3]], pcolor, life);
@@ -1800,10 +1703,8 @@ R_ParticleLine [FWGS, 01.07.26]
 ***/
 void GAME_EXPORT R_ParticleLine (const vec3_t start, const vec3_t end, byte r, byte g, byte b, float life)
 	{
-	/*int	pcolor;
+	int	pcolor = R_LookupColor (r, g, b);
 
-	pcolor = R_LookupColor (r, g, b);*/
-	int pcolor = R_LookupColor (r, g, b);
 	PM_ParticleLine (start, end, pcolor, life, 0);
 	}
 
@@ -1816,10 +1717,7 @@ void GAME_EXPORT R_ParticleBox (const vec3_t absmin, const vec3_t absmax, byte r
 	{
 	vec3_t	mins, maxs;
 	vec3_t	origin;
-	/*int	pcolor;*/
-
-	/*pcolor = R_LookupColor (r, g, b);*/
-	int pcolor = R_LookupColor (r, g, b);
+	int		pcolor = R_LookupColor (r, g, b);
 
 	VectorAverage (absmax, absmin, origin);
 	VectorSubtract (absmax, origin, maxs);
@@ -1835,25 +1733,20 @@ R_ShowLine [FWGS, 01.07.26]
 ***/
 void GAME_EXPORT R_ShowLine (const vec3_t start, const vec3_t end)
 	{
-	/*vec3_t		dir, org;
-	float		len;
-	particle_t	*p;*/
 	vec3_t	dir;
 
 	VectorSubtract (end, start, dir);
 
-	/*len = VectorNormalizeLength (dir);*/
-	float len = VectorNormalizeLength (dir);
+	float	len = VectorNormalizeLength (dir);
 	VectorScale (dir, 5.0f, dir);
-	/*VectorCopy (start, org);*/
-	vec3_t org = Vec3 (start);
+
+	vec3_t	org = Vec3 (start);
 
 	while (len > 0)
 		{
 		len -= 5.0f;
 
-		/*p = R_AllocParticle (NULL);*/
-		particle_t *p = R_AllocParticle (NULL);
+		particle_t	*p = R_AllocParticle (NULL);
 		if (!p)
 			return;
 
@@ -1872,32 +1765,24 @@ R_BulletImpactParticles [FWGS, 01.07.26]
 ***/
 void GAME_EXPORT R_BulletImpactParticles (const vec3_t pos)
 	{
-	/*int			i, quantity;
-	int			color;
-	float		dist;*/
 	vec3_t	dir;
-	/*particle_t	*p;*/
 
 	VectorSubtract (pos, refState.vieworg, dir);
-	/*dist = VectorLength (dir);*/
-	float dist = VectorLength (dir);
+
+	float	dist = VectorLength (dir);
 	if (dist > 1000.0f)
 		dist = 1000.0f;
 
-	/*quantity = (1000.0f - dist) / 100.0f;*/
-	int quantity = (1000.0f - dist) / 100.0f;
+	int	quantity = (1000.0f - dist) / 100.0f;
 	if (quantity == 0)
 		quantity = 1;
 
-	/*color = 3 - ((30 * quantity) / 100);*/
-	int color = 3 - ((30 * quantity) / 100);
+	int	color = 3 - ((30 * quantity) / 100);
 	R_SparkStreaks (pos, 2, -200, 200);
 
-	/*for (i = 0; i < quantity * 4; i++)*/
 	for (int i = 0; i < quantity * 4; i++)
 		{
-		/*p = R_AllocParticle (NULL);*/
-		particle_t *p = R_AllocParticle (NULL);
+		particle_t	*p = R_AllocParticle (NULL);
 		if (!p)
 			return;
 
@@ -1921,14 +1806,9 @@ R_FlickerParticles [FWGS, 01.07.26]
 ***/
 void GAME_EXPORT R_FlickerParticles (const vec3_t org)
 	{
-	/*particle_t	*p;
-	int			i;
-
-	for (i = 0; i < 15; i++)*/
 	for (int i = 0; i < 15; i++)
 		{
-		/*p = R_AllocParticle (NULL);*/
-		particle_t *p = R_AllocParticle (NULL);
+		particle_t	*p = R_AllocParticle (NULL);
 		if (!p)
 			return;
 
@@ -1953,19 +1833,15 @@ create a splash of streaks
 void GAME_EXPORT R_StreakSplash (const vec3_t pos, const vec3_t dir, int color, int count, float speed,
 	int velocityMin, int velocityMax)
 	{
-	vec3_t		vel, vel2;
-	/*particle_t	*p;
-	int			i;*/
+	vec3_t	vel, vel2;
 
 	VectorScale (dir, speed, vel);
 
-	/*for (i = 0; i < count; i++)*/
 	for (int i = 0; i < count; i++)
 		{
 		VectorAddScalar (vel, COM_RandomFloat (velocityMin, velocityMax), vel2);
 
-		/*p = R_AllocTracer (pos, vel2, COM_RandomFloat (0.1f, 0.5f));*/
-		particle_t *p = R_AllocTracer (pos, vel2, COM_RandomFloat (0.1f, 0.5f));
+		particle_t	*p = R_AllocTracer (pos, vel2, COM_RandomFloat (0.1f, 0.5f));
 		if (!p)
 			return;
 
@@ -1986,15 +1862,13 @@ pmove debugging particle
 ***/
 void CL_Particle (const vec3_t org, int color, float life, int zpos, int zvel)
 	{
-	/*particle_t *p;
-
-	p = R_AllocParticle (NULL);*/
-	particle_t *p = R_AllocParticle (NULL);
+	particle_t	*p = R_AllocParticle (NULL);
 	if (!p)
 		return;
 
 	if (org)
 		VectorCopy (org, p->org);
+
 	p->die = cl.time + life;
 	p->vel[2] += zvel;
 	p->color = color;
@@ -2008,22 +1882,17 @@ R_TracerEffect [FWGS, 01.07.26]
 void GAME_EXPORT R_TracerEffect (const vec3_t start, const vec3_t end)
 	{
 	vec3_t	pos, vel, dir;
-	/*float	len, speed;
-	float	offset;*/
+	float	speed = Q_max (tracerspeed.value, 3.0f);
 
-	/*speed = Q_max (tracerspeed.value, 3.0f);*/
-	float speed = Q_max (tracerspeed.value, 3.0f);
 	VectorSubtract (end, start, dir);
 
-	/*len = VectorLength (dir);*/
-	float len = VectorLength (dir);
+	float	len = VectorLength (dir);
 	if (len == 0.0f)
 		return;
 
 	VectorScale (dir, 1.0f / len, dir);	// normalize
 
-	/*offset = COM_RandomFloat (-10.0f, 9.0f) + traceroffset.value;*/
-	float offset = COM_RandomFloat (-10.0f, 9.0f) + traceroffset.value;
+	float	offset = COM_RandomFloat (-10.0f, 9.0f) + traceroffset.value;
 	VectorScale (dir, offset, vel);
 	VectorAdd (start, vel, pos);
 	VectorScale (dir, speed, vel);
@@ -2039,7 +1908,7 @@ R_UserTracerParticle
 void GAME_EXPORT R_UserTracerParticle (float *org, float *vel, float life, int colorIndex, float length,
 	byte deathcontext, void (*deathfunc)(particle_t *p))
 	{
-	particle_t *p;
+	particle_t	*p;
 
 	if (colorIndex < 0)
 		return;
@@ -2075,19 +1944,15 @@ create a streak tracers
 ***/
 void GAME_EXPORT R_SparkStreaks (const vec3_t pos, int count, int velocityMin, int velocityMax)
 	{
-	/*particle_t *p;*/
 	vec3_t	vel;
-	/*int		i;*/
 
-	/*for (i = 0; i < count; i++)*/
 	for (int i = 0; i < count; i++)
 		{
 		vel[0] = COM_RandomFloat (velocityMin, velocityMax);
 		vel[1] = COM_RandomFloat (velocityMin, velocityMax);
 		vel[2] = COM_RandomFloat (velocityMin, velocityMax);
 
-		/*p = R_AllocTracer (pos, vel, COM_RandomFloat (0.1f, 0.5f));*/
-		particle_t *p = R_AllocTracer (pos, vel, COM_RandomFloat (0.1f, 0.5f));
+		particle_t	*p = R_AllocTracer (pos, vel, COM_RandomFloat (0.1f, 0.5f));
 		if (!p)
 			return;
 
@@ -2108,16 +1973,12 @@ void GAME_EXPORT R_Implosion (const vec3_t end, float radius, int count, float l
 	{
 	float	dist = (radius / 100.0f);
 	vec3_t	start, temp, vel;
-	/*float		factor;
-	particle_t *p;
-	int		i;*/
 
 	if (life <= 0.0f)
 		life = 0.1f;	// to avoid divide by zero
-	/*factor = -1.0 / life;*/
-	float factor = -1.0 / life;
 
-	/*for (i = 0; i < count; i++)*/
+	float	factor = -1.0 / life;
+
 	for (int i = 0; i < count; i++)
 		{
 		temp[0] = dist * COM_RandomFloat (-100.0f, 100.0f);
@@ -2126,8 +1987,7 @@ void GAME_EXPORT R_Implosion (const vec3_t end, float radius, int count, float l
 		VectorScale (temp, factor, vel);
 		VectorAdd (temp, end, start);
 
-		/*if ((p = R_AllocTracer (start, vel, life)) == NULL)*/
-		particle_t *p = R_AllocTracer (start, vel, life);
+		particle_t	*p = R_AllocTracer (start, vel, life);
 		if (p == NULL)
 			return;
 
@@ -2144,7 +2004,7 @@ Free particles that time has expired
 ***/
 void R_FreeDeadParticles (particle_t **ppparticles)
 	{
-	particle_t *p, *kill;
+	particle_t	*p, *kill;
 
 	// kill all the ones hanging direcly off the base pointer
 	while (1)
@@ -2152,7 +2012,7 @@ void R_FreeDeadParticles (particle_t **ppparticles)
 		kill = *ppparticles;
 
 		// [FWGS, 01.04.26]
-		if (kill && kill->die < cl.time)
+		if (kill && (kill->die < cl.time))
 			{
 			if (kill->on_die)
 				kill->on_die (kill);
@@ -2175,7 +2035,7 @@ void R_FreeDeadParticles (particle_t **ppparticles)
 			kill = p->next;
 
 			// [FWGS, 01.04.26]
-			if (kill && kill->die < cl.time)
+			if (kill && (kill->die < cl.time))
 				{
 				if (kill->on_die)
 					kill->on_die (kill);
@@ -2199,18 +2059,13 @@ CL_ReadPointFile_f [FWGS, 01.07.26]
 ***/
 void CL_ReadPointFile_f (void)
 	{
-	/*byte	*afile;
-	char	*pfile;*/
 	vec3_t	org;
-	/*int		count;
-	particle_t	*p;*/
 	char	filename[64];
 	string	token;
 
 	Q_snprintf (filename, sizeof (filename), "maps/%s.pts", clgame.mapname);
 
-	/*afile = FS_LoadFile (filename, NULL, false);*/
-	byte *afile = FS_LoadFile (filename, NULL, false);
+	byte	*afile = FS_LoadFile (filename, NULL, false);
 	if (!afile)
 		{
 		Con_Printf (S_ERROR "couldn't open %s\n", filename);
@@ -2219,10 +2074,8 @@ void CL_ReadPointFile_f (void)
 
 	Con_Printf ("Reading %s...\n", filename);
 
-	/*count = 0;
-	pfile = (char *)afile;*/
-	int count = 0;
-	char *pfile = (char *)afile;
+	int		count = 0;
+	char	*pfile = (char *)afile;
 
 	while (1)
 		{
@@ -2251,8 +2104,7 @@ void CL_ReadPointFile_f (void)
 
 		// NOTE: can't use R_AllocParticle because this command
 		// may be executed from the console, while frametime is 0
-		/*p = cl_free_particles;*/
-		particle_t *p = cl_free_particles;
+		particle_t	*p = cl_free_particles;
 		cl_free_particles = p->next;
 		p->next = cl_active_particles;
 		cl_active_particles = p;
@@ -2275,7 +2127,7 @@ void CL_ReadPointFile_f (void)
 
 static void CL_FreeDeadBeams (void)
 	{
-	BEAM *pBeam, *pNext, *pPrev = NULL;
+	BEAM	*pBeam, *pNext, *pPrev = NULL;
 
 	// draw temporary entity beams
 	for (pBeam = cl_active_beams; pBeam; pBeam = pNext)
@@ -2343,23 +2195,32 @@ void CL_ThinkParticle (double frametime, particle_t *p)
 
 		case pt_fire:
 			p->ramp += time1;
-			if (p->ramp >= 6.0f) p->die = -1.0f;
-			else p->color = ramp3[(int)p->ramp];
+			if (p->ramp >= 6.0f)
+				p->die = -1.0f;
+			else
+				p->color = ramp3[(int)p->ramp];
+
 			p->vel[2] += grav;
 			break;
 
 		case pt_explode:
 			p->ramp += time2;
-			if (p->ramp >= 8.0f) p->die = -1.0f;
-			else p->color = ramp1[(int)p->ramp];
+			if (p->ramp >= 8.0f)
+				p->die = -1.0f;
+			else
+				p->color = ramp1[(int)p->ramp];
+
 			VectorMA (p->vel, dvel, p->vel, p->vel);
 			p->vel[2] -= grav;
 			break;
 
 		case pt_explode2:
 			p->ramp += time3;
-			if (p->ramp >= 8.0f) p->die = -1.0f;
-			else p->color = ramp2[(int)p->ramp];
+			if (p->ramp >= 8.0f)
+				p->die = -1.0f;
+			else
+				p->color = ramp2[(int)p->ramp];
+
 			VectorMA (p->vel, -frametime, p->vel, p->vel);
 			p->vel[2] -= grav;
 			break;

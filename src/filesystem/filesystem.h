@@ -30,13 +30,11 @@ extern "C"
 #endif
 
 // [FWGS, 01.07.26]
-/*define FS_API_VERSION					5					// not stable yet!
-define FS_API_CREATEINTERFACE_TAG		"XashFileSystem005"	// follow FS_API_VERSION!!!*/
 #define FS_API_VERSION					6					// not stable yet!
 #define FS_API_CREATEINTERFACE_TAG		"XashFileSystem006"	// follow FS_API_VERSION!!!
 #define FILESYSTEM_INTERFACE_VERSION	"VFileSystem009"	// never change this!
 
-// [FWGS, 01.05.26] search path flags
+// search path flags
 enum
 	{
 	FS_STATIC_PATH =		BIT (0),	// FS_ClearSearchPath will be ignore this path
@@ -45,6 +43,7 @@ enum
 	FS_CUSTOM_PATH =		BIT (3),	// gamedir but with custom/mod data
 	FS_GAMERODIR_PATH =		BIT (4),	// gamedir but read-only
 	FS_EXEC_PATH =			BIT (5),	// this directory is allowed to have executable code
+	FS_MOUNTED_PATH =		BIT (6),	// [FWGS, 01.12.26] _hd, _lv, _addon and localization folders of basedir and falldir
 
 	FS_SKIP_ARCHIVED_WADS =	BIT (16),	// don't mount wads inside archives automatically
 	FS_LOAD_PACKED_WAD =	BIT (17),	// this wad is packed inside other archive
@@ -57,6 +56,13 @@ enum
 	FS_MOUNT_FLAGS = FS_MOUNT_HD | FS_MOUNT_LV | FS_MOUNT_ADDON | FS_MOUNT_L10N,
 
 	FS_GAMEDIRONLY_SEARCH_FLAGS = FS_GAMEDIR_PATH | FS_CUSTOM_PATH | FS_GAMERODIR_PATH
+	};
+
+// [FWGS, 01.12.26] FS_Search flags, FS_SEARCH_GAMEDIRONLY is the old boolean gamedironly
+enum
+	{
+	FS_SEARCH_GAMEDIRONLY =		BIT (0),
+	FS_SEARCH_SKIP_MOUNTED =	BIT (1),	// skip FS_MOUNTED_PATH searchpaths
 	};
 
 // [FWGS, 01.12.24]
@@ -177,7 +183,10 @@ typedef struct fs_api_s
 	void (*AllowDirectPaths)(qboolean enable);
 	void (*AddGameDirectory)(const char *dir, uint flags);
 	void (*AddGameHierarchy)(const char *dir, uint flags);
-	search_t *(*Search)(const char *pattern, int caseinsensitive, int gamedironly);
+
+	// [FWGS, 01.12.26]
+	/*search_t *(*Search)(const char *pattern, int caseinsensitive, int gamedironly);*/
+	search_t *(*Search)(const char *pattern, int caseinsensitive, int search_flags);
 	int (*SetCurrentDirectory)(const char *path);
 	qboolean (*FindLibrary)(const char *dllname, qboolean directpath, fs_dllinfo_t *dllinfo);
 	void (*Path_f)(void);
@@ -276,7 +285,6 @@ typedef struct fs_interface_t
 	void (*_Sys_Error)(const char *fmt, ...) FORMAT_CHECK (1);
 
 	// [FWGS, 01.07.26] memory
-	/*poolhandle_t (*_Mem_AllocPool)(const char *name, const char *filename, int fileline);*/
 	poolhandle_t (*_Mem_AllocPool)(const char *name, unsigned int flags, const char *filename, int fileline);
 	void  (*_Mem_FreePool)(poolhandle_t *poolptr, const char *filename, int fileline);
 	

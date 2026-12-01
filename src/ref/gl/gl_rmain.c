@@ -312,16 +312,26 @@ qboolean R_AddEntity (struct cl_entity_s *clent, int type)
 
 /***
 =============
-R_Clear [FWGS, 01.07.26]
+R_SetClearColor [FWGS, 01.12.26]
 =============
 ***/
-static void R_Clear (int bitMask)
+/*static void R_Clear (int bitMask)*/
+static void R_SetClearColor (void)
 	{
 	if (ENGINE_GET_PARM (PARM_DEV_OVERVIEW))
 		pglClearColor (0.0f, 1.0f, 0.0f, 1.0f);	// green background (Valve rules)
 	else
 		pglClearColor (0.5f, 0.5f, 0.5f, 1.0f);
+	}
 
+/***
+=============
+R_Clear [FWGS, 01.12.26]
+=============
+***/
+static void R_Clear (int bitMask)
+	{
+	R_SetClearColor ();
 	int	bits = GL_DEPTH_BUFFER_BIT;
 
 	if (glState.stencilEnabled)
@@ -574,10 +584,6 @@ void R_SetupGL (qboolean set_gl_state)
 		GL_GetSceneTargetSize (&scene_width, &scene_height);
 
 		// set up viewport (main, playersetup)
-		/*int	x = floor (RI.rvp.viewport[0] * gpGlobals->width / gpGlobals->width);
-		int	x2 = ceil ((RI.rvp.viewport[0] + RI.rvp.viewport[2]) * gpGlobals->width / gpGlobals->width);
-		int	y = floor (gpGlobals->height - RI.rvp.viewport[1] * gpGlobals->height / gpGlobals->height);
-		int	y2 = ceil (gpGlobals->height - (RI.rvp.viewport[1] + RI.rvp.viewport[3]) * gpGlobals->height / gpGlobals->height);*/
 		int	x = RI.rvp.viewport[0] * scene_width / gpGlobals->width;
 		int	x2 = ((RI.rvp.viewport[0] + RI.rvp.viewport[2]) * scene_width + gpGlobals->width - 1) / gpGlobals->width;
 		int	y = scene_height - RI.rvp.viewport[1] * scene_height / gpGlobals->height;
@@ -589,9 +595,6 @@ void R_SetupGL (qboolean set_gl_state)
 
 		// [FWGS, 08.11.26]
 		if (tr.rotation & 1)
-		/*	pglViewport (y2, x, y - y2, x2 - x);
-		else
-			pglViewport (x, y2, x2 - x, y - y2);*/
 			pglViewport (ox + y2, oy + x, y - y2, x2 - x);
 		else
 			pglViewport (ox + x, oy + y2, x2 - x, y - y2);
@@ -757,6 +760,7 @@ static void R_CheckFog (void)
 				pglDisable (GL_FOG);
 				}
 			}
+
 		return;
 		}
 
@@ -856,7 +860,7 @@ static void R_DrawEntitiesOnList (void)
 	GL_CheckForErrors ();
 
 	// first draw solid entities
-	for (int i = 0; i < tr.draw_list->num_solid_entities && !FBitSet (RI.rvp.flags, RF_ONLY_CLIENTDRAW); i++)
+	for (int i = 0; (i < tr.draw_list->num_solid_entities) && !FBitSet (RI.rvp.flags, RF_ONLY_CLIENTDRAW); i++)
 		{
 		RI.currententity = tr.draw_list->solid_entities[i];
 		RI.currentmodel = RI.currententity->model;
@@ -936,7 +940,7 @@ static void R_DrawEntitiesOnList (void)
 #endif
 
 	// then draw translucent entities
-	for (int i = 0; i < tr.draw_list->num_trans_entities && !FBitSet (RI.rvp.flags, RF_ONLY_CLIENTDRAW); i++)
+	for (int i = 0; (i < tr.draw_list->num_trans_entities) && !FBitSet (RI.rvp.flags, RF_ONLY_CLIENTDRAW); i++)
 		{
 		RI.currententity = tr.draw_list->trans_entities[i];
 		RI.currentmodel = RI.currententity->model;
@@ -1128,7 +1132,6 @@ void R_BeginFrame (qboolean clearScene)
 	R_Set2DMode (true);
 
 	// [FWGS, 01.10.26] draw buffer stuff
-	/*pglDrawBuffer (GL_BACK);*/
 	if (!GL_RenderTargetsActive ())
 		pglDrawBuffer (GL_BACK);
 
@@ -1196,6 +1199,32 @@ void R_RenderFrame (const ref_viewpass_t *rvp)
 	return;
 	}
 
+#if XASH_WIN32
+
+/***
+===============
+R_NudgePresent [FWGS, 01.12.26]
+===============
+***/
+static void R_NudgePresent (void)
+	{
+	// Intel's Windows OpenGL driver keeps presenting black frames for a while
+	// after an exclusive fullscreen window is restored from minimize: consuming
+	// a freshly cleared pixel right before the swap makes it present the finished
+	// frame again. The scissor test is off everywhere else in the renderer and
+	// the clear color is the one R_Clear last set, so both are restored to known
+	// values here instead of being queried back from the driver, which would
+	// force it to finish the queued work and stall the frame
+	pglEnable (GL_SCISSOR_TEST);
+	pglScissor (0, 0, 1, 1);
+	pglClearColor (0.0f, 0.0f, 0.0f, 1.0f);
+	pglClear (GL_COLOR_BUFFER_BIT);
+	pglDisable (GL_SCISSOR_TEST);
+	R_SetClearColor ();
+	}
+
+#endif
+
 /***
 ===============
 R_EndFrame
@@ -1216,9 +1245,14 @@ void R_EndFrame (void)
 	// flush any remaining 2D bits
 	R_Set2DMode (false);
 
-	// [FWGS, 08.11.26]
+	// [FWGS, 01.12.26]
 #if XASH_PS4
 	GNM_ShimEndFrame ();
+#endif
+
+	// [FWGS, 01.12.26]
+#if XASH_WIN32
+	R_NudgePresent ();
 #endif
 
 	gEngfuncs.GL_SwapBuffers ();

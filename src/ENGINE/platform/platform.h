@@ -55,13 +55,15 @@ typedef enum
 
 platform_orientation_t Platform_GetDisplayOrientation (void);
 
-// [FWGS, 01.10.26] legacy iOS port functions
+// [FWGS, 01.12.26]
 #if XASH_IOS
-	int IOS_GetArgs (char ***argv);
+	/*int IOS_GetArgs (char ***argv);*/
 	const char *IOS_GetDocsDir (void);
 	const char *IOS_GetExecDir (void);
-	void IOS_LaunchDialog (void);
+	/*void IOS_LaunchDialog (void);*/
 	void IOS_GetWindowInsets (void *window, float insets[4]);
+/*endif*/
+	void IOS_PrepareView (void);
 #endif
 
 #if XASH_WIN32 || XASH_LINUX
@@ -71,7 +73,6 @@ platform_orientation_t Platform_GetDisplayOrientation (void);
 #endif
 
 // [FWGS, 08.11.26] walks the direct dependency list of a game library image loaded from disk
-/*if XASH_LIB == LIB_STATIC || XASH_ANDROID || XASH_IOS || XASH_PSVITA || XASH_NSWITCH*/
 #if XASH_LIB == LIB_STATIC || XASH_ANDROID || XASH_IOS || XASH_PSVITA || XASH_NSWITCH || XASH_PS4
 	static inline qboolean Platform_CheckLibraryDirectDependency (const byte *data, size_t size, const char *depname)
 		{
@@ -121,7 +122,6 @@ platform_orientation_t Platform_GetDisplayOrientation (void);
 
 	// [FWGS, 08.11.26]
 	void Android_GetWindowInsets (float insets[4]);
-	/*int Android_GetKeyboardHeight (void);*/
 	void Android_Shutdown (void);
 #endif
 
@@ -369,7 +369,6 @@ MOBILE API
 ***/
 
 // [FWGS, 08.11.26]
-/*if XASH_SDL >= 2*/
 #if XASH_SDL >= 2 || XASH_PS4
 void Platform_Vibrate (float life, char flags);	// left for compatibility
 void Platform_Vibrate2 (float time, int low_freq, int high_freq, uint flags);
@@ -400,14 +399,11 @@ void Platform_SetClipboardText (const char *buffer);
 
 // [FWGS, 08.11.26]
 static inline void Platform_PreCreateMove (void) {}
-/*static inline void GAME_EXPORT Platform_SetMousePos (int x, int y) {}
-static inline void Platform_SetMouseGrab (qboolean enable) {}
-static inline void Platform_SetCursorType (VGUI_DefaultCursor type) {}*/
 static inline int Platform_GetClipboardText (char *buffer, size_t size) { return 0; }
 static inline void Platform_SetClipboardText (const char *buffer) {}
 
 // [FWGS, 08.11.26]
-#if XASH_PS4 // platform/ps4/kbm_ps4.c
+#if XASH_PS4	// platform/ps4/kbm_ps4.c
 
 void Platform_SetCursorType (VGUI_DefaultCursor type);
 void GAME_EXPORT Platform_GetMousePos (int *x, int *y);
@@ -469,7 +465,6 @@ static inline void Platform_MouseMove (float *x, float *y)
 
 // [FWGS, 08.11.26] rect is the area where the text is edited, in render coordinates, so the platform
 // might keep it visible when it shows the on-screen keyboard over the game
-/*if (XASH_SDL >= 2) || XASH_PSVITA || XASH_DOS || XASH_USE_EVDEV*/
 #if XASH_SDL >= 2 || XASH_PSVITA || XASH_DOS || XASH_USE_EVDEV || XASH_PS4
 void Platform_EnableTextInput (qboolean enable, int x, int y, int w, int h);
 #else
@@ -487,7 +482,6 @@ static inline int Platform_TranslateKeyLayout (int keynum) { return keynum; }
 #endif
 
 // [FWGS, 08.11.26]
-/*if XASH_SDL >= 2*/
 #if XASH_SDL >= 2 || XASH_PS4
 int Platform_JoyInit (void);	// returns number of connected gamepads, negative if error
 void Platform_JoyShutdown (void);

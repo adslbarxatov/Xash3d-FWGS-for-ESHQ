@@ -384,8 +384,9 @@ static inline char *Q_stristr (const char *s1, const char *s2)
 
 #endif
 
-// [FWGS, 01.03.26]
-#if HAVE_STRCHRNUL && !XASH_IOS
+// [FWGS, 01.12.26]
+/*if HAVE_STRCHRNUL && !XASH_IOS*/
+#if HAVE_STRCHRNUL && !XASH_APPLE
 
 	#define Q_strchrnul strchrnul
 

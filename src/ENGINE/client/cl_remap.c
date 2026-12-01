@@ -76,7 +76,7 @@ static qboolean CL_CmpStudioTextures (int numtexs, mstudiotexture_t *p1, remap_i
 
 /***
 ====================
-CL_CreateRawTextureFromPixels [FWGS, 01.01.24]
+CL_CreateRawTextureFromPixels
 
 Convert texture_t struct into mstudiotexture_t prototype
 ====================
@@ -86,7 +86,8 @@ static byte *CL_CreateRawTextureFromPixels (texture_t *tx, size_t *size, int top
 	static mstudiotexture_t	pin;
 	byte	*pal;
 
-	Assert (size != NULL);
+	// [FWGS, 01.12.26]
+	/*Assert (size != NULL);*/
 	*size = sizeof (pin) + (tx->width * tx->height) + 768;
 
 	// fill header
@@ -134,7 +135,6 @@ static void CL_DuplicateTexture (cl_entity_t *entity, model_t *model, mstudiotex
 	int bottomcolor)
 	{
 	const char	*name;
-	/*texture_t	*tx = NULL;*/
 	texture_t	*tx;
 	char	texname[128];
 	size_t	size;
@@ -146,13 +146,6 @@ static void CL_DuplicateTexture (cl_entity_t *entity, model_t *model, mstudiotex
 	name = ref.dllFuncs.GL_TextureName (index);
 	Q_snprintf (texname, sizeof (texname), "#%i_%s", entity->curstate.number, name + 1);
 
-	/*// search for pixels
-	for (int i = 0; i < model->numtextures; i++)
-		{
-		tx = model->textures[i];
-		if (tx->gl_texturenum == index)
-			break;	// found
-		}*/
 	tx = CL_FindRemapTexture (model, index);
 	if (!tx)
 		{
@@ -174,7 +167,7 @@ static void CL_DuplicateTexture (cl_entity_t *entity, model_t *model, mstudiotex
 
 /***
 ====================
-CL_UpdateStudioTexture [FWGS, 08.11.26]
+CL_UpdateStudioTexture [FWGS, 01.12.26]
 
 Update texture top and bottom colors
 ====================
@@ -183,7 +176,6 @@ Update texture top and bottom colors
 static void CL_UpdateStudioTexture (model_t *model, mstudiotexture_t *ptexture, int topcolor, int bottomcolor)
 	{
 	rgbdata_t	*pic;
-	/*texture_t	*tx = NULL;*/
 	texture_t	*tx;
 	char		texname[128], name[128], mdlname[128];
 	const char	*origtexname;
@@ -196,7 +188,6 @@ static void CL_UpdateStudioTexture (model_t *model, mstudiotexture_t *ptexture, 
 	origtexname = ref.dllFuncs.GL_TextureName (ptexture->index);
 
 	// build name of original texture
-	/*Q_strncpy (mdlname, entity->model->name, sizeof (mdlname));*/
 	Q_strncpy (mdlname, model->name, sizeof (mdlname));
 	COM_FileBase (ptexture->name, name, sizeof (name));
 	COM_StripExtension (mdlname);
@@ -206,13 +197,6 @@ static void CL_UpdateStudioTexture (model_t *model, mstudiotexture_t *ptexture, 
 	if (!index)
 		return;	// couldn't find texture
 
-	/*// search for pixels
-	for (int i = 0; i < entity->model->numtextures; i++)
-		{
-		tx = entity->model->textures[i];
-		if (tx->gl_texturenum == index)
-			break;	// found
-		}*/
 	tx = CL_FindRemapTexture (model, index);
 	if (!tx)
 		return;	// couldn't find texture
@@ -233,13 +217,11 @@ static void CL_UpdateStudioTexture (model_t *model, mstudiotexture_t *ptexture, 
 		return;
 		}
 
-	index = GL_UpdateTextureInternal (origtexname, pic, 0);
+	/*index = GL_UpdateTextureInternal (origtexname, pic, 0);*/
+	GL_UpdateTextureInternal (origtexname, pic, 0);
 	FS_FreeImage (pic);
 
-	/*// restore original palette
-	memcpy (pal, paletteBackup, 768);*/
-
-	Assert (index == ptexture->index);
+	/*Assert (index == ptexture->index);*/
 	}
 
 /***
@@ -249,8 +231,6 @@ CL_UpdateAliasTexture [FWGS, 08.11.26]
 Update texture top and bottom colors
 ====================
 ***/
-/*static void CL_UpdateAliasTexture (cl_entity_t *entity, unsigned short *texture, int skinnum, int topcolor,
-	int bottomcolor)*/
 static void CL_UpdateAliasTexture (cl_entity_t *entity, model_t *model, unsigned short *texture,
 	int skinnum, int topcolor, int bottomcolor)
 	{
@@ -258,18 +238,15 @@ static void CL_UpdateAliasTexture (cl_entity_t *entity, model_t *model, unsigned
 	rgbdata_t	skin, *pic;
 	texture_t	*tx;
 
-	/*if (!texture || !entity->model->textures)*/
 	if (!texture || !model->textures)
 		return;	// no remapinfo in model
 
-	/*tx = entity->model->textures[skinnum];*/
 	tx = model->textures[skinnum];
 	if (!tx)
 		return;	// missing texture ?
 
 	if (*texture == 0)
 		{
-		/*Q_snprintf (texname, sizeof (texname), "%s:remap%i_%i", entity->model->name, skinnum, entity->index);*/
 		Q_snprintf (texname, sizeof (texname), "%s:remap%i_%i", model->name, skinnum, entity->index);
 		skin.width = tx->width;
 		skin.height = tx->height;
@@ -280,7 +257,7 @@ static void CL_UpdateAliasTexture (cl_entity_t *entity, model_t *model, unsigned
 		skin.encode = DXT_ENCODE_DEFAULT;
 		skin.buffer = (byte *)(tx + 1);
 		skin.palette = skin.buffer + skin.size;
-		pic = FS_CopyImage (&skin);	// because GL_LoadTextureInternal will freed a rgbdata_t at end
+		pic = FS_CopyImage (&skin);		// because GL_LoadTextureInternal will freed a rgbdata_t at end
 		*texture = GL_LoadTextureInternal (texname, pic, TF_KEEP_SOURCE);
 		}
 
@@ -290,29 +267,23 @@ static void CL_UpdateAliasTexture (cl_entity_t *entity, model_t *model, unsigned
 
 /***
 ====================
-CL_FreeRemapInfo [FWGS, 08.11.26]
+CL_FreeRemapInfo [FWGS, 01.12.26]
 
 Release remap info per entity
 ====================
 ***/
 static void CL_FreeRemapInfo (remap_info_t *info)
 	{
-	Assert (info != NULL);
+	/*Assert (info != NULL);*/
 
-	/*// release all colormap texture copies
-	for (int i = 0; i < info->numtextures; i++)*/
 	if (info->ptexture != NULL)
 		{
-		/*if (info->ptexture != NULL)*/
 		// studio model: release all colormap texture copies
 		for (int i = 0; i < info->numtextures; i++)
 			{
 			if (FBitSet (info->ptexture[i].flags, STUDIO_NF_COLORMAP))
 				ref.dllFuncs.GL_FreeTexture (info->ptexture[i].index);
 			}
-
-		/*if (info->textures[i] != 0)
-			ref.dllFuncs.GL_FreeTexture (info->textures[i]);*/
 		}
 	else
 		{
@@ -356,11 +327,9 @@ static void CL_UpdateRemapInfo (cl_entity_t *entity, int topcolor, int bottomcol
 			{
 			if (FBitSet (info->ptexture[i].flags, STUDIO_NF_COLORMAP))
 				CL_UpdateStudioTexture (info->model, &info->ptexture[i], topcolor, bottomcolor);
-				/*CL_UpdateStudioTexture (entity, &info->ptexture[i], topcolor, bottomcolor);*/
 			}
 		else if (i < HLARRAYSIZE (info->textures))
 			{
-			/*CL_UpdateAliasTexture (entity, &info->textures[i], i, topcolor, bottomcolor);*/
 			CL_UpdateAliasTexture (entity, info->model, &info->textures[i], i, topcolor, bottomcolor);
 			}
 		}
@@ -487,15 +456,6 @@ static void CL_AllocRemapInfo (cl_entity_t *entity, model_t *model, int topcolor
 		// alias remapping is easy
 		CL_UpdateRemapInfo (entity, topcolor, bottomcolor);
 		}
-
-	// [FWGS, 01.11.26]
-	/*else
-		{
-		// only alias & studio models are supposed for remapping
-		return;
-		}
-
-	info->model = model;*/
 	}
 
 // [FWGS, 01.01.24] removed CL_UpdateRemapInfo, CL_FreeRemapInfo

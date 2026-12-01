@@ -211,7 +211,6 @@ void FS_AddGameDirectory (const char *dir, uint flags)
 
 	// [FWGS, 01.10.26]
 #if XASH_ANDROID
-	/*FS_AddArchive_Fullpath (&g_android_archive, dir, flags);*/
 	// launcher assets must be mounted on top of engine assets, even if launcher runs base game
 	FS_AddArchive_Fullpath (&g_android_archive, dir, flags & ~FS_GAMEDIR_PATH);
 	if (FBitSet (flags, FS_GAMEDIR_PATH))
@@ -267,7 +266,8 @@ FS_CheckNastyPath
 ***/
 int FS_CheckNastyPath (const char *path)
 	{
-	// all: never allow an empty path, as for gamedir it would access the parent directory and a non-gamedir path it is just useless
+	// all: never allow an empty path, as for gamedir it would access the parent
+	// directory and a non-gamedir path it is just useless
 	if (COM_StringEmptyOrNULL (path))
 		return 2;
 
@@ -354,7 +354,7 @@ void FS_AddGameHierarchy (const char *dir, uint flags)
 	// clear flags not applicable to searchpaths
 	ClearBits (flags, FS_MOUNT_FLAGS);
 
-	char buf[MAX_VA_STRING];
+	char	buf[MAX_VA_STRING];
 	if (!COM_StringEmpty (fs_rodir))
 		{
 		uint32_t	new_flags = flags |
@@ -384,28 +384,40 @@ void FS_AddGameHierarchy (const char *dir, uint flags)
 	// paths after can only be addon paths
 	SetBits (flags, FS_NOWRITE_PATH | FS_CUSTOM_PATH);
 
+	// [FWGS, 01.12.26] mounted folders of basedir and falldir, used to hide
+	// their maps from the maps list
+	const uint	mounted_flags = is_game_dir ? 0 : FS_MOUNTED_PATH;
+
+	// [FWGS, 01.12.26]
 	if (FBitSet (mount_flags, FS_MOUNT_HD))
 		{
 		Q_snprintf (buf, sizeof (buf), "%s_hd/", dir);
-		FS_AddGameDirectory (buf, flags);
+		/*FS_AddGameDirectory (buf, flags);*/
+		FS_AddGameDirectory (buf, flags | mounted_flags);
 		}
 
+	// [FWGS, 01.12.26]
 	if (FBitSet (mount_flags, FS_MOUNT_ADDON))
 		{
 		Q_snprintf (buf, sizeof (buf), "%s_addon/", dir);
-		FS_AddGameDirectory (buf, flags);
+		/*FS_AddGameDirectory (buf, flags);*/
+		FS_AddGameDirectory (buf, flags | mounted_flags);
 		}
 
+	// [FWGS, 01.12.26]
 	if (FBitSet (mount_flags, FS_MOUNT_LV))
 		{
 		Q_snprintf (buf, sizeof (buf), "%s_lv/", dir);
-		FS_AddGameDirectory (buf, flags);
+		/*FS_AddGameDirectory (buf, flags);*/
+		FS_AddGameDirectory (buf, flags | mounted_flags);
 		}
 
+	// [FWGS, 01.12.26]
 	if (FBitSet (mount_flags, FS_MOUNT_L10N))
 		{
 		Q_snprintf (buf, sizeof (buf), "%s_%s/", dir, fs_language);
-		FS_AddGameDirectory (buf, flags);
+		/*FS_AddGameDirectory (buf, flags);*/
+		FS_AddGameDirectory (buf, flags | mounted_flags);
 		}
 
 	if (is_game_dir)
@@ -429,7 +441,11 @@ void FS_Rescan (uint32_t flags, const char *language)
 	// don't let rescan set searchpath flags
 	flags = FBitSet (flags, FS_MOUNT_FLAGS);
 
-	if (FBitSet (flags, FS_MOUNT_L10N) && !COM_StringEmpty (language) && Q_isalpha (language))
+	// [FWGS, 01.12.26]
+	/*if (FBitSet (flags, FS_MOUNT_L10N) && !COM_StringEmpty (language) && Q_isalpha (language))*/
+	// english is the default language, there are no localization folders for it
+	if (FBitSet (flags, FS_MOUNT_L10N) && !COM_StringEmpty (language) && Q_isalpha (language) &&
+		Q_stricmp (language, "english"))
 		{
 		Q_strncpy (fs_language, language, sizeof (fs_language));
 		}
@@ -765,12 +781,15 @@ void FS_Path_f (void)
 		s->pfnPrintInfo (s, info, sizeof (info));
 
 		fl[0] = 0;
+
+		// [FWGS, 01.12.26]
 		Q_strncat (fl, FBitSet (s->flags, FS_GAMERODIR_PATH) ? "^1R" : "^7-", sizeof (fl));
 		Q_strncat (fl, FBitSet (s->flags, FS_NOWRITE_PATH) ? "^7-" : "^2W", sizeof (fl));
 		Q_strncat (fl, FBitSet (s->flags, FS_EXEC_PATH) ? "^3X" : "^7-", sizeof (fl));
 		Q_strncat (fl, FBitSet (s->flags, FS_GAMEDIR_PATH) ? "^4G" : "^7-", sizeof (fl));
 		Q_strncat (fl, FBitSet (s->flags, FS_CUSTOM_PATH) ? "^5C" : "^7-", sizeof (fl));
 		Q_strncat (fl, FBitSet (s->flags, FS_STATIC_PATH) ? "^6S" : "^7-", sizeof (fl));
+		Q_strncat (fl, FBitSet (s->flags, FS_MOUNTED_PATH) ? "^3M" : "^7-", sizeof (fl));
 		Q_strncat (fl, "^7", sizeof (fl));
 
 		Con_Printf ("%s\t%s\n", fl, info);
@@ -1008,12 +1027,13 @@ qboolean FS_FullPathToRelativePath (char *dst, const char *src, size_t size)
 
 /***
 ===========
-FS_Search
+FS_Search [FWGS, 01.12.26]
 
 Allocate and fill a search structure with information on matching filenames
 ===========
 ***/
-search_t *FS_Search (const char *pattern, int caseinsensitive, int gamedironly)
+/*search_t *FS_Search (const char *pattern, int caseinsensitive, int gamedironly)*/
+search_t *FS_Search (const char *pattern, int caseinsensitive, int search_flags)
 	{
 	search_t	*search = NULL;
 	int		numfiles, numchars;
@@ -1027,7 +1047,11 @@ search_t *FS_Search (const char *pattern, int caseinsensitive, int gamedironly)
 	// search through the path, one element at a time
 	for (searchpath_t *searchpath = fs_searchpaths; searchpath; searchpath = searchpath->next)
 		{
-		if (gamedironly && !FBitSet (searchpath->flags, FS_GAMEDIRONLY_SEARCH_FLAGS))
+		/*if (gamedironly && !FBitSet (searchpath->flags, FS_GAMEDIRONLY_SEARCH_FLAGS))*/
+		if (FBitSet (search_flags, FS_SEARCH_GAMEDIRONLY) && !FBitSet (searchpath->flags, FS_GAMEDIRONLY_SEARCH_FLAGS))
+			continue;
+
+		if (FBitSet (search_flags, FS_SEARCH_SKIP_MOUNTED) && FBitSet (searchpath->flags, FS_MOUNTED_PATH))
 			continue;
 
 		searchpath->pfnSearch (searchpath, &resultlist, pattern, caseinsensitive);

@@ -168,7 +168,6 @@ void *Mod_StudioExtradata (model_t *mod);
 model_t *Mod_FindName (const char *name, qboolean trackCRC);
 
 // [FWGS, 01.07.26]
-/*model_t *Mod_LoadModel (model_t *mod, qboolean crash);*/
 model_t *Mod_ForName (const char *name, qboolean crash, qboolean trackCRC);
 
 // [FWGS, 01.03.26]
@@ -180,9 +179,10 @@ void Mod_FreeUnused (void);
 void Mod_LoadDetailTextures (model_t *mod);
 
 //
-// mod_alias.c [FWGS, 01.08.24]
+// mod_alias.c [FWGS, 01.12.26]
 //
-void Mod_LoadAliasModel (model_t *mod, const void *buffer, qboolean *loaded);
+/*void Mod_LoadAliasModel (model_t *mod, const void *buffer, qboolean *loaded);*/
+void Mod_LoadAliasModel (model_t *mod, const void *buffer, size_t buffersize, qboolean *loaded);
 
 //
 // mod_bmodel.c [FWGS, 01.03.26]

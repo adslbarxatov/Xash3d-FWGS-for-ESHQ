@@ -1427,7 +1427,8 @@ static void R_RenderDetails (int passes)
 			msurface_t	*fa = p->surf;
 			gl_texture_t	*glt = R_GetTexture (fa->texinfo->texture->gl_texturenum);	// get texture scale
 
-			// [FWGS, 08.11.26] transparent surfaces aren't in VBO, match their depth exactly to keep alpha tested holes untouched
+			// [FWGS, 08.11.26] transparent surfaces aren't in VBO, match their depth exactly
+			// to keep alpha tested holes untouched
 			if ((passes != 3) && (equal != !!FBitSet (fa->flags, SURF_TRANSPARENT)))
 				{
 				equal = !equal;
@@ -1715,10 +1716,7 @@ void R_DrawAlphaTextureChains (void)
 	pglEnable (GL_ALPHA_TEST);
 	pglAlphaFunc (GL_GREATER, 0.25f);
 
-	// [FWGS, 08.11.26]
-	/*GL_SetupFogColorForSurfaces ();*/
-
-	// restore worldmodel
+	// [FWGS, 08.11.26] restore worldmodel
 	RI.currententity = CL_GetEntityByIndex (0);
 	RI.currentmodel = RI.currententity->model;
 	RI.currententity->curstate.rendermode = kRenderTransAlpha;
@@ -2101,6 +2099,7 @@ typedef struct vbovertex_s
 	vec3_t	pos;
 	vec2_t	gl_tc;
 	vec2_t	lm_tc;
+
 #ifdef NO_TEXTURE_MATRIX
 	vec2_t	dt_tc;
 #endif
@@ -3581,7 +3580,6 @@ void R_DrawVBO (qboolean drawlightmap, qboolean drawtextures)
 
 // [FWGS, 01.12.24] removed R_CheckLightMap, R_AddSurfToVBO
 
-// [FWGS, 01.07.26]
 qboolean R_AddSurfToVBO (msurface_t *surf, qboolean buildlightmap)
 	{
 	const int	idx = surf - WORLDMODEL->surfaces;
@@ -3610,14 +3608,25 @@ qboolean R_AddSurfToVBO (msurface_t *surf, qboolean buildlightmap)
 
 	buildlightmap &= !r_fullbright->value && !!WORLDMODEL->lightdata;
 
+	// [FWGS, 01.12.26]
 	if (surf->texinfo != NULL)
 		{
 		// fullbright textures are rare, no sense to build VBO for them
 		R_RenderFullbrightForSurface (surf, surf->texinfo->texture);
 
-		// draw details in regular way
+		/*// draw details in regular way
 		if (r_vbo_detail.value)
-			R_RenderDetailsForSurface (surf, surf->texinfo->texture);
+			R_RenderDetailsForSurface (surf, surf->texinfo->texture);*/
+		texture_t	*t = R_TextureAnim (WORLDMODEL->textures[texturenum]);
+
+		// mode 1 needs lightmaps; mode 2 needs a third texture unit
+		qboolean	vbo_detail_pass = t->dt_texturenum &&
+			(((r_vbo_detail.value == 1) && buildlightmap) ||
+			((r_vbo_detail.value == 2) && (glConfig.max_texture_units > 2)));
+
+		// keep the regular pass when VBO cannot draw the detail texture
+		if (!vbo_detail_pass)
+			R_RenderDetailsForSurface (surf, t);
 		}
 
 	if (buildlightmap && R_CheckLightMap (surf))
