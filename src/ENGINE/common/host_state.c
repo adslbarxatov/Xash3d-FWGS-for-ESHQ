@@ -39,9 +39,10 @@ static void Host_SetState (host_state_t newState, qboolean clearNext)
 		}
 	}
 
+// [FWGS, 01.12.26]
 static void Host_SetNextState (host_state_t nextState)
 	{
-	ASSERT (GameState->curstate == STATE_RUNFRAME);
+	/*ASSERT (GameState->curstate == STATE_RUNFRAME);*/
 	GameState->nextstate = nextState;
 	}
 
@@ -213,7 +214,7 @@ void COM_Frame (double time)
 	if (setjmp (g_abortframe))
 		return;
 
-	int loopCount = 0;
+	int	loopCount = 0;
 	while (1)
 		{
 		int	oldState = GameState->curstate;

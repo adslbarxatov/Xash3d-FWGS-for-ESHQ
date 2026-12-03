@@ -41,8 +41,6 @@ GNU General Public License for more details
 #include "sound.h"		// SND_STOP_LOOPING
 #include "platform/platform.h"
 
-/*define TEXT_MSGNAME	"TextMessage"*/
-
 #define MAX_LINELENGTH	80
 #define TEXT_MSGNAME	"TextMessage"
 
@@ -1037,7 +1035,8 @@ void CL_ClearWorld (void)
 
 void CL_InitEdicts (int maxclients)
 	{
-	Assert (clgame.entities == NULL);
+	// [FWGS, 01.12.26]
+	/*Assert (clgame.entities == NULL);*/
 
 	if (!clgame.mempool)
 		return;	// Host_Error without client
@@ -1248,7 +1247,7 @@ static void Mod_LoadMapSprite (model_t *mod, const void *buffer, size_t size, qb
 
 /***
 =============
-CL_LoadHudSprite [FWGS, 01.07.26]
+CL_LoadHudSprite
 
 upload sprite frames
 =============
@@ -1257,7 +1256,8 @@ static qboolean CL_LoadHudSprite (const char *szSpriteName, model_t *m_pSprite, 
 	{
 	qboolean	loaded;
 
-	Assert (m_pSprite != NULL);
+	// [FWGS, 01.12.26]
+	/*Assert (m_pSprite != NULL);*/
 
 	Q_strncpy (m_pSprite->name, szSpriteName, sizeof (m_pSprite->name));
 
@@ -3356,7 +3356,10 @@ static void GAME_EXPORT NetAPI_Status (net_status_t *status)
 	qboolean	connected = false;
 	int		packet_loss = 0;
 
-	Assert (status != NULL);
+	// [FWGS, 01.12.26]
+	/*Assert (status != NULL);*/
+	if (!status)
+		return;
 
 	if ((cls.state > ca_disconnected) && (cls.state != ca_cinematic))
 		connected = true;
@@ -4074,21 +4077,10 @@ qboolean CL_LoadProgs (const char *name)
 	clgame.mempool = Mem_AllocPool ("Client Edicts Zone");
 	clgame.entities = NULL;
 
-	// [FWGS, 01.10.26]
-	/*// a1ba: we need to check if client.dll has direct dependency on SDL2
-	// and if so, disable relative mouse mode
-	if XASH_WIN32 && !XASH_64BIT
-
-	clgame.client_dll_uses_sdl = COM_CheckLibraryDirectDependency (name, OS_LIB_PREFIX "SDL2." OS_LIB_EXT, false);
-	Con_Printf (S_NOTE "%s uses %s for mouse input\n", name, clgame.client_dll_uses_sdl ? "SDL2" : "Windows API");
-
-	endif*/
-
 	// [FWGS, 01.11.26] NOTE: important stuff!
 	// vgui must startup BEFORE loading client.dll to avoid get error
 	// ERROR_NOACESS during LoadLibrary
 	if (!try_internal_vgui_support && VGui_LoadProgs (NULL))
-		/*VGui_Startup (refState.width, refState.height);*/
 		VGui_Startup (NULL, refState.width, refState.height);
 
 	// we failed to load vgui_support, but let's probe client.dll for support anyway
@@ -4115,7 +4107,6 @@ qboolean CL_LoadProgs (const char *name)
 
 	// [FWGS, 01.11.26] delayed vgui initialization for internal support
 	if (try_internal_vgui_support && VGui_LoadProgs (clgame.hInstance))
-		/*VGui_Startup (refState.width, refState.height);*/
 		VGui_Startup (NULL, refState.width, refState.height);
 
 	// clear exports

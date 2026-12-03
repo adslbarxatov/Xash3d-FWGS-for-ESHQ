@@ -24,9 +24,13 @@ int R_FatPVS (const vec3_t org, float radius, byte *visbuffer, qboolean merge, q
 	return Mod_FatPVS (org, radius, visbuffer, world.visbytes, merge, fullvis, false);
 	}
 
+// [FWGS, 01.12.26]
 lightstyle_t *CL_GetLightStyle (int number)
 	{
-	Assert ((number >= 0) && (number < MAX_LIGHTSTYLES));
+	/*Assert ((number >= 0) && (number < MAX_LIGHTSTYLES));*/
+	if ((number < 0) || (number >= MAX_LIGHTSTYLES))
+		return &cl.lightstyles[0];	// do not let DLL to corrupt memory, can't return NULL here
+
 	return &cl.lightstyles[number];
 	}
 
@@ -69,7 +73,7 @@ R_EnvShot
 ***/
 static void R_EnvShot (const float *vieworg, const char *name, qboolean skyshot, int shotsize)
 	{
-	static vec3_t viewPoint;
+	static vec3_t	viewPoint;
 
 	// [FWGS, 01.03.26]
 	if (COM_StringEmptyOrNULL (name))
@@ -77,7 +81,7 @@ static void R_EnvShot (const float *vieworg, const char *name, qboolean skyshot,
 
 	if (cls.scrshot_action != scrshot_inactive)
 		{
-		if (cls.scrshot_action != scrshot_skyshot && cls.scrshot_action != scrshot_envshot)
+		if ((cls.scrshot_action != scrshot_skyshot) && (cls.scrshot_action != scrshot_envshot))
 			Con_Printf (S_ERROR "R_%sShot: subsystem is busy, try for next frame.\n", skyshot ? "Sky" : "Env");
 		return;
 		}
@@ -112,6 +116,7 @@ static const char *CL_GenericHandle (int fileindex)
 	{
 	if ((fileindex < 0) || (fileindex >= MAX_CUSTOM))
 		return 0;
+
 	return cl.files_precache[fileindex];
 	}
 

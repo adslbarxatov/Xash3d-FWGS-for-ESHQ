@@ -48,11 +48,13 @@ static const char *const file_exts[] =
 
 void DBG_AssertFunction (qboolean fExpr, const char *szExpr, const char *szFile, int szLine, const char *szMessage)
 	{
-	if (fExpr) return;
+	if (fExpr)
+		return;
 
 	if (szMessage != NULL)
 		Con_DPrintf (S_ERROR "ASSERT FAILED:\n %s \n(%s@%d)\n%s\n", szExpr, szFile, szLine, szMessage);
-	else Con_DPrintf (S_ERROR "ASSERT FAILED:\n %s \n(%s@%d)\n", szExpr, szFile, szLine);
+	else
+		Con_DPrintf (S_ERROR "ASSERT FAILED:\n %s \n(%s@%d)\n", szExpr, szFile, szLine);
 	}
 
 #endif
@@ -76,7 +78,7 @@ static int lran1 (void)
 	static int	iy = 0;
 	static int	iv[NTAB];
 
-	if (idum <= 0 || !iy)
+	if ((idum <= 0) || !iy)
 		{
 		if (-(idum) < 1)
 			idum = 1;
@@ -189,7 +191,7 @@ char *va (const char *format, ...)
 	s = string[stringindex];
 	stringindex = (stringindex + 1) & 15;
 
-	va_list argptr;
+	va_list	argptr;
 	va_start (argptr, format);
 	Q_vsnprintf (s, sizeof (string[0]), format, argptr);
 	va_end (argptr);
@@ -296,7 +298,6 @@ static void LZSS_BuildHash (lzss_state_t *state, const byte *source)
 	list->start = node;
 	}
 
-// [FWGS, 01.07.26]
 static byte *LZSS_CompressNoAlloc (lzss_state_t *state, byte *pInput, int input_length, byte *pOutputBuf,
 	uint *pOutputSize)
 	{
@@ -391,10 +392,11 @@ static byte *LZSS_CompressNoAlloc (lzss_state_t *state, byte *pInput, int input_
 			}
 		}
 
+	// [FWGS, 01.12.26]
 	if (input_length != 0)
 		{
 		// unexpected failure
-		Assert (0);
+		/*Assert (0);*/
 		state->hash_table = NULL;
 		state->hash_node = NULL;
 		return NULL;
@@ -439,7 +441,6 @@ byte *LZSS_Compress (byte *pInput, int inputLength, uint *pOutputSize)
 	return pStart;
 	}
 
-// [FWGS, 01.07.26]
 uint LZSS_Decompress (const byte *pInput, byte *pOutput, size_t input_len, size_t output_len)
 	{
 	if (input_len <= sizeof (lzss_header_t))
@@ -501,11 +502,12 @@ uint LZSS_Decompress (const byte *pInput, byte *pOutput, size_t input_len, size_
 		cmdByte = cmdByte >> 1;
 		}
 
+	// [FWGS, 01.12.26]
 	if (totalBytes != actualSize)
-		{
-		Assert (0);
+		/*{
+		Assert (0);*/
 		return 0;
-		}
+		/*}*/
 
 	return totalBytes;
 	}
@@ -624,7 +626,7 @@ void COM_HexConvert (const char *pszInput, int nInputLength, byte *pOutput)
 		{
 		const char	*pIn = &pszInput[i];
 
-		*p = COM_Nibble (pIn[0]) << 4 | COM_Nibble (pIn[1]);
+		*p = (COM_Nibble (pIn[0]) << 4) | COM_Nibble (pIn[1]);
 		p++;
 		}
 	}

@@ -342,7 +342,7 @@ static void SaveBuildComment (char *text, int maxlength)
 		for (i = 0; i < HLARRAYSIZE (gTitleComments); i++)
 			{
 			// compare if strings are equal at beginning
-			size_t len = strlen (gTitleComments[i].mapname);
+			size_t	len = strlen (gTitleComments[i].mapname);
 			if (!Q_strnicmp (mapname, gTitleComments[i].mapname, len))
 				{
 				pName = gTitleComments[i].titlename;
@@ -400,17 +400,12 @@ reserve space for ETABLE's
 ***/
 static void InitEntityTable (SAVERESTOREDATA *pSaveData, int entityCount)
 	{
-	/*ENTITYTABLE	*pTable;
-	int			i;*/
-
 	pSaveData->pTable = Mem_Calloc (host.mempool, sizeof (ENTITYTABLE) * entityCount);
 	pSaveData->tableCount = entityCount;
 
 	// setup entitytable
-	/*for (i = 0; i < entityCount; i++)*/
 	for (int i = 0; i < entityCount; i++)
 		{
-		/*pTable = &pSaveData->pTable[i];*/
 		ENTITYTABLE	*pTable = &pSaveData->pTable[i];
 
 		pTable->pent = SV_EdictNum (i);
@@ -427,9 +422,6 @@ check level in transition list
 ***/
 static int EntryInTable (SAVERESTOREDATA *pSaveData, const char *pMapName, int index)
 	{
-	/*int	i;
-
-	for (i = index + 1; i < pSaveData->connectionCount; i++)*/
 	for (int i = index + 1; i < pSaveData->connectionCount; i++)
 		{
 		if (!Q_stricmp (pSaveData->levelList[i].mapName, pMapName))
@@ -466,9 +458,6 @@ find global offset for a given landmark
 ***/
 static void LandmarkOrigin (SAVERESTOREDATA *pSaveData, vec3_t output, const char *pLandmarkName)
 	{
-	/*int	i;
-
-	for (i = 0; i < pSaveData->connectionCount; i++)*/
 	for (int i = 0; i < pSaveData->connectionCount; i++)
 		{
 		if (!Q_strcmp (pSaveData->levelList[i].landmarkName, pLandmarkName))
@@ -515,14 +504,12 @@ remove all the temp files xv1 - xv3
 static void ClearSaveDir (void)
 	{
 	search_t	*t;
-	/*int			i;*/
 
 	// just delete all xv? files
 	t = FS_Search (DEFAULT_SAVE_DIRECTORY "*." EXTENDED_SAVE_EXTENSION "?", true, true);
 	if (!t)
 		return;	// already empty
 
-	/*for (i = 0; i < t->numfilenames; i++)*/
 	for (int i = 0; i < t->numfilenames; i++)
 		FS_Delete (t->filenames[i]);
 
@@ -666,20 +653,14 @@ put the xv1 - xv3 files into save file
 ***/
 static void DirectoryCopy (const char *pPath, file_t *pFile)
 	{
-	/*char		szName[MAX_OSPATH];
-	int			i, fileSize;
-	file_t		*pCopy;*/
 	search_t	*t;
 
 	t = FS_Search (pPath, true, true);
 	if (!t)
 		return;	// nothing to copy ?
 
-	/*for (i = 0; i < t->numfilenames; i++)*/
 	for (int i = 0; i < t->numfilenames; i++)
 		{
-		/*pCopy = FS_Open (t->filenames[i], "rb", true);
-		fileSize = FS_FileLength (pCopy);*/
 		char	szName[MAX_OSPATH];
 		file_t	*pCopy = FS_Open (t->filenames[i], "rb", true);
 		int		fileSize = FS_FileLength (pCopy);
@@ -706,12 +687,6 @@ extract the xv1 - xv3 files from the save file
 ***/
 static qboolean DirectoryExtract (file_t *pFile, int fileCount)
 	{
-	/*char	szName[MAX_OSPATH];
-	char	fileName[MAX_OSPATH];
-	int		i, fileSize;
-	file_t	*pCopy;
-
-	for (i = 0; i < fileCount; i++)*/
 	for (int i = 0; i < fileCount; i++)
 		{
 		char	szName[MAX_OSPATH];
@@ -829,15 +804,13 @@ write the stringtable into file
 static char *StoreHashTable (SAVERESTOREDATA *pSaveData)
 	{
 	char	*pTokenData = pSaveData->pCurrentData;
-	/*int		i;*/
 
 	// write entity string token table
 	if (pSaveData->pTokens)
 		{
-		/*for (i = 0; i < pSaveData->tokenCount; i++)*/
 		for (int i = 0; i < pSaveData->tokenCount; i++)
 			{
-			const char *pszToken = pSaveData->pTokens[i] ? pSaveData->pTokens[i] : "";
+			const char	*pszToken = pSaveData->pTokens[i] ? pSaveData->pTokens[i] : "";
 
 			// just copy the token byte-by-byte
 			while (*pszToken)
@@ -852,7 +825,7 @@ static char *StoreHashTable (SAVERESTOREDATA *pSaveData)
 
 /***
 =============
-BuildHashTable [FWGS, 01.07.26]
+BuildHashTable
 
 build the stringtable from buffer
 =============
@@ -860,16 +833,18 @@ build the stringtable from buffer
 static void BuildHashTable (SAVERESTOREDATA *pSaveData, file_t *pFile)
 	{
 	char	*pszTokenList = pSaveData->pBaseData;
-	/*int		i;*/
 
-	// Parse the symbol table
+	// [FWGS, 01.12.26] parse the symbol table
 	if (pSaveData->tokenSize > 0)
 		{
+		char	*pszEnd = pszTokenList + pSaveData->tokenSize;
+
 		FS_Read (pFile, pszTokenList, pSaveData->tokenSize);
+		pszEnd[-1] = '\0';
 
 		// make sure the token strings pointed to by the pToken hashtable
-		/*for (i = 0; i < pSaveData->tokenCount; i++)*/
-		for (int i = 0; i < pSaveData->tokenCount; i++)
+		/*for (int i = 0; i < pSaveData->tokenCount; i++)*/
+		for (int i = 0; (i < pSaveData->tokenCount) && (pszTokenList < pszEnd); i++)
 			{
 			pSaveData->pTokens[i] = *pszTokenList ? pszTokenList : NULL;
 			while (*pszTokenList++);	// find next token (after next null)
@@ -879,6 +854,19 @@ static void BuildHashTable (SAVERESTOREDATA *pSaveData, file_t *pFile)
 	// rebase the data pointer
 	pSaveData->pBaseData = pszTokenList;	// pszTokenList now points after token data
 	pSaveData->pCurrentData = pSaveData->pBaseData;
+	}
+
+/***
+=============
+SaveSizesValid [FWGS, 01.12.26]
+=============
+***/
+static qboolean SaveSizesValid (file_t *pFile, int size, int tokenCount, int tokenSize)
+	{
+	if ((size < 0) || (tokenSize < 0) || (tokenCount < 1) || (tokenCount > SAVE_HASHSTRINGS))
+		return false;
+
+	return (int64_t)size + tokenSize <= FS_FileLength (pFile);
 	}
 
 /***
@@ -918,8 +906,13 @@ static int GetClientDataSize (const char *level)
 	FS_Read (pFile, &size, sizeof (int));
 	FS_Read (pFile, &tokenCount, sizeof (int));
 	FS_Read (pFile, &tokenSize, sizeof (int));
+
+	// [FWGS, 01.12.26]
+	qboolean	valid = SaveSizesValid (pFile, size, tokenCount, tokenSize);
 	FS_Close (pFile);
 
+	if (!valid)
+		return 0;
 	return (size + tokenSize);
 	}
 
@@ -967,6 +960,14 @@ static SAVERESTOREDATA *LoadSaveData (const char *level)
 	FS_Read (pFile, &tableCount, sizeof (int));	// entities count to right initialize entity table
 	FS_Read (pFile, &tokenCount, sizeof (int));	// num hash tokens to prepare token table
 	FS_Read (pFile, &tokenSize, sizeof (int));	// total size of hash tokens
+
+	// [FWGS, 01.12.26]
+	if ((tableCount < 0) || (tableCount > size) || !SaveSizesValid (pFile, size, tokenCount, tokenSize))
+		{
+		Con_Printf (S_ERROR "%s: %s is corrupted\n", __func__, name);
+		FS_Close (pFile);
+		return NULL;
+		}
 
 	// determine highest size of seve-restore buffer
 	// because it's used twice: for xv1 and xv2 restore
@@ -1040,7 +1041,8 @@ static void ParseSaveTables (SAVERESTOREDATA *pSaveData, SAVE_HEADER *pHeader, i
 	for (i = 0; i < pHeader->lightStyleCount; i++)
 		{
 		svgame.dllFuncs.pfnSaveReadFields (pSaveData, "LIGHTSTYLE", &light, gLightStyle, HLARRAYSIZE (gLightStyle));
-		if (updateGlobals) SV_SetLightStyle (light.index, light.style, light.time);
+		if (updateGlobals)
+			SV_SetLightStyle (light.index, light.style, light.time);
 		}
 	}
 
@@ -1096,7 +1098,6 @@ read the list of entities that are no longer in the save file for this level
 static void EntityPatchRead (SAVERESTOREDATA *pSaveData, const char *level)
 	{
 	char	name[MAX_QPATH];
-	/*int		i, size, entityId;*/
 	int		size;
 	file_t	*pFile;
 
@@ -1108,7 +1109,6 @@ static void EntityPatchRead (SAVERESTOREDATA *pSaveData, const char *level)
 	// patch count
 	FS_Read (pFile, &size, sizeof (int));
 
-	/*for (i = 0; i < size; i++)*/
 	for (int i = 0; i < size; i++)
 		{
 		int	entityId;
@@ -1158,16 +1158,13 @@ static void RestoreDecal (SAVERESTOREDATA *pSaveData, decallist_t *entry, qboole
 	// [FWGS, 01.07.26] this can happens if brush entity from previous level was turned into world geometry
 	if (adjacent && (entry->entityIndex != 0) && !SV_IsValidEdict (pEdict))
 		{
-		/*vec3_t	testspot, testend;*/
 		trace_t	tr;
 
 		Con_Printf (S_ERROR "RestoreDecal: couldn't restore entity index %i\n", entry->entityIndex);
 
-		/*VectorCopy (entry->position, testspot);*/
 		vec3_t	testspot = Vec3 (entry->position);
 		VectorMA (testspot, 5.0f, entry->impactPlaneNormal, testspot);
 
-		/*VectorCopy (entry->position, testend);*/
 		vec3_t	testend = Vec3 (entry->position);
 		VectorMA (testend, -5.0f, entry->impactPlaneNormal, testend);
 
@@ -1234,7 +1231,6 @@ static qboolean SaveClientState (SAVERESTOREDATA *pSaveData, const char *level, 
 	soundlist_t	soundInfo[MAX_CHANNELS];
 	sv_client_t	*cl = svs.clients;
 	char	name[MAX_QPATH];
-	/*int			i, id, version;*/
 	int		i;
 	char	*pTokenData;
 	decallist_t	*decalList = NULL;
@@ -1313,8 +1309,6 @@ static qboolean SaveClientState (SAVERESTOREDATA *pSaveData, const char *level, 
 		return false;
 		}
 
-	/*version = CLIENT_SAVEGAME_VERSION;
-	id = SAVEGAME_HEADER;*/
 	int	version = CLIENT_SAVEGAME_VERSION;
 	int	id = SAVEGAME_HEADER;
 
@@ -1376,8 +1370,16 @@ static void LoadClientState (SAVERESTOREDATA *pSaveData, const char *level, qboo
 	FS_Read (pFile, &tokenCount, sizeof (int));
 	FS_Read (pFile, &tokenSize, sizeof (int));
 
-	// sanity check
-	ASSERT (pSaveData->bufferSize >= (size + tokenSize));
+	// [FWGS, 01.12.26]
+	/*// sanity check
+	ASSERT (pSaveData->bufferSize >= (size + tokenSize));*/
+	if (!SaveSizesValid (pFile, size, tokenCount, tokenSize) || (tokenCount > pSaveData->tokenCount) ||
+		((int64_t)size + tokenSize > pSaveData->bufferSize))
+		{
+		Con_Printf (S_ERROR "%s: %s is corrupted\n", __func__, name);
+		FS_Close (pFile);
+		return;
+		}
 
 	// clearing the restore buffer to reuse
 	SaveClear (pSaveData);
@@ -1439,7 +1441,7 @@ static void LoadClientState (SAVERESTOREDATA *pSaveData, const char *level, qboo
 	if (!adjacent)
 		{
 		// restore camera view here
-		edict_t *pent = pSaveData->pTable[bound (0, (word)header.viewentity, pSaveData->tableCount)].pent;
+		edict_t	*pent = pSaveData->pTable[bound (0, (word)header.viewentity, pSaveData->tableCount)].pent;
 
 		// [FWGS, 01.03.26]
 		if (!COM_StringEmpty (header.introTrack))
@@ -1652,7 +1654,7 @@ static SAVERESTOREDATA *SaveGameState (int changelevel)
 		return NULL;
 		}
 
-	// Write the header -- THIS SHOULD NEVER CHANGE STRUCTURE, USE SAVE_HEADER FOR NEW HEADER INFORMATION
+	// Write the header - THIS SHOULD NEVER CHANGE STRUCTURE, USE SAVE_HEADER FOR NEW HEADER INFORMATION
 	// THIS IS ONLY HERE TO IDENTIFY THE FILE AND GET IT'S SIZE
 	version = SAVEGAME_VERSION;
 	id = SAVEFILE_HEADER;
@@ -1697,10 +1699,7 @@ load current game state
 static int LoadGameState (char const *level, qboolean changelevel)
 	{
 	SAVERESTOREDATA	*pSaveData;
-	/*ENTITYTABLE		*pTable;*/
 	SAVE_HEADER		header;
-	/*edict_t		*pent;
-	int			i;*/
 
 	pSaveData = LoadSaveData (level);
 
@@ -1733,10 +1732,8 @@ static int LoadGameState (char const *level, qboolean changelevel)
 	CreateEntitiesInRestoreList (pSaveData, 0, true);
 
 	// now spawn entities
-	/*for (i = 0; i < pSaveData->tableCount; i++)*/
 	for (int i = 0; i < pSaveData->tableCount; i++)
 		{
-		/*pTable = &pSaveData->pTable[i];*/
 		ENTITYTABLE	*pTable = &pSaveData->pTable[i];
 		edict_t		*pent;
 
@@ -1756,7 +1753,6 @@ static int LoadGameState (char const *level, qboolean changelevel)
 		}
 
 	LoadClientState (pSaveData, level, changelevel, false);
-
 	SaveFinish (pSaveData);
 
 	// restore server time
@@ -1776,7 +1772,6 @@ static qboolean SaveGameSlot (const char *pSaveName, const char *pSaveComment)
 	{
 	char	hlPath[MAX_QPATH];
 	char	name[MAX_QPATH];
-	/*int		id, version;*/
 	char	*pTokenData;
 	SAVERESTOREDATA	*pSaveData;
 	GAME_HEADER		gameHeader;
@@ -1797,13 +1792,13 @@ static qboolean SaveGameSlot (const char *pSaveName, const char *pSaveComment)
 	gameHeader.mapCount = DirectoryCount (hlPath);
 	// counting all the adjacency maps
 
-	// Store the game header
+	// store the game header
 	svgame.dllFuncs.pfnSaveWriteFields (pSaveData, "GameHeader", &gameHeader, gGameHeader, HLARRAYSIZE (gGameHeader));
 
-	// Write the game globals
+	// write the game globals
 	svgame.dllFuncs.pfnSaveGlobalState (pSaveData);
 
-	// Write entity string token table
+	// write entity string token table
 	pTokenData = StoreHashTable (pSaveData);
 
 	Q_snprintf (name, sizeof (name), DEFAULT_SAVE_DIRECTORY "%s.%s", pSaveName, DEFAULT_SAVE_EXTENSION);
@@ -1827,8 +1822,6 @@ static qboolean SaveGameSlot (const char *pSaveName, const char *pSaveComment)
 	Cbuf_AddTextf ("saveshot \"%s\"\n", pSaveName);
 	Con_Printf ("Saving game to %s...\n", name);
 
-	/*version = SAVEGAME_VERSION;
-	id = SAVEGAME_HEADER;*/
 	int	version = SAVEGAME_VERSION;
 	int	id = SAVEGAME_HEADER;
 
@@ -1862,23 +1855,28 @@ static int SaveReadHeader (file_t *pFile, GAME_HEADER *pHeader)
 	int		size, id, version;
 	SAVERESTOREDATA	*pSaveData;
 
+	// [FWGS, 01.12.26]
 	FS_Read (pFile, &id, sizeof (id));
 	if (id != SAVEGAME_HEADER)
-		{
-		FS_Close (pFile);
+		/*{
+		FS_Close (pFile);*/
 		return 0;
-		}
+		/*}*/
 
 	FS_Read (pFile, &version, sizeof (version));
 	if (version != SAVEGAME_VERSION)
-		{
-		FS_Close (pFile);
+		/*{
+		FS_Close (pFile);*/
 		return 0;
-		}
+		/*}*/
 
 	FS_Read (pFile, &size, sizeof (int));
 	FS_Read (pFile, &tokenCount, sizeof (int));
 	FS_Read (pFile, &tokenSize, sizeof (int));
+
+	// [FWGS, 01.12.26]
+	if (!SaveSizesValid (pFile, size, tokenCount, tokenSize))
+		return 0;
 
 	pSaveData = SaveInit (size + tokenSize, tokenCount);
 	pSaveData->tokenCount = tokenCount;
@@ -1909,9 +1907,6 @@ moving edicts to another level
 ***/
 static int CreateEntityTransitionList (SAVERESTOREDATA *pSaveData, int levelMask)
 	{
-	/*int		i, movedCount;
-	ENTITYTABLE	*pTable;
-	edict_t		*pent;*/
 	int	movedCount;
 	movedCount = 0;
 
@@ -1919,10 +1914,8 @@ static int CreateEntityTransitionList (SAVERESTOREDATA *pSaveData, int levelMask
 	CreateEntitiesInRestoreList (pSaveData, levelMask, false);
 
 	// now spawn entities
-	/*for (i = 0; i < pSaveData->tableCount; i++)*/
 	for (int i = 0; i < pSaveData->tableCount; i++)
 		{
-		/*pTable = &pSaveData->pTable[i];*/
 		ENTITYTABLE	*pTable = &pSaveData->pTable[i];
 		edict_t		*pent;
 
@@ -2347,8 +2340,6 @@ used for reload game after player death
 const char *SV_GetLatestSave (void)
 	{
 	static char	savename[MAX_QPATH];
-	/*int			newest = 0, ft;
-	int			i, found = 0;*/
 	int		newest = 0;
 	int		found = 0;
 	search_t	*t;
@@ -2356,10 +2347,8 @@ const char *SV_GetLatestSave (void)
 	if ((t = FS_Search (DEFAULT_SAVE_DIRECTORY "*." DEFAULT_SAVE_EXTENSION, true, true)) == NULL)
 		return NULL;
 
-	/*for (i = 0; i < t->numfilenames; i++)*/
 	for (int i = 0; i < t->numfilenames; i++)
 		{
-		/*ft = FS_FileTime (t->filenames[i], true);*/
 		int	ft = FS_FileTime (t->filenames[i], true);
 
 		// found a match?

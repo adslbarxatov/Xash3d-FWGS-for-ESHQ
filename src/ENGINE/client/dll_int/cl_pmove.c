@@ -108,7 +108,7 @@ void CL_SetIdealPitch (void)
 	float	angleval, sinval, cosval;
 	int		i, dir, steps;
 	float	z[MAX_FORWARD];
-	vec3_t		top, bottom;
+	vec3_t	top, bottom;
 
 	if (cl.local.onground == -1)
 		return;
@@ -293,7 +293,8 @@ void GAME_EXPORT CL_SetUpPlayerPrediction (int dopred, int bIncludeLocalClient)
 
 void CL_ClipPMoveToEntity (physent_t *pe, const vec3_t start, vec3_t mins, vec3_t maxs, const vec3_t end, pmtrace_t *tr)
 	{
-	Assert (tr != NULL);
+	// [FWGS, 01.12.26]
+	/*Assert (tr != NULL);*/
 
 	if (clgame.dllFuncs.pfnClipMoveToEntity != NULL)
 		{
@@ -328,7 +329,9 @@ static void CL_CopyEntityToPhysEnt (physent_t *pe, entity_state_t *state, qboole
 		}
 	else
 		{
-		Q_strncpy (pe->name, "entity %i", state->number);
+		// [FWGS, 01.12.26]
+		/*Q_strncpy (pe->name, "entity %i", state->number);*/
+		Q_snprintf (pe->name, sizeof (pe->name), "entity %i", state->number);
 		}
 
 	pe->model = pe->studiomodel = NULL;
@@ -339,13 +342,11 @@ static void CL_CopyEntityToPhysEnt (physent_t *pe, entity_state_t *state, qboole
 	// [FWGS, 01.09.26]
 	if (state->solid == SOLID_BBOX)
 		{
-		/*if (FBitSet (mod->flags, STUDIO_TRACE_HITBOX))*/
 		if ((mod != NULL) && FBitSet (mod->flags, STUDIO_TRACE_HITBOX))
 			pe->studiomodel = mod;
 		}
 	else
 		{
-		/*if (pe->solid != SOLID_BSP && (mod != NULL) && (mod->type == mod_studio))*/
 		if ((state->solid != SOLID_BSP) && (mod != NULL) && (mod->type == mod_studio))
 			pe->studiomodel = mod;
 		else
@@ -419,7 +420,8 @@ static void CL_AddLinksToPmove (frame_t *frame)
 			continue;
 
 		model = CL_ModelHandle (state->modelindex);
-		if (!model) continue;
+		if (!model)
+			continue;
 
 		if ((state->owner != 0) && (state->owner == cl.playernum + 1))
 			continue;
@@ -661,7 +663,6 @@ returns water brush where inside pos
 cl_entity_t *CL_GetWaterEntity (const float *rgflPos)
 	{
 	int	entnum = CL_WaterEntity (rgflPos);
-
 	if (entnum <= 0)
 		return NULL;	// world or not water
 

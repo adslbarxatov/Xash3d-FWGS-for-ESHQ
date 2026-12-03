@@ -393,7 +393,6 @@ qboolean CL_RequestMissingResources (void)
 	return false;
 	}
 
-// [FWGS, 01.08.26]
 void CL_BatchResourceRequest (qboolean initialize)
 	{
 	byte	data[MAX_INIT_MSG];
@@ -472,8 +471,10 @@ void CL_BatchResourceRequest (qboolean initialize)
 				CL_MoveToOnHandList (p);
 				break;
 
-			case t_world:
-				ASSERT (0);
+			// [FWGS, 01.12.26]
+			/*case t_world:
+				ASSERT (0);*/
+			default:
 				break;
 			}
 		}
@@ -500,25 +501,10 @@ int CL_EstimateNeededResources (void)
 		switch (p->type)
 			{
 			case t_sound:
-				/*if ((p->szFileName[0] != '*') && !FS_FileExists (va (DEFAULT_SOUNDPATH "%s", p->szFileName), false))
-					{
-					SetBits (p->ucFlags, RES_WASMISSING);
-					nTotalSize += p->nDownloadSize;
-					}
-				break;*/
-
 			case t_model:
-				/*if ((p->szFileName[0] != '*') && !FS_FileExists (p->szFileName, false))
-					{
-					SetBits (p->ucFlags, RES_WASMISSING);
-					nTotalSize += p->nDownloadSize;
-					}
-				break;*/
-
 			case t_skin:
 			case t_generic:
 			case t_eventscript:
-				/*if (!FS_FileExists (p->szFileName, false))*/
 				// inline models and sentences aren't real files
 				if (p->szFileName[0] == '*')
 					break;
@@ -540,8 +526,10 @@ int CL_EstimateNeededResources (void)
 					}
 				break;
 
-			case t_world:
-				ASSERT (0);
+			// [FWGS, 01.12.26]
+			/*case t_world:
+				ASSERT (0);*/
+			default:
 				break;
 			}
 		}
@@ -610,7 +598,6 @@ static void CL_RemoveCustomization (int nPlayerNum, customization_t *pRemove)
 			if (pList->resource.type == t_decal)
 				{
 				// [FWGS, 08.11.26]
-				/*if (cls.state == ca_active)*/
 				if ((cls.state == ca_active) && pList->nUserData1)
 					ref.dllFuncs.R_DecalRemoveAll (pList->nUserData1);
 
@@ -624,9 +611,22 @@ static void CL_RemoveCustomization (int nPlayerNum, customization_t *pRemove)
 		}
 	}
 
+// [FWGS, 01.12.26]
+static qboolean CL_CheckResourceType (resource_t *pResource)
+	{
+	int	type = pResource->type;
+
+	if (COM_ResourceTypeSupported (type))
+		return true;
+
+	Mem_Free (pResource);
+	Host_Error ("unsupported resource type %d\n", type);
+	return false;
+	}
+
 /***
 ==================
-CL_ParseCustomization [FWGS, 01.07.26]
+CL_ParseCustomization
 ==================
 ***/
 static void CL_ParseCustomization (sizebuf_t *msg)
@@ -648,6 +648,10 @@ static void CL_ParseCustomization (sizebuf_t *msg)
 		MSG_ReadBytes (msg, pRes->rgucMD5_hash, sizeof (pRes->rgucMD5_hash), 16);
 
 	pRes->playernum = i;
+
+	// [FWGS, 01.12.26]
+	if (!CL_CheckResourceType (pRes))
+		return;
 
 	if (!cl_allow_download.value)
 		{
@@ -848,8 +852,8 @@ static void CL_ParseServerData (sizebuf_t *msg, connprotocol_t proto)
 
 	if (proto == PROTO_GOLDSRC)
 		{
-		byte clientdllmd5[16];
-		const char *s;
+		byte	clientdllmd5[16];
+		const char	*s;
 
 		// [FWGS, 01.07.26]
 		MSG_ReadBytes (msg, clientdllmd5, sizeof (clientdllmd5), sizeof (clientdllmd5));
@@ -1472,7 +1476,7 @@ static void CL_UpdateUserinfo (sizebuf_t *msg, connprotocol_t proto)
 
 /***
 ==============
-CL_ParseResource [FWGS, 01.07.26]
+CL_ParseResource
 
 downloading and precache resource in-game
 ==============
@@ -1492,6 +1496,10 @@ void CL_ParseResource (sizebuf_t *msg)
 
 	if (MSG_ReadOneBit (msg))
 		MSG_ReadBytes (msg, pResource->rguc_reserved, sizeof (pResource->rguc_reserved), sizeof (pResource->rguc_reserved));
+
+	// [FWGS, 01.12.26]
+	if (!CL_CheckResourceType (pResource))
+		return;
 
 	if ((pResource->type == t_sound) && (pResource->nIndex >= MAX_SOUNDS))
 		{
@@ -1618,7 +1626,7 @@ static void CL_SendConsistencyInfo (sizebuf_t *msg, connprotocol_t proto)
 
 		if (Q_strstr (filename, "models/") && have_file)
 			{
-			uint32_t crcFile;
+			uint32_t	crcFile;
 
 			CRC32_Init (&crcFile);
 			CRC32_File (&crcFile, filename);
@@ -1738,7 +1746,7 @@ static void CL_StartDark (void)
 
 /***
 ==================
-CL_RegisterResources [FWGS, 01.12.24]
+CL_RegisterResources
 
 Clean up and move to next part of sequence
 ==================
@@ -1762,7 +1770,14 @@ void CL_RegisterResources (sizebuf_t *msg, connprotocol_t proto)
 
 	if (cl.worldmodel && (cl.maxclients > 0))
 		{
-		ASSERT (clgame.entities != NULL);
+		// [FWGS, 01.12.26]
+		/*ASSERT (clgame.entities != NULL);*/
+		if (!clgame.entities)
+			{
+			Host_Error ("%s: client entities are not initialized\n", __func__);
+			return;
+			}
+
 		clgame.entities->model = cl.worldmodel;
 
 		if (!cl.video_prepped && !cl.audio_prepped)
@@ -1810,7 +1825,7 @@ void CL_RegisterResources (sizebuf_t *msg, connprotocol_t proto)
 
 			if (proto == PROTO_GOLDSRC)
 				{
-				int32_t crc = cl.worldmapCRC;
+				int32_t	crc = cl.worldmapCRC;
 				COM_Munge2 ((byte *)&crc, sizeof (crc), (0xff - cl.servercount) & 0xff);
 				MSG_WriteStringf (msg, "spawn %i %i", cl.servercount, crc);
 				}
@@ -1833,8 +1848,8 @@ static void CL_ParseConsistencyInfo (sizebuf_t *msg, connprotocol_t proto)
 	byte	nullbuffer[32];
 
 	memset (nullbuffer, 0, 32);
-
 	cl.need_force_consistency_response = MSG_ReadOneBit (msg);
+
 	resource_t	*pResource = cl.resourcesneeded.pNext;
 
 	if (!cl.need_force_consistency_response)
@@ -1909,7 +1924,7 @@ static void CL_ParseConsistencyInfo (sizebuf_t *msg, connprotocol_t proto)
 
 /***
 ==============
-CL_ParseResourceList [FWGS, 01.07.26]
+CL_ParseResourceList
 ==============
 ***/
 void CL_ParseResourceList (sizebuf_t *msg, connprotocol_t proto)
@@ -1932,6 +1947,10 @@ void CL_ParseResourceList (sizebuf_t *msg, connprotocol_t proto)
 
 		if (MSG_ReadOneBit (msg))
 			MSG_ReadBytes (msg, pResource->rguc_reserved, sizeof (pResource->rguc_reserved), sizeof (pResource->rguc_reserved));
+
+		// [FWGS, 01.12.26]
+		if (!CL_CheckResourceType (pResource))
+			return;
 
 		CL_AddToResourceList (pResource, &cl.resourcesneeded);
 		}
@@ -2200,7 +2219,7 @@ static void CL_ParseCvarValue (sizebuf_t *msg, const qboolean ext, const connpro
 
 	if (ext)
 		{
-		int clc_msg = (proto == PROTO_GOLDSRC) ? clc_goldsrc_requestcvarvalue2 : clc_requestcvarvalue2;
+		int	clc_msg = (proto == PROTO_GOLDSRC) ? clc_goldsrc_requestcvarvalue2 : clc_requestcvarvalue2;
 
 		MSG_BeginClientCmd (&cls.netchan.message, clc_msg);
 		MSG_WriteLong (&cls.netchan.message, requestID);
@@ -2208,7 +2227,7 @@ static void CL_ParseCvarValue (sizebuf_t *msg, const qboolean ext, const connpro
 		}
 	else
 		{
-		int clc_msg = (proto == PROTO_GOLDSRC) ? clc_goldsrc_requestcvarvalue : clc_requestcvarvalue;
+		int	clc_msg = (proto == PROTO_GOLDSRC) ? clc_goldsrc_requestcvarvalue : clc_requestcvarvalue;
 
 		MSG_BeginClientCmd (&cls.netchan.message, clc_msg);
 		}
@@ -2515,12 +2534,6 @@ qboolean CL_ParseCommonHLMessage (sizebuf_t *msg, connprotocol_t proto, int svc_
 				}
 
 			// [FWGS, 08.11.26]
-			/*ifdef HACKS_RELATED_HLMODS
-			// disable Cry Of Fear antisave protection
-			if (!Q_strnicmp (s, "disconnect", 10) && (cls.signon != SIGNONS))
-				break;	// too early
-endif*/
-
 			Cbuf_AddFilteredText (s);
 			break;
 
@@ -2708,7 +2721,7 @@ void CL_ParseServerMessage (sizebuf_t *msg)
 
 				if (MSG_ReadOneBit (msg))
 					{
-					int maxclients = cl.maxclients;
+					int	maxclients = cl.maxclients;
 
 					cls.changelevel = true;
 					S_StopAllSounds (true);

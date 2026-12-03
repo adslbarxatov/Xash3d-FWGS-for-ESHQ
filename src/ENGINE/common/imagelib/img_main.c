@@ -710,7 +710,6 @@ static void Test_CheckImage (const char *name, rgbdata_t *rgb)
 	FS_FreeImage (load);
 	}
 
-// [FWGS, 01.07.26]
 void Test_RunImagelib (void)
 	{
 	rgbdata_t	rgb = { 0 };
@@ -744,7 +743,12 @@ void Test_RunImagelib (void)
 		// test saving
 		qboolean ret = FS_SaveImage (name, &rgb);
 		Con_Printf ("Checking if we can save images in '%s' format...\n", extensions[i]);
-		ASSERT (ret == true);
+
+		// [FWGS, 01.12.26]
+		/*ASSERT (ret == true);*/
+		TASSERT (ret == true)
+		if (!ret)
+			continue;
 
 		// test reading
 		Con_Printf ("Checking if we can read images in '%s' format...\n", extensions[i]);

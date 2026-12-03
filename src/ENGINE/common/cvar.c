@@ -336,7 +336,8 @@ Tell the engine parts about cvar changing
 ***/
 static void Cvar_Changed (convar_t *var)
 	{
-	Assert (var != NULL);
+	// [FWGS, 01.12.26]
+	/*Assert (var != NULL);*/
 
 	// tell about changes
 	SetBits (var->flags, FCVAR_CHANGED);
@@ -389,7 +390,7 @@ void Cvar_LookupVars (int checkbit, void *buffer, void *ptr, setpair_t callback)
 
 /***
 ============
-Cvar_Get [FWGS, 01.03.26]
+Cvar_Get
 
 If the variable already exists, the value will not be set
 The flags will be or'ed in if the variable exists
@@ -401,7 +402,14 @@ convar_t *Cvar_Get (const char *name, const char *value, uint32_t flags, const c
 	cmd_t		*cmd;
 	cmdalias_t	*alias;
 
-	ASSERT (name && *name);
+	// [FWGS, 01.12.26]
+	/*ASSERT (name && *name);*/
+	if (COM_StringEmptyOrNULL (name))
+		{
+		Con_Printf (S_ERROR "can't register variable with an empty name\n");
+		return NULL;
+		}
+
 	BaseCmd_FindAll (name, &cmd, &alias, &var);
 
 	// check for command coexisting
@@ -504,7 +512,7 @@ convar_t *Cvar_Getf (const char *var_name, uint32_t flags, const char *descripti
 
 /***
 ============
-Cvar_RegisterVariable [FWGS, 01.03.26]
+Cvar_RegisterVariable
 
 Adds a freestanding variable to the variable list
 ============
@@ -515,7 +523,13 @@ void Cvar_RegisterVariable (convar_t *var)
 	cmd_t		*cmd;
 	cmdalias_t	*alias;
 
-	ASSERT (var != NULL);
+	// [FWGS, 01.12.26]
+	/*ASSERT (var != NULL);*/
+	if (!var)
+		{
+		Con_Printf (S_ERROR "%s: NULL cvar\n", __func__);
+		return;
+		}
 
 	// first check to see if it has allready been defined
 	BaseCmd_FindAll (var->name, &cmd, &alias, &dup);
@@ -541,7 +555,8 @@ void Cvar_RegisterVariable (convar_t *var)
 	// NOTE: all the 'long' engine cvars have an special setntinel on static declaration
 	// (all the engine cvars should be declared through CVAR_DEFINE macros or they shouldn't working properly anyway)
 	// so we can determine long version 'convar_t' and short version 'cvar_t' more reliable than by FCVAR_EXTDLL flag
-	if (CVAR_CHECK_SENTINEL (var)) SetBits (var->flags, FCVAR_EXTENDED);
+	if (CVAR_CHECK_SENTINEL (var))
+		SetBits (var->flags, FCVAR_EXTENDED);
 
 	// copy the value off, because future sets will free it
 	if (FBitSet (var->flags, FCVAR_EXTENDED))
@@ -720,19 +735,13 @@ void GAME_EXPORT Cvar_DirectSet (convar_t *var, const char *value)
 	if (unlikely (CVAR_CHECK_SENTINEL (var) || ((var->next == NULL) &&
 		!FBitSet (var->flags, FCVAR_EXTENDED | FCVAR_ALLOCATED))))
 		{
-		// [FWGS, 01.10.26]
-		/*// need to registering cvar fisrt
-		Cvar_RegisterVariable (var);	// ok, register it*/
-		// a short cvar_t with next == NULL may still be registered: the last entry
+		// [FWGS, 01.10.26] a short cvar_t with next == NULL may still be registered: the last entry
 		// in the sorted list also has next == NULL, so resolve it by name first
 		if (Cvar_FindVar (var->name) != var)
 			{
 			// need to registering cvar fisrt
 			Cvar_RegisterVariable (var);	// ok, register it
 
-			/*// lookup for registration again
-		if (var != Cvar_FindVar (var->name))
-			return;	// how this possible?*/
 			// lookup for registration again
 			if (var != Cvar_FindVar (var->name))
 				return;		// how this possible?
@@ -1404,6 +1413,13 @@ void Test_RunCvar (void)
 	TASSERT (test_unprivileged->value != 0.0f);
 	TASSERT (hud_filtered->value == 0.0f);
 	TASSERT (filtered2->value == 0.0f);
+
+	// [FWGS, 01.12.26]
+	TASSERT (Cvar_Get ("", "0", 0, "empty name") == NULL);
+	TASSERT (Cvar_Get (NULL, "0", 0, "no name") == NULL);
+	Cbuf_AddText ("set \"\" 1\n");
+	Cbuf_Execute ();
+	TASSERT (Cvar_FindVar ("") == NULL);
 	}
 
 #endif

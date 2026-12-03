@@ -40,7 +40,6 @@ GNU General Public License for more details
 #include "input.h"
 #include "enginefeatures.h"
 #include "render_api.h"	// decallist_t
-/*include "tests.h"*/
 
 // [FWGS, 05.04.26]
 #include "library.h"
@@ -86,7 +85,6 @@ static CVAR_DEFINE_AUTO (sv_hibernate_when_empty_sleep, "500", 0,
 	"sleeptime value when sv_hibernate_when_empty is active");
 static CVAR_DEFINE_AUTO (sv_hibernate_when_empty_include_bots, "0", 0,
 	"count bots as online players when sv_hibernate_when_empty is active");
-
 static CVAR_DEFINE_AUTO (host_serverstate, "0", FCVAR_READ_ONLY,
 	"displays current server state");
 static CVAR_DEFINE_AUTO (host_gameloaded, "0", FCVAR_READ_ONLY,
@@ -132,7 +130,6 @@ static const feature_message_t bugcomp_features[] =
 	{ BUGCOMP_PENTITYOFENTINDEX_FLAG, "pfnPEntityOfEntIndex bugfix revert", "peoei" },
 	{ BUGCOMP_MESSAGE_REWRITE_FACILITY_FLAG, "GoldSrc Message Rewrite Facility", "gsmrf" },
 	{ BUGCOMP_SPATIALIZE_SOUND_WITH_ATTN_NONE, "spatialize sounds with zero attenuation", "sp_attn_none" },
-	/*{ BUGCOMP_GET_GAME_DIR_FULL_PATH, "Return full path in GET_GAME_DIR()", "get_game_dir_full" }*/
 	{ BUGCOMP_GET_GAME_DIR_FULL_PATH, "Return full path in GET_GAME_DIR()", "get_game_dir_full" },
 	{ BUGCOMP_SPAWNFLAG_NOT_DEATHMATCH, "Inhibit entities with \"Not in Deathmatch\" spawnflag", "sf_notdm" },
 	{ BUGCOMP_ALWAYS_ENABLE_TEXT_INPUT, "Always enable text input during gameplay", "always_textinput" },
@@ -192,7 +189,6 @@ static void Host_PrintUsage (const char *exename)
 		O ("-minidumps         ", "enable writing minidumps when game is crashed")
 #endif
 		O ("-rodir <path>      ", "set read-only base directory")
-		/*O ("-bugcomp [opts]    ", "enable precise bug compatibility")*/
 		O ("-bugcomp <opts>    ", "enable precise bug compatibility")
 		O ("                   ", "will break games that don't require it")
 		O ("                   ", "run with no argument to list the known flags")
@@ -594,8 +590,6 @@ static double Host_CalcFPS (void)
 	// [FWGS, 01.10.26]
 	else if (Host_IsSinglePlayerGame ())
 		{
-		/*if (!gl_vsync.value)
-			fps = host_maxfps.value;*/
 		// vsync is expected to limit the framerate, but some drivers
 		// ignore it, so never let the game run completely unlimited
 		fps = gl_vsync.value ? MAX_FPS_HARD : host_maxfps.value;
@@ -609,9 +603,6 @@ static double Host_CalcFPS (void)
 	// [FWGS, 01.10.26]
 	else
 		{
-		/*if (!gl_vsync.value)
-			{
-			double	max_fps = fps_override.value ? MAX_FPS_HARD : MAX_FPS_SOFT;*/
 		const double	max_fps = fps_override.value ? MAX_FPS_HARD : MAX_FPS_SOFT;
 
 		if (gl_vsync.value)
@@ -621,8 +612,6 @@ static double Host_CalcFPS (void)
 		else
 			{
 			fps = host_maxfps.value;
-			/*if (fps == 0.0)
-				fps = max_fps;*/
 			if (fps == 0.0)
 				fps = max_fps;
 
@@ -743,7 +732,6 @@ static qboolean Host_FilterTime (double time)
 		// This is used in some mods like CoF to skip cinematics faster (for more context, see
 		// https://github.com/FWGS/xash3d-fwgs/issues/2706)
 		host.frametime = host_framerate.value * scale;
-		/*host.frametime = bound (MIN_FRAMETIME, host_framerate.value * scale, MAX_FRAMETIME);*/
 	else
 		host.frametime = bound (MIN_FRAMETIME, host.frametime, MAX_FRAMETIME);
 
@@ -858,9 +846,9 @@ void GAME_EXPORT Host_Error (const char *error, ...)
 static void Host_Error_f (void)
 	{
 	const char	*error = Cmd_Argv (1);
-
 	if (!*error)
 		error = "Invoked host error";
+
 	Host_Error ("%s\n", error);
 	}
 
@@ -877,7 +865,6 @@ static void Sys_Error_f (void)
 static void Sys_Warn_f (void)
 	{
 	const char	*warning = Cmd_Argv (1);
-
 	if (!*warning)
 		warning = "Invoked sys warning";
 
@@ -962,17 +949,7 @@ static uint32_t Host_CheckBugcomp (void)
 	if (!Sys_CheckParm ("-bugcomp"))
 		return 0;
 
-	// [FWGS, 01.10.26]
-	/*if (Sys_GetParmFromCmdLine ("-bugcomp", args) && isalpha ((byte)args[0]))
-		{
-		Q_splitstr (args, '+', &flags, Host_CheckBugcomp_splitstr_handler);
-		}
-	else
-		{
-		// no argument specified -bugcomp just enables everything
-		flags = -1;
-		}*/
-	// without an argument -bugcomp only prints the list of known flags, see Host_InitCommon
+	// [FWGS, 01.10.26] without an argument -bugcomp only prints the list of known flags, see Host_InitCommon
 	if (!Sys_GetParmFromCmdLine ("-bugcomp", args) || !isalpha ((byte)args[0]))
 		return 0;
 
@@ -1114,6 +1091,14 @@ static void Host_CheckGameLibraries (void)
 	if (COM_StringEmpty (details))
 		return;
 
+	// [FWGS, 01.12.26]
+#if XASH_AMD64 && ( XASH_WIN32 || ( XASH_LINUX && !XASH_ANDROID ) || XASH_OSX )
+	char	i386_hint[64];
+	Q_snprintf (i386_hint, sizeof (i386_hint), "\nOr install 32-bit (%s-i386) engine.", Q_buildos ());
+#else
+	const char	i386_hint[] = "";
+#endif
+
 	Sys_Warn ("Xash3D: missing game library\n"
 		"\n"
 		"Required : %s-%s\n"
@@ -1122,7 +1107,8 @@ static void Host_CheckGameLibraries (void)
 		"Found %s libraries for these operating systems:\n"
 		"%s"
 		"\n"
-		"Install \"%s\" game build for %s-%s.",
+		/*"Install \"%s\" game build for %s-%s.",*/
+		"Install \"%s\" game build for %s-%s.%s",
 		Q_buildos (), Q_buildarch (),
 		missing,
 #if XASH_AMD64
@@ -1131,7 +1117,9 @@ static void Host_CheckGameLibraries (void)
 		"32-bit x86",
 #endif
 		details,
-		GI->gamefolder, Q_buildos (), Q_buildarch ());
+		/*GI->gamefolder, Q_buildos (), Q_buildarch ());*/
+		GI->gamefolder, Q_buildos (), Q_buildarch (),
+		i386_hint);
 #endif
 	}
 
@@ -1159,8 +1147,6 @@ static void Host_InitCommon (int argc, char **argv, const char *progname, qboole
 			Host_PrintUsage (exename);
 
 		// [FWGS, 01.10.26]
-		/*if (Sys_GetParmFromCmdLine ("-bugcomp", arg) && !Q_stricmp (arg, "help"))
-			Host_PrintBugcompUsage (exename);*/
 		if (Sys_CheckParm ("-bugcomp"))
 			{
 			if (!Sys_GetParmFromCmdLine ("-bugcomp", arg) || !isalpha ((byte)arg[0]) || !Q_stricmp (arg, "help"))
@@ -1307,7 +1293,6 @@ static void Host_FreeCommon (void)
 // [FWGS, 01.10.26]
 static void Sys_Quit_f (void)
 	{
-	/*Sys_Quit ("command");*/
 	Sys_Quit (Cmd_Argc () > 1 ? Cmd_Argv (1) : "command");
 	}
 
@@ -1326,6 +1311,11 @@ int EXPORT Host_Main (int argc, char **argv, const char *progname, int bChangeGa
 	// [FWGS, 01.10.26]
 #if XASH_ANDROID
 	pChangeGame = NULL;
+#endif
+
+	// [FWGS, 01.12.26]
+#if XASH_IOS
+	IOS_PrepareView ();
 #endif
 
 	qboolean	achiExecuted = false;	// ESHQ: поддержка достижений
@@ -1611,6 +1601,5 @@ void Host_ShutdownWithReason (const char *reason)
 
 	// [FWGS, 01.11.26] restore filter
 	Sys_RestoreCrashHandler ();
-	/*Sys_CloseLog (reason);*/
 	Sys_CloseLog (reason != NULL ? reasoncopy : NULL);
 	}

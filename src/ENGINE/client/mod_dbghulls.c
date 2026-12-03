@@ -74,10 +74,6 @@ static winding_t *winding_alloc (uint numpoints)
 // [FWGS, 01.07.26]
 static void free_winding (winding_t *w)
 	{
-	/*// simple sentinel by Carmack
-	if (*(unsigned *)w == 0xDEADC0DE)
-		Host_Error ("%s: freed a freed winding\n", __func__);*/
-
 	*(unsigned *)w = 0xDEADC0DE;
 	free (w);
 	}
@@ -85,10 +81,7 @@ static void free_winding (winding_t *w)
 // [FWGS, 01.07.26]
 static winding_t *winding_copy (winding_t *w)
 	{
-	/*winding_t *neww;
-
-	neww = winding_alloc (w->numpoints);*/
-	winding_t *neww = winding_alloc (w->numpoints);
+	winding_t	*neww = winding_alloc (w->numpoints);
 	memcpy (neww, w, offsetof (winding_t, p[w->numpoints]));
 
 	return neww;
@@ -97,14 +90,9 @@ static winding_t *winding_copy (winding_t *w)
 // [FWGS, 01.07.26]
 static void winding_reverse (winding_t *w)
 	{
-	/*vec3_t	point;
-	int	i;
-
-	for (i = 0; i < w->numpoints / 2; i++)*/
 	for (int i = 0; i < w->numpoints / 2; i++)
 		{
-		/*VectorCopy (w->p[i], point);*/
-		vec3_t point = Vec3 (w->p[i]);
+		vec3_t	point = Vec3 (w->p[i]);
 
 		VectorCopy (w->p[w->numpoints - i - 1], w->p[i]);
 		VectorCopy (point, w->p[w->numpoints - i - 1]);
@@ -121,7 +109,7 @@ required number of points. The input winding is freed
 ***/
 static winding_t *winding_shrink (winding_t *w)
 	{
-	winding_t *neww = winding_alloc (w->numpoints);
+	winding_t	*neww = winding_alloc (w->numpoints);
 	memcpy (neww, w, offsetof (winding_t, p[w->numpoints]));
 	free_winding (w);
 
@@ -136,18 +124,12 @@ winding_for_plane [FWGS, 01.07.26]
 static winding_t *winding_for_plane (const struct mplane_t *p)
 	{
 	vec3_t	org, vright, vup;
-	/*int		i, axis;
-	vec_t	max, v;
-	winding_t	*w;*/
 	vec_t	v;
 
 	// find the major axis
-	/*max = -BOGUS_RANGE;
-	axis = -1;*/
 	vec_t	max = -BOGUS_RANGE;
 	int		axis = -1;
 
-	/*for (i = 0; i < 3; i++)*/
 	for (int i = 0; i < 3; i++)
 		{
 		v = fabs (p->normal[i]);
@@ -184,8 +166,7 @@ static winding_t *winding_for_plane (const struct mplane_t *p)
 	VectorScale (vright, BOGUS_RANGE, vright);
 
 	// project a really big axis aligned box onto the plane
-	/*w = winding_alloc (4);*/
-	winding_t *w = winding_alloc (4);
+	winding_t	*w = winding_alloc (4);
 	memset (w->p, 0, sizeof (vec3_t) * 4);
 	w->numpoints = 4;
 	w->plane = p;
@@ -210,7 +191,7 @@ Helper for for the clipping functions
 ***/
 static void CalcSides (const winding_t *in, const struct mplane_t *split, int *sides, vec_t *dists, int counts[3], vec_t epsilon)
 	{
-	const vec_t *p;
+	const vec_t	*p;
 	int		i;
 
 	counts[0] = counts[1] = counts[2] = 0;
@@ -223,7 +204,7 @@ static void CalcSides (const winding_t *in, const struct mplane_t *split, int *s
 			p = in->p[0] + split->type;
 			for (i = 0; i < in->numpoints; i++, p += 3)
 				{
-				const vec_t dot = *p - split->dist;
+				const vec_t	dot = *p - split->dist;
 
 				dists[i] = dot;
 				if (dot > epsilon)
@@ -239,7 +220,7 @@ static void CalcSides (const winding_t *in, const struct mplane_t *split, int *s
 			p = in->p[0];
 			for (i = 0; i < in->numpoints; i++, p += 3)
 				{
-				const vec_t dot = DotProduct (split->normal, p) - split->dist;
+				const vec_t	dot = DotProduct (split->normal, p) - split->dist;
 
 				dists[i] = dot;
 				if (dot > epsilon)
@@ -275,17 +256,7 @@ it will be clipped away
 ***/
 static winding_t *winding_clip (winding_t *in, const struct mplane_t *split, qboolean keepon, int side, vec_t epsilon)
 	{
-	/*vec_t *dists;
-	int *sides;*/
 	int		counts[3];
-	/*vec_t	dot;
-	int	i, j;
-	winding_t *neww;
-	vec_t *p1, *p2, *mid;
-	int	maxpts;
-
-	dists = (vec_t *)malloc ((in->numpoints + 1) * sizeof (vec_t));
-	sides = (int *)malloc ((in->numpoints + 1) * sizeof (int));*/
 	vec_t	*dists = (vec_t *)malloc ((in->numpoints + 1) * sizeof (vec_t));
 	int		*sides = (int *)malloc ((in->numpoints + 1) * sizeof (int));
 
@@ -293,8 +264,6 @@ static winding_t *winding_clip (winding_t *in, const struct mplane_t *split, qbo
 
 	if (keepon && !counts[SIDE_FRONT] && !counts[SIDE_BACK])
 		{
-		/*neww = in;
-		goto out_free;*/
 		free (dists);
 		free (sides);
 		return in;
@@ -303,8 +272,6 @@ static winding_t *winding_clip (winding_t *in, const struct mplane_t *split, qbo
 	if (!counts[side])
 		{
 		free_winding (in);
-		/*neww = NULL;
-		goto out_free;*/
 		free (dists);
 		free (sides);
 		return NULL;
@@ -312,25 +279,20 @@ static winding_t *winding_clip (winding_t *in, const struct mplane_t *split, qbo
 
 	if (!counts[side ^ 1])
 		{
-		/*neww = in;
-		goto out_free;*/
 		free (dists);
 		free (sides);
 		return in;
 		}
 
-	/*maxpts = in->numpoints + 4;
-	neww = winding_alloc (maxpts);*/
-	int maxpts = in->numpoints + 4;
-	winding_t *neww = winding_alloc (maxpts);
+	int		maxpts = in->numpoints + 4;
+	winding_t	*neww = winding_alloc (maxpts);
+
 	neww->numpoints = 0;
 	neww->plane = in->plane;
 
-	/*for (i = 0; i < in->numpoints; i++)*/
 	for (int i = 0; i < in->numpoints; i++)
 		{
-		/*p1 = in->p[i];*/
-		vec_t *p1 = in->p[i];
+		vec_t	*p1 = in->p[i];
 
 		if (sides[i] == SIDE_ON)
 			{
@@ -345,18 +307,14 @@ static winding_t *winding_clip (winding_t *in, const struct mplane_t *split, qbo
 			neww->numpoints++;
 			}
 
-		if (sides[i + 1] == SIDE_ON || sides[i + 1] == sides[i])
+		if ((sides[i + 1] == SIDE_ON) || (sides[i + 1] == sides[i]))
 			continue;
 
 		// generate a split point
-		/*p2 = in->p[(i + 1) % in->numpoints];
-		mid = neww->p[neww->numpoints++];*/
 		vec_t	*p2 = in->p[(i + 1) % in->numpoints];
 		vec_t	*mid = neww->p[neww->numpoints++];
+		vec_t	dot = dists[i] / (dists[i] - dists[i + 1]);
 
-		/*dot = dists[i] / (dists[i] - dists[i + 1]);
-		for (j = 0; j < 3; j++)*/
-		vec_t dot = dists[i] / (dists[i] - dists[i + 1]);
 		for (int j = 0; j < 3; j++)
 			{
 			// avoid round off error when possible
@@ -380,7 +338,6 @@ static winding_t *winding_clip (winding_t *in, const struct mplane_t *split, qbo
 
 	// Shrink the winding back to just what it needs...
 	neww = winding_shrink (neww);
-	/*out_free:*/
 	free (dists);
 	free (sides);
 
@@ -399,17 +356,7 @@ new windings will be created
 ***/
 static void winding_split (winding_t *in, const struct mplane_t *split, winding_t **pfront, winding_t **pback)
 	{
-	/*vec_t *dists;
-	int *sides;*/
 	int		counts[3];
-	/*vec_t	dot;
-	int	i, j;
-	winding_t *front, *back;
-	vec_t *p1, *p2, *mid;
-	int	maxpts;
-
-	dists = (vec_t *)malloc ((in->numpoints + 1) * sizeof (vec_t));
-	sides = (int *)malloc ((in->numpoints + 1) * sizeof (int));*/
 	vec_t	*dists = (vec_t *)malloc ((in->numpoints + 1) * sizeof (vec_t));
 	int		*sides = (int *)malloc ((in->numpoints + 1) * sizeof (int));
 
@@ -420,7 +367,6 @@ static void winding_split (winding_t *in, const struct mplane_t *split, winding_
 		// winding on the split plane - return copies on both sides
 		*pfront = winding_copy (in);
 		*pback = winding_copy (in);
-		/*goto out_free;*/
 
 		free (dists);
 		free (sides);
@@ -431,7 +377,6 @@ static void winding_split (winding_t *in, const struct mplane_t *split, winding_
 		{
 		*pfront = NULL;
 		*pback = in;
-		/*goto out_free;*/
 
 		free (dists);
 		free (sides);
@@ -442,30 +387,25 @@ static void winding_split (winding_t *in, const struct mplane_t *split, winding_
 		{
 		*pfront = in;
 		*pback = NULL;
-		/*goto out_free;*/
 
 		free (dists);
 		free (sides);
 		return;
 		}
 
-	/*maxpts = in->numpoints + 4;
-	front = winding_alloc (maxpts);*/
-	int maxpts = in->numpoints + 4;
-	winding_t *front = winding_alloc (maxpts);
+	int		maxpts = in->numpoints + 4;
+	winding_t	*front = winding_alloc (maxpts);
+
 	front->numpoints = 0;
 	front->plane = in->plane;
 
-	/*back = winding_alloc (maxpts);*/
-	winding_t *back = winding_alloc (maxpts);
+	winding_t	*back = winding_alloc (maxpts);
 	back->numpoints = 0;
 	back->plane = in->plane;
 
-	/*for (i = 0; i < in->numpoints; i++)*/
 	for (int i = 0; i < in->numpoints; i++)
 		{
-		/*p1 = in->p[i];*/
-		vec_t *p1 = in->p[i];
+		vec_t	*p1 = in->p[i];
 
 		if (sides[i] == SIDE_ON)
 			{
@@ -487,18 +427,14 @@ static void winding_split (winding_t *in, const struct mplane_t *split, winding_
 			back->numpoints++;
 			}
 
-		if (sides[i + 1] == SIDE_ON || sides[i + 1] == sides[i])
+		if ((sides[i + 1] == SIDE_ON) || (sides[i + 1] == sides[i]))
 			continue;
 
 		// generate a split point
-		/*p2 = in->p[(i + 1) % in->numpoints];
-		mid = front->p[front->numpoints++];*/
 		vec_t	*p2 = in->p[(i + 1) % in->numpoints];
 		vec_t	*mid = front->p[front->numpoints++];
+		vec_t	dot = dists[i] / (dists[i] - dists[i + 1]);
 
-		/*dot = dists[i] / (dists[i] - dists[i + 1]);
-		for (j = 0; j < 3; j++)*/
-		vec_t dot = dists[i] / (dists[i] - dists[i + 1]);
 		for (int j = 0; j < 3; j++)
 			{
 			// avoid round off error when possible
@@ -522,7 +458,6 @@ static void winding_split (winding_t *in, const struct mplane_t *split, winding_
 
 	*pfront = winding_shrink (front);
 	*pback = winding_shrink (back);
-	/*out_free:*/
 	free (dists);
 	free (sides);
 	}
@@ -559,7 +494,7 @@ static void pop_node (void)
 
 static void free_hull_polys (hullnode_t *hull_polys)
 	{
-	winding_t *w, *next;
+	winding_t	*w, *next;
 
 	list_for_each_entry_safe (w, next, hull_polys, chain)
 		{
@@ -639,8 +574,9 @@ static void hull_windings_r (hull_t *hull, int nodenum, hullnode_t *polys, hull_
 
 	list_for_each_entry_safe (w, next, polys, chain)
 		{
-		// PARANIOA - PAIR CHECK
-		ASSERT (!w->pair || (w->pair->pair == w));
+		// [FWGS, 01.12.26]
+		/*// PARANIOA - PAIR CHECK
+		ASSERT (!w->pair || (w->pair->pair == w));*/
 
 		list_del (&w->chain);
 		winding_split (w, plane, &front, &back);
@@ -654,7 +590,7 @@ static void hull_windings_r (hull_t *hull, int nodenum, hullnode_t *polys, hull_
 			if (w->pair)
 				{
 				// split the paired poly, preserve pairing
-				winding_t *front2, *back2;
+				winding_t	*front2, *back2;
 
 				winding_split (w->pair, plane, &front2, &back2);
 
@@ -696,7 +632,7 @@ static void hull_windings_r (hull_t *hull, int nodenum, hullnode_t *polys, hull_
 
 	if (w)
 		{
-		winding_t *tmp = winding_copy (w);
+		winding_t	*tmp = winding_copy (w);
 		winding_reverse (tmp);
 
 		w->pair = tmp;
@@ -705,8 +641,9 @@ static void hull_windings_r (hull_t *hull, int nodenum, hullnode_t *polys, hull_
 		list_add (&w->chain, &frontlist);
 		list_add (&tmp->chain, &backlist);
 
-		// PARANIOA - PAIR CHECK
-		ASSERT (!w->pair || (w->pair->pair == w));
+		// [FWGS, 01.12.26]
+		/*// PARANIOA - PAIR CHECK
+		ASSERT (!w->pair || (w->pair->pair == w));*/
 		model->num_polys += 2;
 		}
 	else
@@ -720,7 +657,7 @@ static void hull_windings_r (hull_t *hull, int nodenum, hullnode_t *polys, hull_
 
 static void remove_paired_polys (hull_model_t *model)
 	{
-	winding_t *w, *next;
+	winding_t	*w, *next;
 
 	list_for_each_entry_safe (w, next, &model->polys, chain)
 		{
@@ -735,7 +672,7 @@ static void remove_paired_polys (hull_model_t *model)
 
 static void make_hull_windings (hull_t *hull, hull_model_t *model)
 	{
-	hullnode_t head = LIST_HEAD_INIT (head);
+	hullnode_t	head = LIST_HEAD_INIT (head);
 
 	Con_Reportf ("%i clipnodes...\n", hull->lastclipnode - hull->firstclipnode);
 
@@ -763,7 +700,7 @@ static void Mod_InitDebugHulls (model_t *loadmodel)
 	// initialize list
 	for (i = 0; i < world.num_hull_models; i++)
 		{
-		hullnode_t *poly = &world.hull_models[i].polys;
+		hullnode_t	*poly = &world.hull_models[i].polys;
 		poly->next = poly;
 		poly->prev = poly;
 		}
@@ -788,7 +725,7 @@ static void Mod_CreatePolygonsForHull (int hullnum)
 	// [FWGS, 01.03.26] rebuild hulls list
 	for (i = 0; i < world.num_hull_models; i++)
 		{
-		hull_model_t *model = &world.hull_models[i];
+		hull_model_t	*model = &world.hull_models[i];
 		free_hull_polys (&model->polys);
 		make_hull_windings (&mod->hulls[hullnum], model);
 		Q_snprintf (name, sizeof (name), "*%i", i + 1);
@@ -803,7 +740,7 @@ static void Mod_CreatePolygonsForHull (int hullnum)
 // [FWGS, 01.07.26]
 static void R_DrawHull (hull_model_t *hull)
 	{
-	winding_t *poly;
+	winding_t	*poly;
 
 	ref.dllFuncs.GL_Bind (XASH_TEXTURE0, R_GetBuiltinTexture (REF_WHITE_TEXTURE));
 	ref.dllFuncs.TriRenderMode (kRenderNormal);
@@ -811,7 +748,6 @@ static void R_DrawHull (hull_model_t *hull)
 		{
 		int i;
 
-		/*srand ((unsigned int)poly);*/
 		srand ((unsigned int)(uintptr_t)poly);
 		ref.dllFuncs.Color4ub (rand () & 255, rand () & 255, rand () & 255, 255);
 
@@ -830,7 +766,7 @@ void R_DrawWorldHull (void)
 
 	if (FBitSet (r_showhull.flags, FCVAR_CHANGED))
 		{
-		int val = r_showhull.value;
+		int	val = r_showhull.value;
 		if (val > 3)
 			val = 0;
 
@@ -844,7 +780,7 @@ void R_DrawWorldHull (void)
 // [FWGS, 01.12.24]
 void R_DrawModelHull (model_t *mod)
 	{
-	int i;
+	int	i;
 
 	if (r_showhull.value <= 0.0f)
 		return;
@@ -866,7 +802,7 @@ void Mod_ReleaseHullPolygons (void)
 	// release ploygons
 	for (i = 0; i < world.num_hull_models; i++)
 		{
-		hull_model_t *model = &world.hull_models[i];
+		hull_model_t	*model = &world.hull_models[i];
 		free_hull_polys (&model->polys);
 		}
 

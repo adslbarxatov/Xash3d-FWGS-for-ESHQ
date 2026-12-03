@@ -14,7 +14,6 @@ GNU General Public License for more details
 ***/
 
 // [FWGS, 01.10.26]
-/*include "miniz.h"*/
 #include "zlib_wrapper.h"
 #include "imagelib.h"
 #include "xash3d_mathlib.h"
@@ -42,7 +41,6 @@ qboolean Image_LoadPNG (const char *name, const byte *buffer, fs_offset_t filesi
 	uint	chunk_len, trns_len = 0, plte_len = 0, crc32, crc32_check, oldsize = 0, newsize = 0;
 
 	// [FWGS, 01.10.26]
-	/*uint	pixel_size, i, y, filter_type, chunk_sign, r_alpha, g_alpha, b_alpha;*/
 	uint	pixel_size, i, y, filter_type, chunk_sign, r_alpha, g_alpha, b_alpha, grey_scale;
 	qboolean 	has_iend_chunk = false;
 	z_stream 	stream = { 0 };
@@ -95,12 +93,6 @@ qboolean Image_LoadPNG (const char *name, const byte *buffer, fs_offset_t filesi
 		return false;
 
 	// [FWGS, 01.10.26]
-	/*if (png_hdr.ihdr_chunk.bitdepth != 8)
-		{
-		Con_DPrintf (S_WARN "%s: Only 8-bit images is supported (%s)\n", __func__, name);
-		return false;
-		}*/
-
 	if (!((png_hdr.ihdr_chunk.colortype == PNG_CT_RGB) ||
 		(png_hdr.ihdr_chunk.colortype == PNG_CT_RGBA) ||
 		(png_hdr.ihdr_chunk.colortype == PNG_CT_GREY) ||
@@ -296,9 +288,10 @@ qboolean Image_LoadPNG (const char *name, const byte *buffer, fs_offset_t filesi
 			pixel_size = 4;
 			break;
 
+		// [FWGS, 01.12.26]
 		default:
 			pixel_size = 0;	// make compiler happy
-			ASSERT (false);
+			/*ASSERT (false);*/
 			break;
 		}
 
@@ -315,7 +308,6 @@ qboolean Image_LoadPNG (const char *name, const byte *buffer, fs_offset_t filesi
 
 	image.depth = 1;
 
-	/*uint	rowsize = pixel_size * image.width;*/
 	// [FWGS, 01.10.26] sub-byte rows are padded to a whole byte, filters then work on bytes like 8-bit greyscale
 	uint	rowsize = (pixel_size * image.width * png_hdr.ihdr_chunk.bitdepth + 7) / 8;
 	uint	uncompressed_size = image.height * (rowsize + 1);	// +1 for filter
@@ -519,9 +511,6 @@ qboolean Image_LoadPNG (const char *name, const byte *buffer, fs_offset_t filesi
 
 			for (y = 0; y < pixel_count; y++, raw += pixel_size)
 				{
-				/**pixbuf++ = raw[0];
-				*pixbuf++ = raw[0];
-				*pixbuf++ = raw[0];*/
 				*pixbuf++ = raw[0] * grey_scale;
 				*pixbuf++ = raw[0] * grey_scale;
 				*pixbuf++ = raw[0] * grey_scale;

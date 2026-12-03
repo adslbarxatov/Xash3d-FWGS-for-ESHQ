@@ -40,7 +40,6 @@ typedef struct vgui_static_s
 	VGUI_DefaultCursor	cursor;
 
 	// [FWGS, 01.11.26]
-	/*vguiapi_t	dllFuncs;*/
 	vgui_support_interface_t	dllFuncs;
 	legacy_vguiapi_t	legacy;	// only used with legacy API, support library keeps the pointer to it
 
@@ -291,9 +290,12 @@ static void GAME_EXPORT *VGUI_EngineMalloc (size_t size)
 	return Z_Malloc (size);
 	}
 
+// [FWGS, 01.12.26]
 static qboolean GAME_EXPORT VGUI_IsInGame (void)
 	{
-	return (cls.state == ca_active) && (cls.key_dest == key_game);
+	/*return (cls.state == ca_active) && (cls.key_dest == key_game);*/
+	// VGUI is drawn under the chat like in GoldSrc
+	return (cls.state == ca_active) && ((cls.key_dest == key_game) || (cls.key_dest == key_message));
 	}
 
 static void GAME_EXPORT VGUI_GetMousePos (int *_x, int *_y)
@@ -347,7 +349,6 @@ void VGui_RegisterCvars (void)
 	}
 
 // [FWGS, 01.11.26]
-/*static const vguiapi_t	gEngfuncs =*/
 static const legacy_vguiapi_t gLegacyEngfuncs =
 	{
 	false,					// Not initialized yet
@@ -386,8 +387,6 @@ static const legacy_vguiapi_t gLegacyEngfuncs =
 	};
 
 // [FWGS, 01.11.26]
-/*// [FWGS, 01.09.26]
-qboolean VGui_LoadProgs (HINSTANCE hInstance)*/
 static const vgui_support_api_t gEngfuncs =
 	{
 	VGUI_DrawInit,
@@ -422,11 +421,9 @@ static const vgui_support_api_t gEngfuncs =
 // [FWGS, 01.11.26]
 static HINSTANCE VGui_LoadSupportLibrary (void)
 	{
-	/*qboolean	client = (hInstance != NULL);*/
 	string		vguiloader, vguilib;
 	HINSTANCE	hInstance;
 
-	/*vgui.dllFuncs = gEngfuncs;*/
 	// HACKHACK: try to load path from custom path
 	// to support having different versions of VGUI
 	if (Sys_GetParmFromCmdLine ("-vguilib", vguilib) && !COM_LoadLibrary (vguilib, false, false))
@@ -435,40 +432,19 @@ static HINSTANCE VGui_LoadSupportLibrary (void)
 			COM_GetLibraryError ());
 		}
 
-	/*// not loading interface from client.dll, load vgui_support.dll instead
-	if (!client)*/
 	if (!Sys_GetParmFromCmdLine ("-vguiloader", vguiloader))
 		{
-		/*string	vguiloader, vguilib;*/
 		Q_strncpy (vguiloader, "vgui." OS_LIB_EXT, sizeof (vguiloader));
 		}
 
-	/*// HACKHACK: try to load path from custom path
-		// to support having different versions of VGUI
-		if (Sys_GetParmFromCmdLine ("-vguilib", vguilib) && !COM_LoadLibrary (vguilib, false, false))
-			{
-			Con_Reportf (S_WARN "VGUI preloading failed. Default library will be used! Reason: %s",
-				COM_GetLibraryError ());
-			}*/
 	hInstance = COM_LoadLibrary (vguiloader, false, false);
-
-	/*if (!Sys_GetParmFromCmdLine ("-vguiloader", vguiloader))
-			{
-			Q_strncpy (vguiloader, "vgui." OS_LIB_EXT, sizeof (vguiloader));
-			}*/
 	if (!hInstance)
 		Con_Reportf (S_ERROR "Failed to load vgui_support library: %s\n", COM_GetLibraryError ());
 
-	/*hInstance = vgui.hInstance = COM_LoadLibrary (vguiloader, false, false);*/
 	return hInstance;
 	}
 
 // [FWGS, 01.11.26]
-/*if (!vgui.hInstance)
-			{
-			Con_Reportf (S_ERROR "Failed to load vgui_support library: %s\n", COM_GetLibraryError ());
-			return false;
-			}*/
 static qboolean VGui_ProbeNewAPI (HINSTANCE hInstance, qboolean client)
 	{
 	VGUISUPPORTAPI	F = COM_GetProcAddress (hInstance, GET_VGUI_SUPPORT_API);
@@ -489,8 +465,6 @@ static qboolean VGui_ProbeNewAPI (HINSTANCE hInstance, qboolean client)
 		return false;
 		}
 
-	/*// try legacy API first
-	void (*F)(vguiapi_t *) = COM_GetProcAddress (hInstance, client ? "InitVGUISupportAPI" : "InitAPI");*/
 	Con_Reportf ("%s: initialized API version %d in %s module\n", __func__, version, client ? "client" : "support");
 	return true;
 	}
@@ -500,7 +474,7 @@ static qboolean VGui_ProbeLegacyAPI (HINSTANCE hInstance, qboolean client)
 	{
 	LEGACY_VGUISUPPORTAPI	F = COM_GetProcAddress (hInstance, client ?
 		LEGACY_CLIENT_GET_VGUI_SUPPORT_API : LEGACY_GET_VGUI_SUPPORT_API);
-	/*if (F)*/
+
 	if (!F)
 		return false;
 
@@ -531,17 +505,11 @@ qboolean VGui_LoadProgs (HINSTANCE hInstance)
 	// not loading interface from client.dll, load vgui_support.dll instead
 	if (!client)
 		{
-		/*F (&vgui.dllFuncs);*/
 		hInstance = vgui.hInstance = VGui_LoadSupportLibrary ();
-
-		/*vgui.initialized = vgui.dllFuncs.initialized = true;
-		vgui.from_client = client;
-		Con_Reportf ("%s: initialized legacy API in %s module\n", __func__, client ? "client" : "support");*/
 		if (!hInstance)
 			return false;
 		}
 
-	/*return true;*/
 	// try new API first, then legacy
 	if (!VGui_ProbeNewAPI (hInstance, client) && !VGui_ProbeLegacyAPI (hInstance, client))
 		{
@@ -550,9 +518,6 @@ qboolean VGui_LoadProgs (HINSTANCE hInstance)
 		return false;
 		}
 
-	/*Con_Reportf (S_ERROR "%s: Failed to find VGUI support API entry point in %s module\n", __func__,
-		client ? "client" : "support");
-	return false;*/
 	vgui.initialized = true;
 	vgui.from_client = client;
 	return true;
@@ -565,7 +530,6 @@ VGui_Startup [FWGS, 01.11.26]
 clientInstance is only passed once, after client library was loaded
 ================
 ***/
-/*void VGui_Startup (int width, int height)*/
 void VGui_Startup (HINSTANCE clientInstance, int width, int height)
 	{
 	// vgui not initialized from both support and client modules, skip
@@ -587,8 +551,6 @@ void VGui_Startup (HINSTANCE clientInstance, int width, int height)
 	else if (width <= 1600)
 		width = 1600;
 
-	/*if (vgui.dllFuncs.Startup)
-		vgui.dllFuncs.Startup (width, height);*/
 	if (clientInstance)
 		{
 		if (vgui.dllFuncs.ClientStartup)
@@ -614,7 +576,6 @@ void VGui_Shutdown (void)
 		vgui.dllFuncs.Shutdown ();
 	
 	// [FWGS, 01.11.26] drop pointers to now unloaded vgui_support
-	/*vgui.dllFuncs = gEngfuncs;*/
 	memset (&vgui.dllFuncs, 0, sizeof (vgui.dllFuncs));
 	memset (&vgui.legacy, 0, sizeof (vgui.legacy));
 

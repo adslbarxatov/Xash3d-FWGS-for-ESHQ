@@ -208,8 +208,6 @@ const char *Joy_SteamControllerPreset (int vendor, int product)
 Joy_SetCapabilities [FWGS, 08.11.26]
 ===========
 */
-/*void Joy_SetCapabilities (qboolean have_gyro)
-void Joy_SetCapabilities (qboolean have_gyro, int num_touchpads)*/
 void Joy_SetCapabilities (qboolean have_gyro, int num_touchpads, const char *preset)
 	{
 	Cvar_FullSet (joy_have_gyro.name, have_gyro ? "1" : "0", joy_have_gyro.flags);
@@ -246,8 +244,8 @@ static void Joy_HatMotionEvent (int value)
 	{
 	struct
 		{
-		int mask;
-		int key;
+		int	mask;
+		int	key;
 		} keys[] =
 			{
 				{ JOY_HAT_UP, K_UPARROW },
@@ -332,19 +330,21 @@ static int Joy_GetHatValueForAxis (const engineAxis_t engineAxis)
 			positive = JOY_HAT_DOWN;
 			break;
 
+		// [FWGS, 01.12.26]
 		default:
-			ASSERT (false);	// only fwd/side axes can emit key events
-			return 0;
+			/*ASSERT (false);	// only fwd/side axes can emit key events
+			return 0;*/
+			return 0;	// only fwd/side axes can emit key events
 		}
 
 	// similar code in Joy_ProcessTrigger
-	if (joyaxis[engineAxis].val > threshold &&
-		joyaxis[engineAxis].prevval <= threshold)	// ignore random press
+	if ((joyaxis[engineAxis].val > threshold) &&
+		(joyaxis[engineAxis].prevval <= threshold))	// ignore random press
 		{
 		return positive;
 		}
-	if (joyaxis[engineAxis].val < -threshold &&
-		joyaxis[engineAxis].prevval >= -threshold)	// we're unpressing (inverted)
+	if ((joyaxis[engineAxis].val < -threshold) &&
+		(joyaxis[engineAxis].prevval >= -threshold))	// we're unpressing (inverted)
 		{
 		return negative;
 		}
@@ -550,7 +550,6 @@ static void Joy_TouchpadMove (float *fw, float *side, float *dpitch, float *dyaw
 			}
 
 		mode = Joy_IsActive () ? joy_touchpad_mode[i] : JOY_TOUCHPAD_MODE_OFF;
-
 		switch (mode)
 			{
 			case JOY_TOUCHPAD_MODE_LOOK:
@@ -694,7 +693,7 @@ void Joy_DrawDebug (void)
 		K_PADDLE1_BUTTON, K_PADDLE2_BUTTON, K_PADDLE3_BUTTON, K_PADDLE4_BUTTON, 0
 		};
 
-	static const char	*const axisnames[MAX_AXES] = { "SIDE", "FWD", "PITCH", "YAW", "RT", "LT" };
+	static const char *const	axisnames[MAX_AXES] = { "SIDE", "FWD", "PITCH", "YAW", "RT", "LT" };
 
 	// deadzone for sticks, threshold for triggers
 	static const convar_t	*const axis_threshold[MAX_AXES] =
@@ -789,7 +788,7 @@ void Joy_DrawDebug (void)
 	if (joy_have_gyro.value)
 		{
 		static const char	*gyronames[3] = { "GYRO P", "GYRO Y", "GYRO R" };
-		static const convar_t	*const gyro_deadzone[3] =
+		static const convar_t *const	gyro_deadzone[3] =
 			{
 			&joy_gyro_pitch_deadzone,
 			&joy_gyro_yaw_deadzone,
@@ -837,7 +836,7 @@ void Joy_DrawDebug (void)
 
 	// [FWGS, 01.10.26] draw trackpads side by side, as a box with a crosshair on the touch point
 	static const char	*const padnames[MAX_TOUCHPADS] = { "PAD L", "PAD R" };
-	const float	pad_sz = 48;
+	const float		pad_sz = 48;
 	int		num_pads = Q_min (MAX_TOUCHPADS, (int)joy_have_touchpads.value);
 	float	pad_x = x;
 
@@ -986,7 +985,7 @@ Joy_AutoPreset [FWGS, 08.11.26]
 ***/
 void Joy_AutoPreset (void)
 	{
-	static qboolean s_tried;
+	static qboolean	s_tried;
 
 	if (s_tried || !joy_initialized || !host.config_executed || !Joy_IsActive ())
 		return;

@@ -195,15 +195,20 @@ int Cmd_ListMaps (search_t * t, char *lastmapname, size_t len, qboolean silent)
 
 /***
 =====================================
-Cmd_GetMapList [FWGS, 01.07.26]
+Cmd_GetMapList
 
 Prints or complete map filename
 =====================================
 ***/
 static qboolean Cmd_GetMapList (const char *s, char *completedname, int length, qboolean print_suggestions)
 	{
+	// [FWGS, 01.12.26]
 	string	matchbuf;
-	search_t	*t = FS_Search (va ("maps/%s*.bsp", s), true, con_gamemaps.value);
+	/*search_t	*t = FS_Search (va ("maps/%s*.bsp", s), true, con_gamemaps.value);*/
+	
+	// apply con_mapfilter and skip basedir mounted folders when filtering is enabled
+	int		search_flags = con_gamemaps.value ? FS_SEARCH_GAMEDIRONLY | FS_SEARCH_SKIP_MOUNTED : 0;
+	search_t	*t = FS_Search (va ("maps/%s*.bsp", s), true, search_flags);
 	if (!t)
 		return false;
 
@@ -459,7 +464,6 @@ static qboolean Cmd_GetConfigList (const char *s, char *completedname, int lengt
 		return false;
 
 	// [FWGS, 01.10.26]
-	/*COM_FileBase (t->filenames[0], matchbuf, sizeof (matchbuf));*/
 	Q_strncpy (matchbuf, t->filenames[0], sizeof (matchbuf));
 	COM_StripExtension (matchbuf);
 
@@ -475,7 +479,6 @@ static qboolean Cmd_GetConfigList (const char *s, char *completedname, int lengt
 			continue;
 
 		// [FWGS, 01.10.26]
-		/*COM_FileBase (t->filenames[i], matchbuf, sizeof (matchbuf));*/
 		Q_strncpy (matchbuf, t->filenames[i], sizeof (matchbuf));
 		COM_StripExtension (matchbuf);
 
@@ -929,7 +932,6 @@ static qboolean Cmd_GetCDList (const char *s, char *completedname, int length, q
 	return true;
 	}
 
-// [FWGS, 01.07.26]
 static qboolean Cmd_CheckMapsList_R (qboolean fRefresh, qboolean onlyingamedir)
 	{
 	string	mpfilter;
@@ -941,7 +943,11 @@ static qboolean Cmd_CheckMapsList_R (qboolean fRefresh, qboolean onlyingamedir)
 	// setup mpfilter
 	Q_snprintf (mpfilter, sizeof (mpfilter), "maps/%s", GI->mp_filter);
 	
-	search_t	*t = FS_Search ("maps/*.bsp", false, onlyingamedir);
+	// [FWGS, 01.12.26]
+	/*search_t	*t = FS_Search ("maps/*.bsp", false, onlyingamedir);*/
+	// don't list maps from basedir's mounted folders (_hd, _lv, _addon, localization)
+	int		search_flags = FS_SEARCH_SKIP_MOUNTED | (onlyingamedir ? FS_SEARCH_GAMEDIRONLY : 0);
+	search_t	*t = FS_Search ("maps/*.bsp", false, search_flags);
 	if (!t)
 		{
 		// mod doesn't contain any maps (probably this is a bot)
@@ -1493,8 +1499,6 @@ void Host_FinalizeConfig (file_t *f, const char *config)
 	FS_Close (f);
 	FS_Delete (backup);
 	
-	/*FS_Rename (config, backup);
-	FS_Rename (newcfg, config);*/
 	qboolean	backed_up = FS_Rename (config, backup); // might not exist yet
 
 	if (FS_Rename (newcfg, config))

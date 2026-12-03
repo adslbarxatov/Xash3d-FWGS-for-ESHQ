@@ -97,56 +97,72 @@ void UI_SetActiveMenu (qboolean fActive)
 	if (!fActive)
 		{
 		// close logo when menu is shutdown
-		movie_state_t *cin_state = AVI_GetState (CIN_LOGO);
+		movie_state_t	*cin_state = AVI_GetState (CIN_LOGO);
 		AVI_CloseVideo (cin_state);
 		}
 	}
 
 void UI_AddServerToList (netadr_t adr, const char *info)
 	{
-	if (!gameui.hInstance) return;
+	if (!gameui.hInstance)
+		return;
+
 	gameui.dllFuncs.pfnAddServerToList (adr, info);
 	}
 
 void UI_GetCursorPos (int *pos_x, int *pos_y)
 	{
-	if (!gameui.hInstance) return;
+	if (!gameui.hInstance)
+		return;
+
 	gameui.dllFuncs.pfnGetCursorPos (pos_x, pos_y);
 	}
 
 void UI_SetCursorPos (int pos_x, int pos_y)
 	{
-	if (!gameui.hInstance) return;
+	if (!gameui.hInstance)
+		return;
+
 	gameui.dllFuncs.pfnSetCursorPos (pos_x, pos_y);
 	}
 
 void UI_ShowCursor (qboolean show)
 	{
-	if (!gameui.hInstance) return;
+	if (!gameui.hInstance)
+		return;
+
 	gameui.dllFuncs.pfnShowCursor (show);
 	}
 
 qboolean UI_CreditsActive (void)
 	{
-	if (!gameui.hInstance) return 0;
+	if (!gameui.hInstance)
+		return 0;
+
 	return gameui.dllFuncs.pfnCreditsActive ();
 	}
 
 void UI_CharEvent (int key)
 	{
-	if (!gameui.hInstance) return;
+	if (!gameui.hInstance)
+		return;
+
 	gameui.dllFuncs.pfnCharEvent (key);
 	}
 
 qboolean UI_MouseInRect (void)
 	{
-	if (!gameui.hInstance) return 1;
+	if (!gameui.hInstance)
+		return 1;
+
 	return gameui.dllFuncs.pfnMouseInRect ();
 	}
 
 qboolean UI_IsVisible (void)
 	{
-	if (!gameui.hInstance) return 0;
+	if (!gameui.hInstance)
+		return 0;
+
 	return gameui.dllFuncs.pfnIsVisible ();
 	}
 
@@ -243,7 +259,7 @@ void UI_ConnectionProgress_Download (const char *pszFileName, const char *pszSer
 
 	if (pszServerPath)
 		{
-		char serverpath[MAX_SYSPATH];
+		char	serverpath[MAX_SYSPATH];
 
 		Q_snprintf (serverpath, sizeof (serverpath), "%s%s", pszServerName, pszServerPath);
 		gameui.dllFuncs2.pfnConnectionProgress_Download (pszFileName, serverpath, iCurrent, iTotal, comment);
@@ -422,6 +438,7 @@ static void UI_ToOldGameInfo (GAMEINFO *out, const gameinfo2_t *in)
 	Q_strncpy (out->title, in->title, sizeof (out->title));
 	Q_strncpy (out->version, in->version, sizeof (out->version));
 	out->flags = in->flags & 0xFFFF;
+	
 	Q_strncpy (out->game_url, in->game_url, sizeof (out->game_url));
 	Q_strncpy (out->update_url, in->update_url, sizeof (out->update_url));
 	Q_strncpy (out->size, Q_memprint (in->size), sizeof (out->size));
@@ -974,7 +991,7 @@ static GAMEINFO **GAME_EXPORT pfnGetGamesList (int *numGames)
 
 /***
 =========
-pfnGetFilesList [FWGS, 01.03.26]
+pfnGetFilesList
 
 release prev search on a next call
 =========
@@ -985,7 +1002,9 @@ char **GAME_EXPORT CL_GetFilesList (const char *pattern, int *numFiles, int game
 	if (t)
 		Mem_Free (t);	// release prev search
 
-	t = FS_Search (pattern, true, gamedironly);
+	// [FWGS, 01.12.26]
+	/*t = FS_Search (pattern, true, gamedironly);*/
+	t = FS_Search (pattern, true, gamedironly ? FS_SEARCH_GAMEDIRONLY : 0);
 	if (!t)
 		{
 		if (numFiles)
@@ -1153,7 +1172,7 @@ static void GAME_EXPORT pfnGetGameDir (char *out)
 	}
 
 // [FWGS, 01.08.24] engine callbacks
-static const ui_enginefuncs_t gEngfuncs =
+static const ui_enginefuncs_t	gEngfuncs =
 	{
 	pfnPIC_Load,
 	GL_FreeImage,
