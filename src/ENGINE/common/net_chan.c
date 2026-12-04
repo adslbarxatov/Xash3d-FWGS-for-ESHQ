@@ -167,7 +167,7 @@ void bz_internal_error (int errcode)
 			"* If the error can be repeatably reproduced, this is a bug in\n"
 			" bzip2, and I would very much like to hear about it. Please\n"
 			" let me know, and, ideally, save a copy of the file causing the\n"
-			" problem -- without which I will be unable to investigate it.\n"
+			" problem - without which I will be unable to investigate it.\n"
 			"\n"
 		);
 		}
@@ -220,7 +220,8 @@ void Netchan_ReportFlow (netchan_t *chan)
 	if (CL_IsPlaybackDemo ())
 		return;
 
-	Assert (chan != NULL);
+	// [FWGS, 01.12.26]
+	/*Assert (chan != NULL);*/
 
 	Q_strncpy (incoming, Q_pretifymem ((float)chan->flow[FLOW_INCOMING].totalbytes, 3), sizeof (incoming));
 	Q_strncpy (outgoing, Q_pretifymem ((float)chan->flow[FLOW_OUTGOING].totalbytes, 3), sizeof (outgoing));
@@ -614,7 +615,6 @@ void Netchan_FragSend (netchan_t *chan)
 			continue;
 
 		chan->waitlist[i] = wait->next;
-
 		wait->next = NULL;
 
 		// copy in to fragbuf
@@ -1299,20 +1299,7 @@ qboolean Netchan_CopyFileFragments (netchan_t *chan, sizebuf_t *msg)
 	if (filename[0] != '!')
 		{
 		string	write_path;
-		/*Q_snprintf (write_path, sizeof (write_path), "../%s" DEFAULT_DOWNLOADED_DIRECTORY_SUFFIX "/%s",
-			GI->gamefolder, filename);
-		Q_strncpy (filename, write_path, sizeof (filename));
 
-		FS_AllowDirectPaths (true);
-		qboolean exists = FS_FileExists (filename, false);
-		FS_AllowDirectPaths (false);*/
-
-		/*if (exists)
-			{
-			Con_Printf (S_ERROR "can't download %s, already exists\n", filename);
-			Netchan_FlushIncoming (chan, FRAG_FILE_STREAM);
-			return true;
-			}*/
 		// GoldSrc refuses to overwrite anything, but we keep the downloaded files in a separate directory
 		// and the game directory overrides anyway,
 		// so replacing a file we downloaded before is safe and is the only way to repair one
@@ -1434,12 +1421,13 @@ qboolean Netchan_CopyFileFragments (netchan_t *chan, sizebuf_t *msg)
 	return true;
 	}
 
-// [FWGS, 01.07.26]
 static qboolean Netchan_Validate (netchan_t *chan, sizebuf_t *sb, qboolean *frag_message, uint *fragid,
 	int *frag_offset, int *frag_length)
 	{
+	// [FWGS, 01.12.26]
 	int	bits_read = MSG_GetNumBitsRead (sb);
 	int	bits_total = MSG_GetMaxBits (sb);
+	int	frag_end = 0;
 
 	for (int i = 0; i < MAX_STREAMS; i++)
 		{
@@ -1461,8 +1449,17 @@ static qboolean Netchan_Validate (netchan_t *chan, sizebuf_t *sb, qboolean *frag
 		if ((frag_length[i] < 0) || (frag_length[i] > (FRAGMENT_MAX_SIZE << 3)))
 			return false;
 
+		// [FWGS, 01.12.26] fragments are excised in stream order, shifting later offsets back
+		// by the removed length, so a fragment that starts before the previous
+		// one ends can be shifted before the start of the message
+		if (frag_offset[i] < frag_end)
+			return false;
+
 		if (bits_read + frag_offset[i] + frag_length[i] > bits_total)
 			return false;
+
+		// [FWGS, 01.12.26]
+		frag_end = frag_offset[i] + frag_length[i];
 		}
 
 	return true;
@@ -1852,7 +1849,7 @@ void Netchan_TransmitBits (netchan_t *chan, int length, const byte *data)
 	// send the datagram
 	if (!CL_IsPlaybackDemo ())
 		{
-		int splitsize = chan->pfnBlockSize (chan->client, FRAGSIZE_SPLIT);
+		int	splitsize = chan->pfnBlockSize (chan->client, FRAGSIZE_SPLIT);
 
 		if (chan->use_munge)
 			COM_Munge2 (send.pData + 8, MSG_GetNumBytesWritten (&send) - 8,
@@ -2096,3 +2093,44 @@ qboolean Netchan_Process (netchan_t *chan, sizebuf_t *msg)
 
 	return true;
 	}
+
+// [FWGS, 01.12.26]
+#if XASH_ENGINE_TESTS
+
+#include "tests.h"
+
+static void Test_Netchan_Validate (void)
+	{
+	struct
+		{
+		qboolean	frag_message[MAX_STREAMS];
+		int		frag_offset[MAX_STREAMS];
+		int		frag_length[MAX_STREAMS];
+		qboolean	result;
+		} test_data[] =
+			{
+			{ { true, true }, { 0, 800 }, { 800, 800 }, true },		// stream 1 right after stream 0, like the sender does
+			{ { false, true }, { 0, 0 }, { 0, 800 }, true },		// stream 1 alone
+			{ { true, true }, { 800, 0 }, { 800, 800 }, false },	// stream 1 before stream 0, shifted before the message
+			{ { true, true }, { 1600, 800 }, { 800, 800 }, false },	// stream 1 before stream 0, shifted within the message
+			{ { true, true }, { 0, 792 }, { 800, 800 }, false },	// overlapping streams
+			{ { true, false }, { 7200, 0 }, { 1600, 0 }, false },	// past the end of the message
+			};
+	uint	fragid[MAX_STREAMS] = { MAKE_FRAGID (1, 1), MAKE_FRAGID (1, 1) };
+	sizebuf_t	sb;
+
+	for (int i = 0; i < HLARRAYSIZE (test_data); i++)
+		{
+		MSG_StartReading (&sb, NULL, 0, 64, 64 + 8192);
+		TASSERT_EQi (Netchan_Validate (NULL, &sb, test_data[i].frag_message, fragid, test_data[i].frag_offset,
+			test_data[i].frag_length), test_data[i].result);
+		}
+	}
+
+// [FWGS, 01.12.26]
+void Test_RunNetchan (void)
+	{
+	TRUN (Test_Netchan_Validate ());
+	}
+
+#endif

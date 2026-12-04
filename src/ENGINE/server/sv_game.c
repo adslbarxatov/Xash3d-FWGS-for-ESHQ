@@ -701,10 +701,7 @@ void SV_RestartDecals (void)
 	list = (decallist_t *)Z_Calloc (sizeof (decallist_t) * MAX_RENDER_DECALS * 2);
 	numdecals = ref.dllFuncs.R_CreateDecalList (list);
 
-	// [FWGS, 01.10.26]
-	/*// remove decals from map
-	ref.dllFuncs.R_ClearAllDecals ();*/
-	// remove decals from map for clean demo recording state (keep permanent)
+	// [FWGS, 01.10.26] remove decals from map for clean demo recording state (keep permanent)
 	ref.dllFuncs.R_ClearAllDecals (false);
 
 	// write decals into reliable datagram
@@ -1023,7 +1020,8 @@ clear edict for reuse
 ***/
 void SV_InitEdict (edict_t *pEdict)
 	{
-	Assert (pEdict != NULL);
+	// [FWGS, 01.12.26]
+	/*Assert (pEdict != NULL);*/
 
 	SV_FreePrivateData (pEdict);
 	memset (&pEdict->v, 0, sizeof (entvars_t));
@@ -1044,7 +1042,8 @@ unlink edict from world and free it
 ***/
 void SV_FreeEdict (edict_t *pEdict)
 	{
-	Assert (pEdict != NULL);
+	// [FWGS, 01.12.26]
+	/*Assert (pEdict != NULL);*/
 	if (pEdict->free)
 		return;
 
@@ -1518,7 +1517,7 @@ static void GAME_EXPORT pfnChangePitch (edict_t *ent)
 
 /***
 =========
-SV_FindEntityByString [FWGS, 01.07.26]
+SV_FindEntityByString
 =========
 ***/
 static edict_t *SV_FindEntityByString (edict_t *pStartEdict, const char *pszField, const char *pszValue)
@@ -1570,8 +1569,9 @@ static edict_t *SV_FindEntityByString (edict_t *pStartEdict, const char *pszFiel
 					}
 				break;
 
+			// [FWGS, 01.12.26]
 			default:
-				ASSERT (0);
+				/*ASSERT (0);*/
 				break;
 			}
 		}
@@ -3061,7 +3061,14 @@ pfnPvAllocEntPrivateData
 ***/
 static void *GAME_EXPORT pfnPvAllocEntPrivateData (edict_t *pEdict, long cb)
 	{
-	Assert (pEdict != NULL);
+	// [FWGS, 01.12.26]
+	/*Assert (pEdict != NULL);*/
+	if (!pEdict)
+		{
+		Con_Printf (S_ERROR "%s: NULL entity\n", __func__);
+		return NULL;
+		}
+
 	SV_FreePrivateData (pEdict);
 
 	if (cb > 0)
@@ -3186,13 +3193,11 @@ static void SV_AllocStringPool (void)
 		{
 		str64.maxstringarray = Q_atoi (lenstr);
 		if ((str64.maxstringarray < 1024) || (str64.maxstringarray >= INT_MAX))
-			/*str64.maxstringarray = 65536 * Q_ceil (GI->max_edicts / 1024.0f);*/
 			str64.maxstringarray = 65536 * ceil (GI->max_edicts / 1024.0f);
 		}
 	else
 		{
-		/*str64.maxstringarray = 65536 * Q_ceil (GI->max_edicts / 1024.0f);*/
-			else str64.maxstringarray = 65536 * ceil (GI->max_edicts / 1024.0f);
+		str64.maxstringarray = 65536 * ceil (GI->max_edicts / 1024.0f);
 		}
 
 	if (Sys_CheckParm ("-str64dup"))
@@ -3217,7 +3222,7 @@ static void SV_AllocStringPool (void)
 		void	*mapptr = mmap ((void *)((unsigned long)start & ~(pagesize - 1)), arrlen, PROT_READ | PROT_WRITE,
 			flags, 0, 0);
 
-		if (mapptr && mapptr != (void *)-1 && mapptr - base > INT_MIN && mapptr - base < INT_MAX)
+		if (mapptr && (mapptr != (void *)-1) && (mapptr - base > INT_MIN) && (mapptr - base < INT_MAX))
 			{
 			ptr = mapptr;
 			break;
@@ -3237,7 +3242,7 @@ static void SV_AllocStringPool (void)
 			void	*mapptr = mmap ((void *)((unsigned long)start & ~(pagesize - 1)), arrlen, PROT_READ | PROT_WRITE,
 				flags, 0, 0);
 
-			if (mapptr && mapptr != (void *)-1 && mapptr - base > INT_MIN && mapptr - base < INT_MAX)
+			if (mapptr && (mapptr != (void *)-1) && (mapptr - base > INT_MIN) && (mapptr - base < INT_MAX))
 				{
 				ptr = mapptr;
 				break;
@@ -3466,7 +3471,7 @@ string_t SV_MakeString (const char *szValue)
 #if XASH_64BIT
 	{
 	long long	ptrdiff = szValue - svgame.globals->pStringBase;
-	if (ptrdiff > INT_MAX || ptrdiff < INT_MIN)
+	if ((ptrdiff > INT_MAX) || (ptrdiff < INT_MIN))
 		return SV_AllocString (szValue);
 	else
 		return (int)ptrdiff;
@@ -3957,9 +3962,7 @@ static void GAME_EXPORT pfnSetClientMaxspeed (const edict_t *pEdict, float fNewM
 	// There isn't any reference to "maxspd" anywhere except some commented-out code in SDK
 	Info_SetValueForKeyf (cl->physinfo, "maxspd", MAX_INFO_STRING, "%.f", fNewMaxspeed);
 	
-	// [FWGS, 01.11.26]
-	/*cl->edict->v.maxspeed = fNewMaxspeed;*/
-	// cl->edict is NULL once the client has dropped, but game dlls (e.g. Marine Bot)
+	// [FWGS, 01.11.26] cl->edict is NULL once the client has dropped, but game dlls (e.g. Marine Bot)
 	// may still call this for its edict, so write to the edict we've been given
 	((edict_t *)pEdict)->v.maxspeed = fNewMaxspeed;
 	}
@@ -4948,8 +4951,6 @@ static enginefuncs_t gEngfuncs =
 	pfnRegUserMsg,
 	pfnAnimationAutomove,
 	pfnGetBonePosition,
-	/*(void *)pfnFunctionFromName,
-	(void *)pfnNameForFunction,*/
 	pfnFunctionFromName,	// [FWGS, 01.10.26]
 	pfnNameForFunction,		// [FWGS, 01.10.26]
 	pfnClientPrintf,
@@ -5243,7 +5244,7 @@ static qboolean SV_ParseEdict (char **pfile, edict_t *ent)
 
 /***
 ================
-SV_LoadFromFile [FWGS, 01.07.26]
+SV_LoadFromFile
 
 The entities are directly placed in the array, rather than allocated with
 ED_Alloc, because otherwise an error loading the map would have entity
@@ -5259,7 +5260,8 @@ static void SV_LoadFromFile (const char *mapname, char *entities)
 	qboolean	create_world = true;
 	edict_t		*ent;
 
-	Assert (entities != NULL);
+	// [FWGS, 01.12.26]
+	/*Assert (entities != NULL);*/
 
 	// user dll can override spawn entities function (Xash3D extension)
 	if (!svgame.physFuncs.SV_LoadEntities || !svgame.physFuncs.SV_LoadEntities (mapname, entities))

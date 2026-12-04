@@ -29,8 +29,16 @@ GNU General Public License for more details
 #include <vrtld.h>
 #endif
 
-static vidmode_t *vidmodes = NULL;
-static int num_vidmodes = 0;
+// [FWGS, 01.12.26] SDL got explicit always-on-top windows in 2.0.16; before that SetWindowFullscreen
+// raised a focused fullscreen window by itself, which is the behaviour being restored
+#if SDL_VERSION_ATLEAST( 2, 0, 16 )
+#define VID_SetWindowAlwaysOnTop( w, on ) SDL_SetWindowAlwaysOnTop( ( w ), ( on ))
+#else
+#define VID_SetWindowAlwaysOnTop( w, on )
+#endif
+
+static vidmode_t	*vidmodes = NULL;
+static int	num_vidmodes = 0;
 static void GL_SetupAttributes (void);
 
 // [FWGS, 01.03.26]
@@ -63,7 +71,7 @@ qboolean SW_CreateBuffer (int width, int height, uint *stride, uint *bpp, uint *
 
 	if (sw.renderer)
 		{
-		unsigned int format = SDL_GetWindowPixelFormat (host.hWnd);
+		unsigned int	format = SDL_GetWindowPixelFormat (host.hWnd);
 		SDL_RenderSetLogicalSize (sw.renderer, refState.width, refState.height);
 
 		if (sw.tex)
@@ -102,8 +110,8 @@ qboolean SW_CreateBuffer (int width, int height, uint *stride, uint *bpp, uint *
 			}
 		else
 			{
-			void *pixels;
-			int pitch;
+			void	*pixels;
+			int		pitch;
 
 			// [FWGS, 01.07.26]
 			if (!SDL_LockTexture (sw.tex, NULL, &pixels, &pitch))
@@ -161,8 +169,8 @@ void *SW_LockBuffer (void)
 	{
 	if (sw.renderer)
 		{
-		void *pixels;
-		int stride;
+		void	*pixels;
+		int		stride;
 
 		if (SDL_LockTexture (sw.tex, NULL, &pixels, &stride) < 0)
 			Sys_Error ("%s: %s", __func__, SDL_GetError ());
@@ -203,7 +211,6 @@ void SW_UnlockBuffer (void)
 		SDL_Rect	dst = src;
 
 		SDL_UnlockTexture (sw.tex);
-
 		SDL_SetTextureBlendMode (sw.tex, SDL_BLENDMODE_NONE);
 
 		SDL_RenderCopy (sw.renderer, sw.tex, &src, &dst);
@@ -229,7 +236,6 @@ void SW_UnlockBuffer (void)
 
 	// already blitted
 	SDL_UnlockSurface (sw.win);
-
 	SDL_UpdateWindowSurface (host.hWnd);
 	}
 
@@ -486,7 +492,7 @@ static void VID_SetWindowIcon (SDL_Window *hWnd)
 
 	// ICO support only for Win32
 #if XASH_WIN32
-	const char *disk_iconpath = FS_GetDiskPath (GI->iconpath, true);
+	const char	*disk_iconpath = FS_GetDiskPath (GI->iconpath, true);
 	if (disk_iconpath)
 		{
 		int len = MultiByteToWideChar (CP_UTF8, 0, disk_iconpath, -1, NULL, 0);
@@ -518,7 +524,7 @@ static qboolean VID_GetDisplayBounds (int display_index, SDL_Window *hWnd, SDL_R
 		return false;
 		}
 
-	wrect_t wrc = { 0 };
+	wrect_t	wrc = { 0 };
 	if (hWnd)
 		{
 		SDL_GetWindowBordersSize (hWnd, &wrc.top, &wrc.left, &wrc.bottom, &wrc.right);
@@ -547,6 +553,13 @@ static rserr_t VID_SetScreenResolution (int width, int height, window_mode_t win
 	const int	display_index = VID_GetDisplayIndex (__func__, host.hWnd);
 	int		out_width, out_height;
 
+	// [FWGS, 01.12.26] needed: leaving and re-entering fullscreen passes the window
+	// through a normal windowed state for a moment, and a decorated frame makes the title
+	// bar flash around the game when it is restored from minimize, so the frame
+	// is kept off in both fullscreen modes
+	if (window_mode != WINDOW_MODE_WINDOWED)
+		SDL_SetWindowBordered (host.hWnd, SDL_FALSE);
+
 	switch (window_mode)
 		{
 		case WINDOW_MODE_BORDERLESS:
@@ -559,17 +572,20 @@ static rserr_t VID_SetScreenResolution (int width, int height, window_mode_t win
 				// no video mode change to begin with
 				return rserr_invalid_fullscreen;
 				}
+
+			// [FWGS, 01.12.26] borderless never was always-on-top
+			VID_SetWindowAlwaysOnTop (host.hWnd, SDL_FALSE);
 			break;
 			}
 
 		case WINDOW_MODE_FULLSCREEN:
 			{
-			const SDL_DisplayMode want = { .w = width, .h = height };
-			SDL_DisplayMode got;
+			const SDL_DisplayMode	want = { .w = width, .h = height };
+			SDL_DisplayMode		got;
 
 			// return "invalid mode" if we are switching between video modes in fullscreen mode
 			// or "invalid fullscreen" if we are switching from windowed to fullscreen
-			const rserr_t appropriate_err = (prev_window_mode == WINDOW_MODE_WINDOWED) ?
+			const rserr_t	appropriate_err = (prev_window_mode == WINDOW_MODE_WINDOWED) ?
 				rserr_invalid_fullscreen : rserr_invalid_mode;
 
 			if (!VID_GuessFullscreenMode (display_index, &want, &got))
@@ -587,6 +603,13 @@ static rserr_t VID_SetScreenResolution (int width, int height, window_mode_t win
 				return appropriate_err;
 				}
 
+			// [FWGS, 01.12.26] SDL 2.0.20's WIN_SetWindowFullscreen itself raised a focused exclusive
+			// fullscreen window to HWND_TOPMOST; SDL 2.32 does that only for
+			// SDL_WINDOW_ALWAYS_ON_TOP, so a window restored from minimize may stay
+			// composited underneath another top-level window. Native dialogs are
+			// owned windows and always stay above their owner regardless
+			VID_SetWindowAlwaysOnTop (host.hWnd, SDL_TRUE);
+
 			// SDL_SetWindowDisplayMode is broken in SDL2, it changes the display mode but doesn't change window size
 			SDL_SetWindowSize (host.hWnd, got.w, got.h);
 
@@ -602,13 +625,16 @@ static rserr_t VID_SetScreenResolution (int width, int height, window_mode_t win
 				return rserr_unknown;
 				}
 
+			// [FWGS, 01.12.26]
+			VID_SetWindowAlwaysOnTop (host.hWnd, SDL_FALSE);
+
 			SDL_SetWindowResizable (host.hWnd, SDL_TRUE);
 			SDL_SetWindowBordered (host.hWnd, SDL_TRUE);
 
 			if (!FBitSet (SDL_GetWindowFlags (host.hWnd), SDL_WINDOW_MAXIMIZED))
 				{
-				SDL_DisplayMode dm;
-				qboolean center_window = false;
+				SDL_DisplayMode	dm;
+				qboolean	center_window = false;
 
 				if ((SDL_GetDesktopDisplayMode (display_index, &dm) >= 0) && (width >= dm.w) && (height >= dm.h))
 					{
@@ -656,7 +682,6 @@ static rserr_t VID_SetScreenResolution (int width, int height, window_mode_t win
 
 // [FWGS, 01.03.26] removed RectFitsInDisplay, RectFitsInAnyDisplay
 
-// [FWGS, 01.03.26]
 void VID_RestoreScreenResolution (window_mode_t window_mode)
 	{
 	// on mobile platform fullscreen is designed to be always on
@@ -670,6 +695,11 @@ void VID_RestoreScreenResolution (window_mode_t window_mode)
 			// and window mode are the same
 			SDL_MinimizeWindow (host.hWnd);
 			SDL_SetWindowFullscreen (host.hWnd, 0);
+
+			// [FWGS, 01.12.26] always-on-top belongs to the fullscreen window; a window that is about
+			// to sit in the desktop must not cover dialogs or other applications
+			VID_SetWindowAlwaysOnTop (host.hWnd, SDL_FALSE);
+
 			break;
 		}
 
@@ -947,7 +977,6 @@ qboolean R_Init_Video (ref_graphic_apis_t type)
 		}
 
 	// [FWGS, 08.11.26]
-	/*SDL_SetHint (SDL_HINT_QTWAYLAND_WINDOW_FLAGS, "OverridesSystemGestures");*/
 	SDL_SetHint (SDL_HINT_QTWAYLAND_CONTENT_ORIENTATION, "landscape");
 	SDL_SetHint (SDL_HINT_VIDEO_X11_XRANDR, "1");
 	SDL_SetHint (SDL_HINT_VIDEO_X11_XVIDMODE, "1");
@@ -1060,7 +1089,7 @@ qboolean VID_SetMode (void)
 	SetBits (gl_vsync.flags, FCVAR_CHANGED);
 	
 	// ESHQ: почему эта настройка никак не воспринималась движком?
-	vidmode_t *vidmode = R_GetVideoMode ((int)Cvar_VariableInteger ("vid_mode"));
+	vidmode_t	*vidmode = R_GetVideoMode ((int)Cvar_VariableInteger ("vid_mode"));
 	if (vidmode)
 		{
 		width = vidmode->width;

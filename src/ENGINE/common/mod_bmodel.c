@@ -728,7 +728,6 @@ static qboolean Mod_NameImpliesTextureIsAnimated (texture_t *tex)
 
 	// [FWGS, 01.10.26] name implies texture is animated - check second character is valid
 	if (!((tex->name[1] >= '0') && (tex->name[1] <= '9')) &&
-		/*!((tex->name[1] >= 'a') && (tex->name[1] <= 'j')))*/
 		!((tex->name[1] >= 'a') && (tex->name[1] <= 'j')) &&
 		!((tex->name[1] >= 'A') && (tex->name[1] <= 'J')))
 		{
@@ -1141,12 +1140,15 @@ static size_t Mod_CompressPVS (byte *const out, const byte *in, size_t inbytes)
 
 /***
 ==================
-Mod_PointInLeaf [FWGS, 01.02.25]
+Mod_PointInLeaf
 ==================
 ***/
 mleaf_t *Mod_PointInLeaf (const vec3_t p, mnode_t *node, model_t *mod)
 	{
-	Assert (node != NULL);
+	// [FWGS, 01.12.26]
+	/*Assert (node != NULL);*/
+	if (!node)
+		return NULL;
 
 	while (1)
 		{
@@ -1162,7 +1164,7 @@ mleaf_t *Mod_PointInLeaf (const vec3_t p, mnode_t *node, model_t *mod)
 
 /***
 ==================
-Mod_GetPVSForPoint [FWGS, 01.07.26]
+Mod_GetPVSForPoint
 
 Returns PVS data for a given point
 NOTE: can return NULL
@@ -1170,7 +1172,10 @@ NOTE: can return NULL
 ***/
 byte *Mod_GetPVSForPoint (const vec3_t p)
 	{
-	ASSERT (worldmodel != NULL);
+	// [FWGS, 01.12.26]
+	/*ASSERT (worldmodel != NULL);*/
+	if (!worldmodel)
+		return NULL;
 
 	mleaf_t	*leaf = Mod_PointInLeaf (p, worldmodel->nodes, worldmodel);
 	if (leaf && (leaf->cluster >= 0))
@@ -1229,7 +1234,7 @@ static void Mod_FatPVS_RecursiveBSPNode (const vec3_t org, float radius, byte *v
 
 /***
 ==================
-Mod_FatPVS [FWGS, 01.07.26]
+Mod_FatPVS
 
 Calculates a PVS that is the inclusive or of all leafs
 within radius pixels of the given point
@@ -1238,13 +1243,16 @@ within radius pixels of the given point
 int Mod_FatPVS (const vec3_t org, float radius, byte *visbuffer, int visbytes, qboolean merge,
 	qboolean fullvis, qboolean phs)
 	{
-	ASSERT (worldmodel != NULL);
+	// [FWGS, 01.12.26]
+	/*ASSERT (worldmodel != NULL);
 
-	mleaf_t	*leaf = Mod_PointInLeaf (org, worldmodel->nodes, worldmodel);
-	int	bytes = Q_min (world.visbytes, visbytes);
+	mleaf_t	*leaf = Mod_PointInLeaf (org, worldmodel->nodes, worldmodel);*/
+	mleaf_t	*leaf = worldmodel ? Mod_PointInLeaf (org, worldmodel->nodes, worldmodel) : NULL;
+	int		bytes = Q_min (world.visbytes, visbytes);
 
-	// enable full visibility for some reasons
-	if (fullvis || !worldmodel->visdata || !leaf || (leaf->cluster < 0))
+	// [FWGS, 01.12.26] enable full visibility for some reasons
+	/*if (fullvis || !worldmodel->visdata || !leaf || (leaf->cluster < 0))*/
+	if (fullvis || !leaf || (leaf->cluster < 0) || !worldmodel->visdata)
 		{
 		memset (visbuffer, 0xFF, bytes);
 		return bytes;
@@ -2715,7 +2723,6 @@ static qboolean Mod_LooksLikeWaterTexture (const char *name)
 	// [FWGS, 01.10.26]
 	if (!Host_IsQuakeCompatible ())
 		{
-		/*if (!Q_strncmp (name, "water", 5) || !Q_strnicmp (name, "laser", 5))*/
 		if (!Q_strnicmp (name, "water", 5) || !Q_strnicmp (name, "laser", 5))
 			return true;
 		}
@@ -3109,10 +3116,7 @@ static void Mod_LoadTexture (model_t *mod, dbspmodel_t *bmod, int textureIndex)
 	texture_t	*texture = (texture_t *)Mem_Calloc (mod->mempool, sizeof (*texture));
 	mod->textures[textureIndex] = texture;
 
-	// [FWGS, 01.10.26]
-	/*// ensure texture name is lowercase
-	Q_strnlwr (mipTex.name, texture->name, sizeof (texture->name));*/
-	// Xash3D games rely on lowercase texture names, GoldSrc keeps them as is
+	// [FWGS, 01.10.26] Xash3D games rely on lowercase texture names, GoldSrc keeps them as is
 	if (FBitSet (host.bugcomp, BUGCOMP_PRESERVE_TEXTURE_NAME_CASE))
 		Q_strncpy (texture->name, mipTex.name, sizeof (texture->name));
 	else
@@ -3164,7 +3168,6 @@ static void Mod_SequenceAnimatedTexture (model_t *mod, int baseTextureIndex)
 	else
 		{
 		// [FWGS, 01.10.26] this texture is an alternate animation frame
-		/*int	frameIndex = (int)baseTexture->name[1] - (int)'a';*/
 		int	frameIndex = (int)Q_toupper (baseTexture->name[1]) - (int)'A';
 
 		altanims[frameIndex] = baseTexture;
@@ -3197,7 +3200,6 @@ static void Mod_SequenceAnimatedTexture (model_t *mod, int baseTextureIndex)
 		else
 			{
 			// [FWGS, 01.10.26] this texture is an alternate frame
-			/*int	frameIndex = (int)altTexture->name[1] - (int)'a';*/
 			int	frameIndex = (int)Q_toupper (altTexture->name[1]) - (int)'A';
 
 			altanims[frameIndex] = altTexture;

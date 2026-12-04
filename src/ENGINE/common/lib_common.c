@@ -19,7 +19,7 @@ GNU General Public License for more details
 #include "server.h"
 #include <ctype.h>
 
-static char s_szLastError[1024] = "";
+static char	s_szLastError[1024] = "";
 
 const char *COM_GetLibraryError (void)
 	{
@@ -271,8 +271,9 @@ void COM_GetCommonLibraryPath (ECommonLibraryType eLibType, char *out, size_t si
 
 			break;
 
+		// [FWGS, 01.12.26]
 		default:
-			ASSERT (0);
+			/*ASSERT (0);*/
 			out[0] = 0;
 			break;
 		}
@@ -399,7 +400,6 @@ invalid_format:
 	return NULL;
 	}
 
-// [FWGS, 01.07.26]
 char **COM_ConvertToLocalPlatform (EFunctionMangleType to, const char *from, size_t *numfuncs)
 	{
 	// TODO:
@@ -415,8 +415,9 @@ char **COM_ConvertToLocalPlatform (EFunctionMangleType to, const char *from, siz
 			postfix[2] = "EP11CBaseEntityS1_8USE_TYPEf";
 			break;
 
+		// [FWGS, 01.12.26]
 		default:
-			ASSERT (0);
+			/*ASSERT (0);*/
 			return NULL;
 		}
 
@@ -535,7 +536,7 @@ static void Test_DetectMangleType (void)
 	TASSERT (COM_DetectMangleType ("_ZN1f1fEv") == MANGLE_ITANIUM);
 	TASSERT (COM_DetectMangleType ("_ZN3foo3barEv") == MANGLE_ITANIUM);
 
-	TASSERT (COM_DetectMangleType ("?f@f@@msvcsucks") == MANGLE_MSVC);
+	TASSERT (COM_DetectMangleType ("?f@f@@msvctest") == MANGLE_MSVC);
 	TASSERT (COM_DetectMangleType ("?foo@bar@@IHATEMSVC") == MANGLE_MSVC);
 
 	TASSERT (COM_DetectMangleType ("f@f") == MANGLE_VALVE);
@@ -545,7 +546,7 @@ static void Test_DetectMangleType (void)
 	TASSERT (COM_DetectMangleType ("_ZN1f1f1fEv") == MANGLE_ITANIUM);
 	TASSERT (COM_DetectMangleType ("_ZN3foo3bar3bazEv") == MANGLE_ITANIUM);
 
-	TASSERT (COM_DetectMangleType ("?f@f@f@@msvcsucks") == MANGLE_MSVC);
+	TASSERT (COM_DetectMangleType ("?f@f@f@@msvctest") == MANGLE_MSVC);
 	TASSERT (COM_DetectMangleType ("?foo@bar@@IHATEMSVC") == MANGLE_MSVC);
 
 	TASSERT (COM_DetectMangleType ("f@f@f") == MANGLE_VALVE);

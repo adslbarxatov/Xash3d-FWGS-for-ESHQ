@@ -314,14 +314,16 @@ const char *const svc_quake_strings[svc_lastmsg + 1] =
 // [FWGS, 01.02.24] removed MSG_SeekToByte
 // [FWGS, 01.12.24] removed MSG_WriteOneBit
 
-// [FWGS, 01.07.26]
 void MSG_WriteUBitLong (sizebuf_t *sb, uint curData, int numbits)
 	{
 	int		nBitsLeft = numbits;
 	int		iCurBit = sb->iCurBit;
 	uint	iDWord = iCurBit >> 5;	// mask in a dword
 
-	Assert ((numbits >= 1) && (numbits <= 32));
+	// [FWGS, 01.12.26]
+	/*Assert ((numbits >= 1) && (numbits <= 32));*/
+	if ((numbits < 1) || (numbits > 32))
+		return;
 
 	// bounds checking
 	if (MSG_Overflow (sb, numbits))
@@ -359,15 +361,18 @@ void MSG_WriteUBitLong (sizebuf_t *sb, uint curData, int numbits)
 
 /***
 =======================
-MSG_WriteSBitLong [FWGS, 01.12.24]
+MSG_WriteSBitLong
 
 sign bit comes first
 =======================
 ***/
 void MSG_WriteSBitLong (sizebuf_t *sb, int data, int numbits)
 	{
-	// do we have a valid # of bits to encode with?
-	Assert ((numbits >= 1) && (numbits <= 32));
+	// [FWGS, 01.12.26]
+	/*// do we have a valid # of bits to encode with?
+	Assert ((numbits >= 1) && (numbits <= 32));*/
+	if ((numbits < 1) || (numbits > 32))
+		return;
 
 	if (sb->iAlternateSign)
 		{
@@ -432,9 +437,7 @@ qboolean MSG_WriteBits (sizebuf_t *sb, const void *pData, int nBits)
 
 	// read the remaining bits
 	if (nBitsLeft)
-		{
 		MSG_WriteUBitLong (sb, *pOut, nBitsLeft);
-		}
 
 	return !sb->bOverflow;
 	}
@@ -444,14 +447,7 @@ void MSG_WriteBitAngle (sizebuf_t *sb, float fAngle, int numbits)
 	const uint	shift = (1 << numbits);
 	const uint	mask = shift - 1;
 
-	// [FWGS, 01.10.26]
-	/*// clamp the angle before receiving
-	fAngle = fmod (fAngle, 360.0f);
-	if (fAngle < 0)
-		fAngle += 360.0f;
-
-	int	d = (int)((fAngle * shift) / 360.0f);*/
-	// GoldSrc truncates in double, then does integer division, so we do too
+	// [FWGS, 01.10.26] GoldSrc truncates in double, then does integer division, so we do too
 	int64_t	d = (int64_t)(shift * fmod ((double)fAngle, 360.0)) / 360;
 	d &= mask;
 
@@ -598,9 +594,12 @@ int MSG_ReadOneBit (sizebuf_t *sb)
 	return 0;
 	}
 
-// [FWGS, 01.07.26]
 uint MSG_ReadUBitLong (sizebuf_t *sb, int numbits)
 	{
+	// [FWGS, 01.12.26]
+	if ((numbits < 1) || (numbits > 32))
+		return 0;
+
 	if (numbits == 8)
 		{
 		int	leftBits = MSG_GetNumBitsLeft (sb);
@@ -615,7 +614,8 @@ uint MSG_ReadUBitLong (sizebuf_t *sb, int numbits)
 		return 0;
 		}
 
-	Assert ((numbits > 0) && (numbits <= 32));
+	// [FWGS, 01.12.26]
+	/*Assert ((numbits > 0) && (numbits <= 32));*/
 
 	// read the current dword
 	int		idword1 = sb->iCurBit >> 5;
@@ -702,10 +702,14 @@ float MSG_ReadBitAngle (sizebuf_t *sb, int numbits)
 	return fReturn;
 	}
 
-// [FWGS, 01.02.25] Append numbits least significant bits from data to the current bit stream
+// Append numbits least significant bits from data to the current bit stream
 int MSG_ReadSBitLong (sizebuf_t *sb, int numbits)
 	{
 	int	r;
+
+	// [FWGS, 01.12.26]
+	if ((numbits < 1) || (numbits > 32))
+		return 0;
 
 	if (sb->iAlternateSign)
 		{
@@ -881,20 +885,28 @@ char *MSG_ReadStringLine (sizebuf_t *sb)
 	return MSG_ReadStringExt (sb, true);
 	}
 
-// [FWGS, 01.07.26]
+// [FWGS, 01.12.26]
 void MSG_ExciseBits (sizebuf_t *sb, int startbit, int bitstoremove)
 	{
+	/*int	endbit = startbit + bitstoremove;
+	int	remaining_to_end = sb->nDataBits - endbit;
+	sizebuf_t	temp;*/
+	if ((startbit < 0) || (bitstoremove < 0) || (startbit > sb->nDataBits - bitstoremove))
+		{
+		sb->bOverflow = true;
+		return;
+		}
+
 	int	endbit = startbit + bitstoremove;
 	int	remaining_to_end = sb->nDataBits - endbit;
 	sizebuf_t	temp;
 
-	MSG_StartWriting (&temp, sb->pData, MSG_GetMaxBytes (sb), startbit, -1);
+	/*MSG_StartWriting (&temp, sb->pData, MSG_GetMaxBytes (sb), startbit, -1);*/
+	MSG_StartWriting (&temp, sb->pData, 0, startbit, sb->nDataBits);
 	MSG_SeekToBit (sb, endbit, SEEK_SET);
 
 	for (int i = 0; i < remaining_to_end; i++)
-		{
 		MSG_WriteOneBit (&temp, MSG_ReadOneBit (sb));
-		}
 
 	MSG_SeekToBit (sb, startbit, SEEK_SET);
 	sb->nDataBits -= bitstoremove;
@@ -917,7 +929,7 @@ static void Test_Buffer_BitByte (void)
 
 static void Test_Buffer_Write (void)
 	{
-	sizebuf_t sb;
+	sizebuf_t	sb;
 	char	testdata[0x100] = { 0 };
 
 	MSG_Init (&sb, __func__, testdata, sizeof (testdata));
@@ -1045,6 +1057,58 @@ static void Test_Buffer_ExciseBits (void)
 
 	MSG_SeekToBit (&sb, 7 << 3, SEEK_SET);
 	TASSERT_EQi (MSG_ReadUBitLong (&sb, 4), 0xa);
+
+	// [FWGS, 01.12.26] buffer isn't byte-aligned, the last bits must survive
+	memcpy (testdata, g_testbuf, BitByte (g_testbuf_bits));
+
+	MSG_StartWriting (&sb, testdata, 0, 0, g_testbuf_bits);
+	MSG_ExciseBits (&sb, 8, 3);
+
+	TASSERT_EQi (MSG_CheckOverflow (&sb), false);
+	TASSERT_EQi (MSG_GetMaxBits (&sb), g_testbuf_bits - 3);
+
+	MSG_SeekToBit (&sb, (g_testbuf_bits & ~7) - 3, SEEK_SET);
+	TASSERT_EQi (MSG_ReadUBitLong (&sb, 4), 0xa);
+
+	// [FWGS, 01.12.26] out of range excisions must leave the buffer intact
+	memcpy (testdata, g_testbuf, BitByte (g_testbuf_bits));
+
+	MSG_StartWriting (&sb, testdata, 0, 0, g_testbuf_bits);
+	MSG_ExciseBits (&sb, -8, 16);
+
+	TASSERT_EQi (MSG_CheckOverflow (&sb), true);
+	TASSERT_EQi (MSG_GetMaxBits (&sb), g_testbuf_bits);
+
+	MSG_StartWriting (&sb, testdata, 0, 0, g_testbuf_bits);
+	MSG_ExciseBits (&sb, 80, 16);
+
+	TASSERT_EQi (MSG_CheckOverflow (&sb), true);
+	TASSERT_EQi (MSG_GetMaxBits (&sb), g_testbuf_bits);
+	TASSERT (!memcmp (testdata, g_testbuf, BitByte (g_testbuf_bits)));
+	}
+
+// [FWGS, 01.12.26]
+static void Test_Buffer_NegativeBit (void)
+	{
+	// guard dword to detect writes before the buffer
+	uint32_t storage[2] = { 0x11223344, 0x55667788 };
+	byte *data = (byte *)&storage[1];
+	sizebuf_t sb;
+
+	MSG_StartReading (&sb, data, sizeof (storage[1]), -8, -1);
+	TASSERT_EQi (MSG_ReadByte (&sb), 0);
+	TASSERT_EQi (sb.bOverflow, true);
+
+	MSG_StartWriting (&sb, data, sizeof (storage[1]), -8, -1);
+	MSG_WriteByte (&sb, 0xff);
+	TASSERT_EQi (sb.bOverflow, true);
+
+	MSG_StartWriting (&sb, data, sizeof (storage[1]), -1, -1);
+	MSG_WriteOneBit (&sb, 1);
+	TASSERT_EQi (sb.bOverflow, true);
+
+	TASSERT_EQi (storage[0], 0x11223344);
+	TASSERT_EQi (storage[1], 0x55667788);
 	}
 
 // [FWGS, 01.10.26]
@@ -1089,6 +1153,47 @@ static void Test_Buffer_BitAngle (void)
 		TASSERT_EQi (MSG_ReadUBitLong (&sb, test_data[i].numbits), test_data[i].result);
 	}
 
+// [FWGS, 01.12.26]
+static void Test_Buffer_BadBitCount (void)
+	{
+	const int	bad[] = { -1, 0, 33 };
+	uint32_t	storage[2];
+	sizebuf_t	sb;
+
+	for (int i = 0; i < ARRAYSIZE (bad); i++)
+		{
+		storage[0] = storage[1] = 0xffffffff;
+
+		MSG_StartWriting (&sb, storage, sizeof (storage), 5, -1);
+		MSG_WriteUBitLong (&sb, 0, bad[i]);
+		MSG_WriteSBitLong (&sb, -1, bad[i]);
+		TASSERT_EQi (sb.iCurBit, 5);
+		TASSERT_EQi (sb.bOverflow, false);
+		TASSERT_EQi (storage[0], 0xffffffff);
+		TASSERT_EQi (storage[1], 0xffffffff);
+
+		MSG_StartReading (&sb, storage, sizeof (storage), 32, -1);
+		TASSERT_EQi (MSG_ReadUBitLong (&sb, bad[i]), 0);
+		TASSERT_EQi (MSG_ReadSBitLong (&sb, bad[i]), 0);
+		TASSERT_EQi (sb.iCurBit, 32);
+		TASSERT_EQi (sb.bOverflow, false);
+		}
+
+	// a signed 1-bit value is only a sign bit
+	storage[0] = storage[1] = 0;
+	MSG_StartWriting (&sb, storage, sizeof (storage), 31, -1);
+	MSG_WriteSBitLong (&sb, -1, 1);
+	MSG_WriteSBitLong (&sb, 0, 1);
+	TASSERT_EQi (sb.iCurBit, 33);
+	TASSERT_EQi (storage[0], LittleLong (0x80000000));
+	TASSERT_EQi (storage[1], 0);
+
+	MSG_SeekToBit (&sb, 31, SEEK_SET);
+	TASSERT_EQi (MSG_ReadSBitLong (&sb, 1), -1);
+	TASSERT_EQi (MSG_ReadSBitLong (&sb, 1), 0);
+	TASSERT_EQi (sb.iCurBit, 33);
+	}
+
 void Test_RunBuffer (void)
 	{
 	TRUN (Test_Buffer_BitByte ());
@@ -1096,8 +1201,10 @@ void Test_RunBuffer (void)
 	TRUN (Test_Buffer_Read ());
 	TRUN (Test_Buffer_ExciseBits ());
 
-	// [FWGS, 01.10.26]
+	// [FWGS, 01.12.26]
+	TRUN (Test_Buffer_NegativeBit ());
 	TRUN (Test_Buffer_BitAngle ());
+	TRUN (Test_Buffer_BadBitCount ());
 	}
 
 #endif

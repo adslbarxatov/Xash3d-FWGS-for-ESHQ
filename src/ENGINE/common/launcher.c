@@ -63,11 +63,11 @@ int main (int argc, char **argv)
 	szArgc = PS4_GetArgv (argc, argv, &szArgv);
 	return PS4_RunOnBigStack (PS4_HostMain, NULL);
 
-	// [FWGS, 01.04.26]
-#elif XASH_IOS
+	// [FWGS, 01.12.26]
+	/*elif XASH_IOS
 
 	IOS_LaunchDialog ();
-	szArgc = IOS_GetArgs (&szArgv);
+	szArgc = IOS_GetArgs (&szArgv);*/
 
 #else
 

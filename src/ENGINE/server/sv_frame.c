@@ -50,7 +50,7 @@ static int SV_EntityNumbers (const void *a, const void *b)
 
 /***
 =============
-SV_AddEntitiesToPacket [FWGS, 01.07.26]
+SV_AddEntitiesToPacket
 =============
 ***/
 static void SV_AddEntitiesToPacket (edict_t *pViewEnt, edict_t *pClient, client_frame_t *frame,
@@ -69,7 +69,8 @@ static void SV_AddEntitiesToPacket (edict_t *pViewEnt, edict_t *pClient, client_
 
 	cl = SV_ClientFromEdict (pClient, true);
 
-	ASSERT (cl != NULL);
+	// [FWGS, 01.12.26]
+	/*ASSERT (cl != NULL);*/
 
 	// portals can't change hostflags
 	if (from_client)
@@ -85,7 +86,8 @@ static void SV_AddEntitiesToPacket (edict_t *pViewEnt, edict_t *pClient, client_
 		}
 
 	svgame.dllFuncs.pfnSetupVisibility (pViewEnt, pClient, &clientpvs, &clientphs);
-	if (!clientpvs) fullvis = true;
+	if (!clientpvs)
+		fullvis = true;
 
 	// g-cont: of course we can send world but not want to do it :-)
 	for (int e = 1; e < svgame.numEntities; e++)
@@ -229,7 +231,7 @@ int SV_FindBestBaseline (int index, entity_state_t **baseline, entity_state_t *t
 =============
 SV_EmitPacketEntities [FWGS, 01.07.26]
 
-Writes a delta update of an entity_state_t list to the message->
+Writes a delta update of an entity_state_t list to the message
 =============
 ***/
 static void SV_EmitPacketEntities (sv_client_t *cl, client_frame_t *to, sizebuf_t *msg)

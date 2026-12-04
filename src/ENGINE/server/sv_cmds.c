@@ -303,7 +303,7 @@ static void SV_Map_f (void)
 
 /***
 ==================
-SV_Maps_f [FWGS, 01.07.26]
+SV_Maps_f
 
 Lists maps according to given substring
 ==================
@@ -319,7 +319,9 @@ static void SV_Maps_f (void)
 		return;
 		}
 
-	search_t	*mapList = FS_Search (va ("maps/*%s*.bsp", argStr), true, true);
+	// [FWGS, 01.12.26]
+	/*search_t	*mapList = FS_Search (va ("maps/*%s*.bsp", argStr), true, true);*/
+	search_t	*mapList = FS_Search (va ("maps/*%s*.bsp", argStr), true, FS_SEARCH_GAMEDIRONLY | FS_SEARCH_SKIP_MOUNTED);
 	if (!mapList)
 		{
 		Msg ("No related map found in \"%s/maps\"\n", GI->gamefolder);
@@ -380,7 +382,7 @@ static void SV_MapBackground_f (void)
 
 /***
 ==================
-SV_NextMap_f [FWGS, 01.07.26]
+SV_NextMap_f
 
 Change map for next in alpha-bethical ordering.
 For development work
@@ -389,10 +391,16 @@ For development work
 static void SV_NextMap_f (void)
 	{
 	char	nextmap[MAX_QPATH];
-	search_t	*t = FS_Search ("maps\\*.bsp", true, con_gamemaps.value);	// only in gamedir
+	/*search_t	*t = FS_Search ("maps\\*.bsp", true, con_gamemaps.value);	// only in gamedir*/
+	
+	// [FWGS, 01.12.26] same filtering as the map list, con_mapfilter can be any float
+	int	search_flags = con_gamemaps.value ? FS_SEARCH_GAMEDIRONLY | FS_SEARCH_SKIP_MOUNTED : 0;
+	search_t	*t = FS_Search ("maps\\*.bsp", true, search_flags);	// only in gamedir
 
+	/*if (!t)
+		t = FS_Search ("maps/*.bsp", true, con_gamemaps.value);	// only in gamedir*/
 	if (!t)
-		t = FS_Search ("maps/*.bsp", true, con_gamemaps.value);	// only in gamedir
+		t = FS_Search ("maps/*.bsp", true, search_flags);	// only in gamedir
 
 	if (!t)
 		{
@@ -1031,15 +1039,8 @@ static void SV_Status2_f (void)
 	for (int i = 0; i < svs.maxclients; i++)
 		{
 		const sv_client_t	*cl = &svs.clients[i];
-		/*int		j = 0;
-		const char	*s;
-		char	devices[8];
-		string	version;
-		string	os;
-		string	arch;*/
 
 		// [FWGS, 01.10.26]
-		/*if (!cl->state)*/
 		if (!cl->state || !cl->edict)
 			continue;
 

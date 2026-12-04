@@ -26,7 +26,7 @@ GNU General Public License for more details
 // [FWGS, 01.11.25]
 typedef struct ucmd_s
 	{
-	const char *name;
+	const char	*name;
 	qboolean (*func)(sv_client_t *cl);
 	} ucmd_t;
 
@@ -87,39 +87,29 @@ challenge, they must give a valid IP address
 static int SV_GetChallenge (netadr_t from, uint32_t time_window, qboolean *error)
 	{
 	const netadrtype_t	type = NET_NetadrType (&from);
-	/*MD5Context_t		ctx;
-	byte	digest[16];*/
 	byte	data[2 + 16 + 4];	// purpose, address type, address, time window
 	int		len = 2;
 
 	*error = false;
-	/*MD5Init (&ctx);*/
 	data[0] = 'C';	// separate challenge hashes from rate-limit bucket hashes
 	data[1] = type;
 
 	switch (type)
 		{
 		case NA_IP:
-			/*MD5Update (&ctx, from.ip, sizeof (from.ip));*/
 			memcpy (data + len, from.ip, sizeof (from.ip));
 			len += sizeof (from.ip);
 			break;
 
 		case NA_IPX:
-			/*MD5Update (&ctx, from.ipx, sizeof (from.ipx));*/
 			memcpy (data + len, from.ipx, sizeof (from.ipx));
 			len += sizeof (from.ipx);
 			break;
 
 		case NA_IP6:
-			/*{
-			byte ip6[16];
-			NET_NetadrToIP6Bytes (ip6, &from);
-			MD5Update (&ctx, ip6, sizeof (ip6));*/
 			NET_NetadrToIP6Bytes (data + len, &from);
 			len += 16;
 			break;
-			/*}*/
 
 		case NA_LOOPBACK:
 			return 0;
@@ -129,13 +119,9 @@ static int SV_GetChallenge (netadr_t from, uint32_t time_window, qboolean *error
 			return 0;
 		}
 
-	/*MD5Update (&ctx, (byte *)svs.challenge_salt, sizeof (svs.challenge_salt));
-	MD5Update (&ctx, (byte *)&time_window, sizeof (time_window));
-	MD5Final (digest, &ctx);*/
 	for (int i = 0; i < 4; i++)
 		data[len++] = time_window >> (8 * i);
 
-	/*return digest[0] | (digest[1] << 8) | (digest[2] << 16) | (digest[3] << 24);*/
 	return (int32_t)SipHash24 (data, len, (const byte *)svs.challenge_salt);
 	}
 
@@ -280,11 +266,6 @@ Make sure connecting client is not spoofing
 ***/
 static int SV_CheckChallenge (netadr_t from, int challenge)
 	{
-	/*if (SV_ValidateChallenge (from, challenge))
-		return true;
-
-	SV_RejectConnection (from, "no challenge for your address\n");
-	return false;*/
 	return SV_ValidateChallenge (from, challenge);
 	}
 
@@ -389,27 +370,12 @@ static void SV_ConnectClient (netadr_t from)
 	uint64_t	netchan_cookie = 0;
 
 	if (Cmd_Argc () < 5)
-		/*{
-		SV_RejectConnection (from, "insufficient connection info\n");*/
 		return;
-	/*}
-
-	version = Q_atoi (Cmd_Argv (1));
-	if (version != PROTOCOL_VERSION)
-		{
-		SV_RejectConnection (from, "unsupported protocol (%i should be %i)\n", version, PROTOCOL_VERSION);
-		return;
-		}*/
 
 	// LAN servers restrict to class b IP addresses
 	if (!SV_CheckIPRestrictions (from))
-		/*{
-		SV_RejectConnection (from, "LAN servers are restricted to local clients (class C)\n");*/
 		return;
-		/*}*/
 
-	/*// get challenge
-	challenge = Q_atoi (Cmd_Argv (2));*/
 	s = Cmd_Argv (2);
 	if (!Q_isdigit (s[0] == '-' ? s + 1 : s))
 		return;
@@ -890,13 +856,13 @@ const char *SV_GetClientIDString (sv_client_t *cl)
 	return result;
 	}
 
-// [FWGS, 01.03.24]
 sv_client_t *SV_ClientById (int id)
 	{
 	sv_client_t	*cl;
 	int		i;
 
-	ASSERT (id >= 0);
+	// [FWGS, 01.12.26]
+	/*ASSERT (id >= 0);*/
 
 	for (i = 0, cl = svs.clients; cl && (i < svgame.globals->maxClients); i++, cl++)
 		{
@@ -941,13 +907,8 @@ static void SV_TestBandWidth (netadr_t from)
 	const int	version = Q_atoi (Cmd_Argv (1));
 	const int	packetsize = Q_atoi (Cmd_Argv (2));
 
-	/*// don't waste time of protocol mismatched
-	if (version != PROTOCOL_VERSION)
-		{
-		SV_RejectConnection (from, "unsupported protocol (%i should be %i)\n", version, PROTOCOL_VERSION);*/
 	if (SV_RateLimited (from, SV_RATELIMIT_CHALLENGE))
 		return;
-		/*}*/
 
 	// third argument is the challenge, if it's empty, it means this is an
 	// old client that do not have challenge and testbandwidth swapped
@@ -1070,10 +1031,8 @@ static qboolean SV_CheckRateLimit (netadr_t from MAYBE_UNUSED, sv_ratelimit_t ki
 SV_RateLimited [FWGS, 01.10.26]
 ================
 ***/
-/*static void SV_Ack (netadr_t from)*/
 qboolean SV_RateLimited (netadr_t from, sv_ratelimit_t kind)
 	{
-	/*Con_Printf ("ping %s\n", NET_AdrToString (from));*/
 	return SV_CheckRateLimit (from, kind, true);
 	}
 
@@ -1190,47 +1149,26 @@ void SV_RemoteCommand (netadr_t from, sizebuf_t *msg)
 	if (!rcon_enable.value || COM_StringEmpty (rcon_password.string))
 		return;
 
-	// [FWGS, 01.10.26]
-	/*adr = NET_AdrToString (from);*/
-	// only failed attempts take tokens, so password guessing is throttled
+	// [FWGS, 01.10.26] only failed attempts take tokens, so password guessing is throttled
 	// but an admin who knows the password isn't
 	if (SV_CheckRateLimit (from, SV_RATELIMIT_RCON, false))
 		return;
 
 	// [FWGS, 01.10.26]
-	/*if (Rcon_Validate ())*/
 	if (!Rcon_Validate ())
 		{
-		/*static char	outputbuf[2048];
-		char	remaining[1024];
-		char	*p = remaining;*/
 		SV_RateLimited (from, SV_RATELIMIT_RCON);
 		return;
 		}
 
 	// [FWGS, 01.10.26]
-	/*Con_Printf ("Rcon from %s:\n%s\n", adr, MSG_GetData (msg) + 4);
-	Log_Printf ("Rcon: \"%s\" from \"%s\"\n", MSG_GetData (msg) + 4, adr);*/
 	static char		outputbuf[2048];
 	char	remaining[1024];
 	char	*p = remaining;
 
-	/*remaining[0] = 0;
-
-		for (int i = 2; i < Cmd_Argc (); i++)
-			{
-			p += Q_strncpy (p, "\"", sizeof (remaining) - (p - remaining));
-			p += Q_strncpy (p, Cmd_Argv (i), sizeof (remaining) - (p - remaining));
-			p += Q_strncpy (p, "\" ", sizeof (remaining) - (p - remaining));
-			}*/
 	adr = NET_AdrToString (from);
 		
 	// [FWGS, 01.10.26]
-	/*	SV_BeginRedirect (&host.rd, from, RD_PACKET, outputbuf, sizeof (outputbuf) - 16, SV_FlushRedirect);
-		Cmd_ExecuteString (remaining);
-		SV_EndRedirect (&host.rd);
-		}
-	else*/
 	Con_Printf ("Rcon from %s:\n%s\n", adr, MSG_GetData (msg) + 4);
 	Log_Printf ("Rcon: \"%s\" from \"%s\"\n", MSG_GetData (msg) + 4, adr);
 
@@ -1239,8 +1177,6 @@ void SV_RemoteCommand (netadr_t from, sizebuf_t *msg)
 	// [FWGS, 01.10.26]
 	for (int i = 2; i < Cmd_Argc (); i++)
 		{
-		/*Con_Printf (S_ERROR "Bad rcon_password from %s\n", adr);
-		Log_Printf ("Bad Rcon from \"%s\"\n", adr);*/
 		p += Q_strncpy (p, "\"", sizeof (remaining) - (p - remaining));
 		p += Q_strncpy (p, Cmd_Argv (i), sizeof (remaining) - (p - remaining));
 		p += Q_strncpy (p, "\" ", sizeof (remaining) - (p - remaining));
@@ -1672,11 +1608,6 @@ SV_TogglePause
 void SV_TogglePause (const char *msg)
 	{
 	// [FWGS, 01.11.26]
-	/*if (sv.background)
-		return;*/
-	// allow pause in background mode
-	// if( sv.background ) return;
-
 	sv.paused ^= 1;
 
 	// [FWGS, 01.03.26]
@@ -3499,7 +3430,6 @@ void SV_ConnectionlessPacket (netadr_t from, sizebuf_t *msg)
 	// [FWGS, 01.10.26]
 	else if (!Q_strcmp (pcmd, C2S_GETCHALLENGE))
 		{
-		/*SV_SendChallenge (from, !sv_allow_testpacket.value || !svs.testpacket_buf);*/
 		if (!SV_RateLimited (from, SV_RATELIMIT_CHALLENGE))
 			SV_SendChallenge (from, !sv_allow_testpacket.value || !svs.testpacket_buf);
 		}
@@ -3511,7 +3441,6 @@ void SV_ConnectionlessPacket (netadr_t from, sizebuf_t *msg)
 	// [FWGS, 01.10.26]
 	else if (!Q_strcmp (pcmd, A2A_PING))
 		{
-		/*Netchan_OutOfBandPrint (NS_SERVER, from, A2A_ACK);*/
 		if (!SV_RateLimited (from, SV_RATELIMIT_QUERY))
 			Netchan_OutOfBandPrint (NS_SERVER, from, A2A_ACK);
 		}
@@ -3519,7 +3448,6 @@ void SV_ConnectionlessPacket (netadr_t from, sizebuf_t *msg)
 	// [FWGS, 01.10.26]
 	else if (!Q_strcmp (pcmd, A2A_GOLDSRC_PING))
 		{
-		/*Netchan_OutOfBandPrint (NS_SERVER, from, A2A_GOLDSRC_ACK);*/
 		if (!SV_RateLimited (from, SV_RATELIMIT_QUERY))
 			Netchan_OutOfBandPrint (NS_SERVER, from, A2A_GOLDSRC_ACK);
 		}
@@ -3531,7 +3459,6 @@ void SV_ConnectionlessPacket (netadr_t from, sizebuf_t *msg)
 	// [FWGS, 01.10.26]
 	else if (!Q_strcmp (pcmd, A2A_ACK) || !Q_strcmp (pcmd, A2A_GOLDSRC_ACK))
 		{
-		/*SV_Ack (from);*/
 		// consume acks so they don't reach the game dll; they're replies to our pings
 		}
 	else
@@ -3706,7 +3633,7 @@ static void SV_ParseClientMove (sv_client_t *cl, sizebuf_t *msg)
 
 /***
 ===================
-SV_ParseResourceList [FWGS, 01.07.26]
+SV_ParseResourceList
 
 Parse resource list
 ===================
@@ -3736,8 +3663,12 @@ static void SV_ParseResourceList (sv_client_t *cl, sizebuf_t *msg)
 		if (FBitSet (resource->ucFlags, RES_CUSTOM))
 			MSG_ReadBytes (msg, resource->rgucMD5_hash, sizeof (resource->rgucMD5_hash), 16);
 
-		if ((resource->type > t_world) || (resource->nDownloadSize > 1024 * 1024 * 1024))
+		// [FWGS, 01.12.26]
+		/*if ((resource->type > t_world) || (resource->nDownloadSize > 1024 * 1024 * 1024))*/
+		if (!COM_ResourceTypeSupported (resource->type) || (resource->nDownloadSize > 1024 * 1024 * 1024))
 			{
+			Mem_Free (resource);
+
 			SV_ClearResourceList (&cl->resourcesneeded);
 			SV_ClearResourceList (&cl->resourcesonhand);
 			return;
@@ -3922,7 +3853,8 @@ void SV_ExecuteClientMessage (sv_client_t *cl, sizebuf_t *msg)
 	client_frame_t	*frame;
 	int		c;
 
-	ASSERT (cl->frames != NULL);
+	// [FWGS, 01.12.26]
+	/*ASSERT (cl->frames != NULL);*/
 
 	// calc ping time
 	frame = &cl->frames[cl->netchan.incoming_acknowledged & SV_UPDATE_MASK];
@@ -3931,7 +3863,8 @@ void SV_ExecuteClientMessage (sv_client_t *cl, sizebuf_t *msg)
 	frame->ping_time = host.realtime - frame->senttime - cl->next_messageinterval;
 
 	// on first frame ( no senttime ) don't skew ping
-	if (frame->senttime == 0.0f) frame->ping_time = 0.0f;
+	if (frame->senttime == 0.0f)
+		frame->ping_time = 0.0f;
 
 	// don't skew ping based on signon stuff either
 	if ((host.realtime - cl->connection_started) < 2.0f && (frame->ping_time > 0.0f))

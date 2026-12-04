@@ -29,7 +29,7 @@ static struct mplane_t	pm_boxplanes[6];
 static hull_t	pm_boxhull;
 
 // default hullmins
-static const vec3_t pm_hullmins[MAX_MAP_HULLS] =
+static const vec3_t	pm_hullmins[MAX_MAP_HULLS] =
 	{
 	{ -16, -16, -36 },
 	{ -16, -16, -18 },
@@ -38,7 +38,7 @@ static const vec3_t pm_hullmins[MAX_MAP_HULLS] =
 	};
 
 // defualt hullmaxs
-static const vec3_t pm_hullmaxs[MAX_MAP_HULLS] =
+static const vec3_t	pm_hullmaxs[MAX_MAP_HULLS] =
 	{
 	{  16,  16,  36 },
 	{  16,  16,  18 },
@@ -138,15 +138,17 @@ int GAME_EXPORT PM_HullPointContents (hull_t *hull, int num, const vec3_t p)
 
 /***
 ==================
-PM_HullForBsp [FWGS, 01.07.26]
+PM_HullForBsp [FWGS, 01.12.26]
 
-assume physent is valid
+returns NULL for a physent without a model
 ==================
 ***/
 hull_t *PM_HullForBsp (physent_t *pe, playermove_t *pmove, float *offset)
 	{
-	Assert (pe != NULL);
-	Assert (pe->model != NULL);
+	/*Assert (pe != NULL);
+	Assert (pe->model != NULL);*/
+	if (!pe || !pe->model)
+		return NULL;
 
 	hull_t	*hull;
 	switch (pmove->usehull)
@@ -168,7 +170,7 @@ hull_t *PM_HullForBsp (physent_t *pe, playermove_t *pmove, float *offset)
 			break;
 		}
 
-	Assert (hull != NULL);
+	/*Assert (hull != NULL);*/
 
 	// calculate an offset value to center the origin
 	VectorSubtract (hull->clip_mins, host.player_mins[pmove->usehull], offset);
@@ -275,11 +277,6 @@ loc0:
 	else
 		frac = (t1 - DIST_EPSILON) / (t1 - t2);
 
-	/*// [FWGS, 01.09.26] inverted comparison also catches NaN (e.g. from a non-finite trace passed
-	// in by the game dll), which otherwise slips through both clamps and turns
-	// the backing-up loop below into an infinite loop, hanging the host
-	if (!(frac >= 0.0f))
-		frac = 0.0f;*/
 	// [FWGS, 01.10.26] NaN (e.g. from a non-finite trace passed in by the game dll) otherwise
 	// slips through both clamps and turns the backing-up loop below into an
 	// infinite loop, hanging the host
@@ -324,8 +321,6 @@ loc0:
 		frac -= 0.1f;
 
 		// [FWGS, 01.10.26]
-		/*// [FWGS, 01.09.26] inverted comparison also catches NaN, see above
-		if (!(frac >= 0.0f))*/
 		if (IS_NAN (frac) || (frac < 0.0f))
 			{
 			trace->fraction = midf;
@@ -773,7 +768,7 @@ int PM_PointContents (playermove_t *pmove, const vec3_t p)
 
 /***
 =============
-PM_TraceModel [FWGS, 01.07.26]
+PM_TraceModel
 =============
 ***/
 float PM_TraceModel (playermove_t *pmove, physent_t *pe, float *start, float *end, trace_t *trace)
@@ -786,7 +781,13 @@ float PM_TraceModel (playermove_t *pmove, physent_t *pe, float *start, float *en
 	vec3_t	offset;
 	hull_t	*hull = PM_HullForBsp (pe, pmove, offset);
 
+	// [FWGS, 01.12.26]
 	pmove->usehull = old_usehull;
+	if (!hull)
+		{
+		trace->allsolid = false;
+		return trace->fraction;
+		}
 
 	qboolean	rotated;
 	if ((pe->solid == SOLID_BSP) && !VectorIsNull (pe->angles))

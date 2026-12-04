@@ -29,7 +29,8 @@ static void SV_GetTrueOrigin (sv_client_t *cl, int edictnum, vec3_t origin);
 void SV_ClipPMoveToEntity (physent_t *pe, const vec3_t start, vec3_t mins, vec3_t maxs,
 	const vec3_t end, pmtrace_t *tr)
 	{
-	Assert (tr != NULL);
+	// [FWGS, 01.12.26]
+	/*Assert (tr != NULL);*/
 
 	if (svgame.physFuncs.ClipPMoveToEntity != NULL)
 		{
@@ -202,9 +203,9 @@ static void SV_AddLinksToPmove (areanode_t *node, const vec3_t pmove_mins, const
 	vec3_t		mins, maxs;
 	physent_t	*pe;
 
-	// [FWGS, 05.04.26]
+	// [FWGS, 01.12.26]
 	pl = SV_EdictNum (svgame.pmove->player_index + 1);
-	Assert (SV_IsValidEdict (pl));
+	/*Assert (SV_IsValidEdict (pl));*/
 
 	// touch linked edicts
 	for (l = node->solid_edicts.next; l != &node->solid_edicts; l = next)
@@ -538,7 +539,6 @@ static void SV_SetupPMove (playermove_t *pmove, sv_client_t *cl, usercmd_t *ucmd
 	edict_t	*clent = cl->edict;
 
 	// [FWGS, 01.10.26]
-	/*pmove->frametime = ucmd->msec * 0.001f;*/
 	pmove->frametime = ucmd->msec / 1000.0f;
 	pmove->player_index = NUM_FOR_EDICT (clent) - 1;
 	pmove->multiplayer = (svs.maxclients > 1) ? true : false;
@@ -574,8 +574,6 @@ static void SV_SetupPMove (playermove_t *pmove, sv_client_t *cl, usercmd_t *ucmd
 	pmove->movetype = clent->v.movetype;
 
 	// [FWGS, 08.11.26]
-	/*if (pmove->multiplayer)
-		pmove->onground = -1;*/
 	pmove->waterlevel = clent->v.waterlevel;
 	pmove->watertype = clent->v.watertype;
 	pmove->maxspeed = svgame.movevars.maxspeed;	// GoldSrc uses sv_maxspeed here?

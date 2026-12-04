@@ -1189,6 +1189,36 @@ MAYBE_UNUSED static qboolean Mod_StudioTexSizes (studiohdr_t *thdr, size_t texsi
 
 /***
 =================
+Mod_StudioValidTextures [FWGS, 01.12.26]
+=================
+***/
+MAYBE_UNUSED static qboolean Mod_StudioValidTextures (const studiohdr_t *phdr, size_t size)
+	{
+	if (phdr->numtextures == 0)
+		return true;
+
+	if ((phdr->numtextures < 0) || (phdr->textureindex < 0))
+		return false;
+
+	if ((uint64_t)phdr->textureindex + (uint64_t)phdr->numtextures * sizeof (mstudiotexture_t) > size)
+		return false;
+
+	const mstudiotexture_t	*ptexture = (const mstudiotexture_t *)((const byte *)phdr + phdr->textureindex);
+
+	for (int i = 0; i < phdr->numtextures; i++)
+		{
+		if ((ptexture[i].width < 0) || (ptexture[i].height < 0) || (ptexture[i].index < 0))
+			return false;
+
+		if ((uint64_t)ptexture[i].index + (uint64_t)ptexture[i].width * ptexture[i].height + 768 > size)
+			return false;
+		}
+
+	return true;
+	}
+
+/***
+=================
 Mod_LoadStudioModel
 =================
 ***/
@@ -1196,7 +1226,6 @@ void Mod_LoadStudioModel (model_t *mod, void *buffer, size_t buffersize, qboolea
 	{
 	// [FWGS, 01.11.26]
 	char		poolname[MAX_VA_STRING];
-	/*studiohdr_t	*phdr;*/
 	qboolean	textures_loaded = false;
 
 	Q_snprintf (poolname, sizeof (poolname), "^2%s^7", mod->name);
@@ -1207,10 +1236,6 @@ void Mod_LoadStudioModel (model_t *mod, void *buffer, size_t buffersize, qboolea
 	mod->type = mod_studio;
 
 	// [FWGS, 01.11.26]
-	/*phdr = R_StudioLoadHeader (mod, buffer, buffersize);
-
-	// garbage value in length
-	if (!phdr || (phdr->length < sizeof (studiohdr_t)))*/
 	studiohdr_t	*phdr = R_StudioLoadHeader (mod, buffer, buffersize);
 
 	// garbage value in length
@@ -1221,31 +1246,21 @@ void Mod_LoadStudioModel (model_t *mod, void *buffer, size_t buffersize, qboolea
 	if (!Host_IsDedicated () && (phdr->numtextures == 0))
 		{
 		// [FWGS, 01.11.26]
-		/*studiohdr_t	*thdr;
-		void	*buffer2;*/
 		fs_offset_t	size2_len;
 		size_t	size1 = 0, size2 = 0;
-
-		/*buffer2 = FS_LoadFile (Mod_StudioTexName (mod->name), &size2_len, false);
-		thdr = R_StudioLoadHeader (mod, buffer2, size2_len);*/
 		void	*buffer2 = FS_LoadFile (Mod_StudioTexName (mod->name), &size2_len, false);
-		studiohdr_t		*thdr = R_StudioLoadHeader (mod, buffer2, size2_len);
+		studiohdr_t	*thdr = R_StudioLoadHeader (mod, buffer2, size2_len);
 
-		/*if (thdr != NULL)*/
-		// [FWGS, 01.11.26] NOTE: keep phdr->length + size1 + size2 from wrapping
+		// [FWGS, 01.12.26] NOTE: keep phdr->length + size1 + size2 from wrapping
 		if ((thdr != NULL) && Mod_StudioTexSizes (thdr, size2_len, &size1, &size2) &&
+			Mod_StudioValidTextures (thdr, size2_len) &&
 			(size1 + size2 <= SIZE_MAX - (size_t)phdr->length))
 			{
-			/*byte	*in, *out;
-			size_t	size1, size2;*/
-
 			// TODO: Mod_StudioLoadTextures will crash if passed a merged studio model!
 			ref.dllFuncs.Mod_StudioLoadTextures (mod, thdr);
 			textures_loaded = true;
 
 			// give space for textures and skinrefs
-			/*size1 = thdr->numtextures * sizeof (mstudiotexture_t);
-			size2 = thdr->numskinfamilies * thdr->numskinref * sizeof (short);*/
 			mod->cache.data = Mem_Calloc (mod->mempool, phdr->length + size1 + size2);
 			memcpy (mod->cache.data, buffer, phdr->length);	// copy main mdl buffer
 
@@ -1256,17 +1271,23 @@ void Mod_LoadStudioModel (model_t *mod, void *buffer, size_t buffersize, qboolea
 			phdr->textureindex = phdr->length;
 			phdr->skinindex = phdr->textureindex + size1;
 
-			/*in = (byte *)thdr + thdr->textureindex;
-			out = (byte *)phdr + phdr->textureindex;*/
 			byte	*in = (byte *)thdr + thdr->textureindex;
 			byte	*out = (byte *)phdr + phdr->textureindex;
 
 			memcpy (out, in, size1 + size2);	// copy textures + skinrefs
 			phdr->length += size1 + size2;
 			}
-		else
+		/*else
 			{
 			Con_Printf (S_WARN "%s: %s missing textures file\n", __func__, mod->name);
+			}*/
+		else if (!buffer2)
+			{
+			Con_Printf (S_WARN "%s: %s missing textures file\n", __func__, mod->name);
+			}
+		else
+			{
+			Con_Printf (S_ERROR "%s: %s has invalid textures, ignoring it\n", __func__, Mod_StudioTexName (mod->name));
 			}
 
 		if (buffer2)
@@ -1276,6 +1297,15 @@ void Mod_LoadStudioModel (model_t *mod, void *buffer, size_t buffersize, qboolea
 
 	if (!textures_loaded)
 		{
+		// [FWGS, 01.12.26]
+#if !XASH_DEDICATED
+		if (!Host_IsDedicated () && !Mod_StudioValidTextures (phdr, phdr->length))
+			{
+			Con_Printf (S_ERROR "%s: %s has invalid textures\n", __func__, mod->name);
+			return;
+			}
+#endif
+
 		// NOTE: don't modify source buffer because it's used for CRC computing
 		mod->cache.data = Mem_Calloc (mod->mempool, phdr->length);
 		memcpy (mod->cache.data, buffer, phdr->length);
@@ -1308,8 +1338,6 @@ void Mod_LoadStudioModel (model_t *mod, void *buffer, size_t buffersize, qboolea
 		{
 		// [FWGS, 01.10.26] well compute bounds from vertices and round to nearest even values
 		Mod_StudioComputeBounds (phdr, mod->mins, mod->maxs, true);
-		/*RoundUpHullSize (mod->mins);
-		RoundUpHullSize (mod->maxs);*/
 		RoundUpHullSize (mod->mins, mod->maxs);
 		}
 

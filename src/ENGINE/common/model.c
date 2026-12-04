@@ -62,7 +62,7 @@ static void Mod_Modellist_f (void)
 	// [FWGS, 01.03.26]
 	for (i = nummodels = 0, mod = mod_known; i < mod_numknown; i++, mod++)
 		{
-		const char *color_str;
+		const char	*color_str;
 
 		if (mod->needload == NL_UNREFERENCED)
 			continue;	// free slot
@@ -313,7 +313,7 @@ model_t *Mod_FindName (const char *filename, qboolean trackCRC)
 
 /***
 ==================
-Mod_LoadModel [FWGS, 01.07.26]
+Mod_LoadModel
 
 Loads a model into the cache
 ==================
@@ -375,8 +375,10 @@ static model_t *Mod_LoadModel (model_t *mod, qboolean crash)
 			Mod_LoadSpriteModel (mod, buf, length, &loaded);
 			break;
 
+		// [FWGS, 01.12.26]
 		case LittleLong (IDALIASHEADER):
-			Mod_LoadAliasModel (mod, buf, &loaded);
+			/*Mod_LoadAliasModel (mod, buf, &loaded);*/
+			Mod_LoadAliasModel (mod, buf, length, &loaded);
 			break;
 
 		case LittleLong (Q1BSP_VERSION):
@@ -524,7 +526,7 @@ static void Mod_PurgeStudioCache (void)
 
 /***
 ==================
-Mod_LoadWorld [FWGS, 01.07.26]
+Mod_LoadWorld
 
 Loads in the map and all submodels
 ==================
@@ -538,15 +540,25 @@ model_t *Mod_LoadWorld (const char *name, qboolean preload)
 	// free sequence files on studiomodels
 	Mod_PurgeStudioCache ();
 
-	// load the newmap
-	world.loading = true;
+	// [FWGS, 01.12.26]
 	model_t	*pworld = Mod_FindName (name, false);
+
+	// FIXME: probably shouldn't be handled as an error
+	if (pworld != mod_known)
+		{
+		Host_Error ("%s: %s is already loaded as a regular model\n", __func__, name);
+		return NULL;
+		}
+
+	// [FWGS, 01.12.26] load the newmap
+	world.loading = true;
+	/*model_t	*pworld = Mod_FindName (name, false);*/
 	if (preload)
 		Mod_LoadModel (pworld, true);
 
 	world.loading = false;
 
-	ASSERT (pworld == mod_known);
+	/*ASSERT (pworld == mod_known);*/
 
 	return pworld;
 	}
@@ -611,7 +623,7 @@ void *GAME_EXPORT Mod_CacheCheck (cache_user_t *c)
 
 /***
 ===============
-Mod_LoadCacheFile [FWGS, 01.07.26]
+Mod_LoadCacheFile
 ===============
 ***/
 void GAME_EXPORT Mod_LoadCacheFile (const char *filename, cache_user_t *cu)
@@ -619,17 +631,30 @@ void GAME_EXPORT Mod_LoadCacheFile (const char *filename, cache_user_t *cu)
 	char	modname[MAX_QPATH];
 	fs_offset_t	size;
 
-	Assert (cu != NULL);
-
-	if (COM_StringEmptyOrNULL (filename))
+	// [FWGS, 01.12.26]
+	/*Assert (cu != NULL);*/
+	if (!cu || COM_StringEmptyOrNULL (filename))
 		return;
+
+	/*if (COM_StringEmptyOrNULL (filename))*/
+	if (cu->data)
+		{
+		Host_Error ("%s: already allocated\n", __func__);
+		return;
+		}
 
 	Q_strncpy (modname, filename, sizeof (modname));
 	COM_FixSlashes (modname);
 
+	// [FWGS, 01.12.26]
 	byte	*buf = FS_LoadFile (modname, &size, false);
+	/*if (!buf || !size)
+		Host_Error ("LoadCacheFile: ^1can't load %s^7\n", filename);*/
 	if (!buf || !size)
-		Host_Error ("LoadCacheFile: ^1can't load %s^7\n", filename);
+		{
+		Host_Error ("%s: ^1can't load %s^7\n", __func__, filename);
+		return;
+		}
 
 	cu->data = Mem_Malloc (com_studiocache, size);
 	memcpy (cu->data, buf, size);

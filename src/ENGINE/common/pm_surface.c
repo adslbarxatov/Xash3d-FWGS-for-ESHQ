@@ -37,10 +37,6 @@ converts the reletive tex coords to absolute
 ***/
 static uint fix_coord (vec_t in, uint width)
 	{
-	/*if (in > 0)
-		return (uint)in % width;
-
-	return width - ((uint)fabs (in) % width);*/
 	int	x = (int)floor (in) % (int)width;
 
 	return x < 0 ? x + width : x;
@@ -87,12 +83,11 @@ static int PM_SampleMiptex (const msurface_t *surf, const vec3_t point)
 		vec_t	dt = DotProduct (point, tx->vecs[1]) + tx->vecs[1][3];
 
 		// [FWGS, 01.10.26] convert ST to real pixels position
-		/*int	x = fix_coord (ds, mt->width - 1);
-		int	y = fix_coord (dt, mt->height - 1);*/
 		int	x = fix_coord (ds, mt->width);
 		int	y = fix_coord (dt, mt->height);
 
-		ASSERT ((x >= 0) && (y >= 0));
+		// [FWGS, 01.12.26]
+		/*ASSERT ((x >= 0) && (y >= 0));*/
 
 		if (data[(mt->width * y) + x] == 255)
 			return CONTENTS_EMPTY;
@@ -133,7 +128,7 @@ loc0:
 	float	frac = t1 / (t1 - t2);
 	frac = bound (0.0f, frac, 1.0f);
 
-	vec3_t mid;
+	vec3_t	mid;
 	VectorLerp (p1, frac, p2, mid);
 
 	msurface_t	*surf = PM_RecursiveSurfCheck (mod, node_child (node, side, mod), p1, mid);
@@ -335,7 +330,7 @@ int PM_TestLineExt (playermove_t *pmove, physent_t *ents, int numents, const vec
 		if (!pe->model || (pe->model->type != mod_brush) || (pe->solid != SOLID_BSP))
 			continue;
 
-		if (FBitSet (flags, PM_GLASS_IGNORE) && pe->rendermode != kRenderNormal)
+		if (FBitSet (flags, PM_GLASS_IGNORE) && (pe->rendermode != kRenderNormal))
 			continue;
 
 		hull_t	*hull = &pe->model->hulls[0];
