@@ -554,6 +554,19 @@ typedef struct bandwidth_test_s
 	qboolean	failed;		// if bandwidth test has been failed
 	} bandwidth_test_t;
 
+// [FWGS, 06.12.26]
+#define SERVER_QUERY_BUCKETS	256
+#define SERVER_QUERY_TIMEOUT	10.0
+
+// [FWGS, 06.12.26] outstanding GoldSrc server browser query
+typedef struct server_query_s
+	{
+	struct server_query_s	*next;
+	netadr_t	adr;
+	double		expire_time;
+	qboolean	challenged;
+	} server_query_t;
+
 typedef struct
 	{
 	connstate_t		state;
@@ -664,6 +677,10 @@ typedef struct
 	int				extensions;
 
 	netadr_t		serveradr;
+
+	// [FWGS, 06.12.26] GoldSrc server browser queries waiting for an answer
+	server_query_t	*server_queries[SERVER_QUERY_BUCKETS];
+	double			server_queries_cleanup_time;
 
 	// do we accept utf8 as input
 	qboolean		accept_utf8;
@@ -823,6 +840,9 @@ void CL_SetCheatState (qboolean multiplayer, qboolean allow_cheats);
 // [FWGS, 01.09.26]
 void CL_SendGoldSrcConnectPacket (netadr_t adr, int challenge, const void *ticket, size_t ticketlen);
 void CL_NotifyServerListResponse (void);
+
+// [FWGS, 06.12.26]
+void CL_ServerQueryTrack (netadr_t adr);
 qboolean CL_NetRequestSend (net_request_t *nr);
 void CL_Escape_f (void);
 

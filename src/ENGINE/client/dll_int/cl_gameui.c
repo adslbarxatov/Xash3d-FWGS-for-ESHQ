@@ -1331,6 +1331,16 @@ static int pfnIsCvarReadOnly (const char *name)
 	return FBitSet (cv->flags, FCVAR_READ_ONLY) ? 1 : 0;
 	}
 
+// [FWGS, 06.12.26]
+static int GAME_EXPORT pfnPIC_Bind (HIMAGE hPic)
+	{
+	if (hPic <= 0)
+		return 0;
+
+	ref.dllFuncs.GL_Bind (XASH_TEXTURE0, hPic);
+	return 1;
+	}
+
 static ui_extendedfuncs_t	gExtendedfuncs =
 	{
 	pfnEnableTextInput,
@@ -1349,6 +1359,8 @@ static ui_extendedfuncs_t	gExtendedfuncs =
 	pfnIsCvarReadOnly,
 	pfnSetTextInputRect,
 	pfnSetTextInputBuffer,	// [FWGS, 01.11.26]
+	pfnPIC_Bind,			// [FWGS, 06.12.26]
+	&gTriApi,				// [FWGS, 06.12.26]
 	};
 
 // [FWGS, 01.09.24]

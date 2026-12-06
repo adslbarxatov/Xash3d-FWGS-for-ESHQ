@@ -31,7 +31,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA
 #define ID_SOUNDVOLUME		4
 #define ID_MUSICVOLUME		5
 #define ID_INTERP			6
-#define ID_NODSP			7
+/*define ID_NODSP			7*/
 #define ID_MSGHINT			8
 
 // ESHQ: поддержка локализации
@@ -59,7 +59,7 @@ typedef struct
 	menuSlider_s	musicVolume;
 	menuSlider_s	suitVolume;
 	menuCheckBox_s	lerping;
-	menuCheckBox_s	noDSP;
+	/*menuCheckBox_s	noDSP;*/
 	} uiAudio_t;
 
 static uiAudio_t	uiAudio;
@@ -78,8 +78,8 @@ static void UI_Audio_GetConfig (void)
 	if (CVAR_GET_FLOAT ("s_lerping"))
 		uiAudio.lerping.enabled = 1;
 
-	if (CVAR_GET_FLOAT ("dsp_off"))
-		uiAudio.noDSP.enabled = 1;
+	/*if (CVAR_GET_FLOAT ("dsp_off"))
+		uiAudio.noDSP.enabled = 1;*/
 
 	// save initial values
 	uiAudioInitial.soundVolume = uiAudio.soundVolume.curValue;
@@ -98,7 +98,7 @@ static void UI_Audio_SetConfig (void)
 	CVAR_SET_FLOAT ("MP3Volume", uiAudio.musicVolume.curValue);
 	CVAR_SET_FLOAT ("suitvolume", uiAudio.suitVolume.curValue);
 	CVAR_SET_FLOAT ("s_lerping", uiAudio.lerping.enabled);
-	CVAR_SET_FLOAT ("dsp_off", uiAudio.noDSP.enabled);
+	/*CVAR_SET_FLOAT ("dsp_off", uiAudio.noDSP.enabled);*/
 	}
 
 /***
@@ -112,7 +112,7 @@ static void UI_Audio_UpdateConfig (void)
 	CVAR_SET_FLOAT ("MP3Volume", uiAudio.musicVolume.curValue);
 	CVAR_SET_FLOAT ("suitvolume", uiAudio.suitVolume.curValue);
 	CVAR_SET_FLOAT ("s_lerping", uiAudio.lerping.enabled);
-	CVAR_SET_FLOAT ("dsp_off", uiAudio.noDSP.enabled);
+	/*CVAR_SET_FLOAT ("dsp_off", uiAudio.noDSP.enabled);*/
 	}
 
 /***
@@ -127,7 +127,7 @@ static void UI_Audio_Callback (void *self, int event)
 	switch (item->id)
 		{
 		case ID_INTERP:
-		case ID_NODSP:
+		/*case ID_NODSP:*/
 			if (event == QM_PRESSED)
 				((menuCheckBox_s *)self)->focusPic = UI_CHECKBOX_PRESSED;
 			else
@@ -186,13 +186,7 @@ static void UI_Audio_Init (void)
 	uiAudio.done.generic.flags = QMF_HIGHLIGHTIFFOCUS | QMF_DROPSHADOW;
 	uiAudio.done.generic.x = 72;
 	uiAudio.done.generic.y = 230;
-	/*uiAudio.done.generic.name = "Done";*/
 	uiAudio.done.generic.callback = UI_Audio_Callback;
-	/*ifdef RU
-	uiAudio.done.generic.statusText = "Вернуться в меню конфигурации";
-	else
-	uiAudio.done.generic.statusText = "Go back to the configuration menu";
-	endif*/
 	uiAudio.done.generic.name = MLOC (LOC_Done);
 	uiAudio.done.generic.statusText = MLOC (uiAudio_done_generic_statusText);
 
@@ -207,13 +201,6 @@ static void UI_Audio_Init (void)
 	uiAudio.soundVolume.minValue = 0.0;
 	uiAudio.soundVolume.maxValue = 1.0;
 	uiAudio.soundVolume.range = 0.05f;
-	/*ifdef RU
-	uiAudio.soundVolume.generic.name = "Громкость звуков";
-	uiAudio.soundVolume.generic.statusText = "Задать базовую громкость звуков";
-	else
-	uiAudio.soundVolume.generic.name = "Game sound volume";
-	uiAudio.soundVolume.generic.statusText = "Set master volume level";
-	endif*/
 	uiAudio.soundVolume.generic.name = MLOC (uiAudio_soundVolume_generic_name);
 	uiAudio.soundVolume.generic.statusText = MLOC (uiAudio_soundVolume_generic_statusText);
 
@@ -226,13 +213,6 @@ static void UI_Audio_Init (void)
 	uiAudio.musicVolume.minValue = 0.0;
 	uiAudio.musicVolume.maxValue = 1.0;
 	uiAudio.musicVolume.range = 0.05f;
-	/*ifdef RU
-	uiAudio.musicVolume.generic.name = "Громкость музыки";
-	uiAudio.musicVolume.generic.statusText = "Задать громкость фоновой музыки";
-	else
-	uiAudio.musicVolume.generic.name = "Game music volume";
-	uiAudio.musicVolume.generic.statusText = "Set background music volume level";
-	endif*/
 	uiAudio.musicVolume.generic.name = MLOC (uiAudio_musicVolume_generic_name);
 	uiAudio.musicVolume.generic.statusText = MLOC (uiAudio_musicVolume_generic_statusText);
 
@@ -245,13 +225,6 @@ static void UI_Audio_Init (void)
 	uiAudio.suitVolume.minValue = 0.0;
 	uiAudio.suitVolume.maxValue = 1.0;
 	uiAudio.suitVolume.range = 0.05f;
-	/*ifdef RU
-	uiAudio.suitVolume.generic.name = "Громкость костюма";
-	uiAudio.suitVolume.generic.statusText = "Громкость голоса костюма (сюжетный режим)";
-	else
-	uiAudio.suitVolume.generic.name = "Suit volume";
-	uiAudio.suitVolume.generic.statusText = "Singleplayer suit volume";
-	endif*/
 	uiAudio.suitVolume.generic.name = MLOC (uiAudio_suitVolume_generic_name);
 	uiAudio.suitVolume.generic.statusText = MLOC (uiAudio_suitVolume_generic_statusText);
 
@@ -261,31 +234,17 @@ static void UI_Audio_Init (void)
 	uiAudio.lerping.generic.x = 320;
 	uiAudio.lerping.generic.y = 470;
 	uiAudio.lerping.generic.callback = UI_Audio_Callback;
-	/*ifdef RU
-	uiAudio.lerping.generic.name = "Включить интерполяцию звука";
-	uiAudio.lerping.generic.statusText = "Включение / выключение интерполяции звукового выхода";
-	else
-	uiAudio.lerping.generic.name = "Enable sound interpolation";
-	uiAudio.lerping.generic.statusText = "Enable / disable interpolation on sound output";
-	endif*/
 	uiAudio.lerping.generic.name = MLOC (uiAudio_lerping_generic_name);
 	uiAudio.lerping.generic.statusText = MLOC (uiAudio_lerping_generic_statusText);
 
-	uiAudio.noDSP.generic.id = ID_NODSP;
+	/*uiAudio.noDSP.generic.id = ID_NODSP;
 	uiAudio.noDSP.generic.type = QMTYPE_CHECKBOX;
 	uiAudio.noDSP.generic.flags = QMF_HIGHLIGHTIFFOCUS | QMF_ACT_ONRELEASE | QMF_MOUSEONLY | QMF_DROPSHADOW;
 	uiAudio.noDSP.generic.x = 320;
 	uiAudio.noDSP.generic.y = 520;
 	uiAudio.noDSP.generic.callback = UI_Audio_Callback;
-	/*ifdef RU
-	uiAudio.noDSP.generic.name = "Отключить DSP-эффекты";
-	uiAudio.noDSP.generic.statusText = "Отключение обработки звука (эхо, фланжер и т.п.)";
-	else
-	uiAudio.noDSP.generic.name = "Disable DSP effects";
-	uiAudio.noDSP.generic.statusText = "Disables sound processing (like echo, flanger etc)";
-	endif*/
 	uiAudio.noDSP.generic.name = MLOC (uiAudio_noDSP_generic_name);
-	uiAudio.noDSP.generic.statusText = MLOC (uiAudio_noDSP_generic_statusText);
+	uiAudio.noDSP.generic.statusText = MLOC (uiAudio_noDSP_generic_statusText);*/
 
 	UI_Audio_GetConfig ();
 
@@ -296,7 +255,7 @@ static void UI_Audio_Init (void)
 	UI_AddItem (&uiAudio.menu, (void*)&uiAudio.musicVolume);
 	UI_AddItem (&uiAudio.menu, (void*)&uiAudio.suitVolume);
 	UI_AddItem (&uiAudio.menu, (void*)&uiAudio.lerping);
-	UI_AddItem (&uiAudio.menu, (void*)&uiAudio.noDSP);
+	/*UI_AddItem (&uiAudio.menu, (void*)&uiAudio.noDSP);*/
 	}
 
 /***

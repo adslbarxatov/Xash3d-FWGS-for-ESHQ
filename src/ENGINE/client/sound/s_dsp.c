@@ -233,7 +233,7 @@ Starts sound crackling system
 ***/
 void SX_Init (void)
 	{
-	dly_t nulldly = { 0 };
+	dly_t	nulldly = { 0 };
 
 	monodly = nulldly;
 	reverbdly[0] = nulldly;
@@ -855,7 +855,7 @@ static void SX_CheckPresets (void)
 
 	if (idsp_room != room_typeprev)
 		{
-		const sx_preset_t *cur = &ptable[idsp_room];
+		const sx_preset_t	*cur = &ptable[idsp_room];
 
 		Cvar_DirectSetValue (&sxmod_lowpass, cur->room_lp);
 		Cvar_DirectSetValue (&sxmod_mod, cur->room_mod);

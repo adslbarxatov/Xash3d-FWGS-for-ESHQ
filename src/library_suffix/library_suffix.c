@@ -34,7 +34,7 @@ For more information, please refer to <http://unlicense.org/>
 
 /***
 ============
-Q_PlatformStringByID [FWGS, 01.07.26]
+Q_PlatformStringByID
 
 Returns name of operating system by ID. Without any spaces
 ============
@@ -51,14 +51,16 @@ const char *Q_PlatformStringByID (const int platform)
 			return "linux";
 		case PLATFORM_APPLE:
 			return "apple";
+
+		// [FWGS, 06.12.26]
+		case PLATFORM_IOS:
+			return "ios";
 		case PLATFORM_FREEBSD:
 			return "freebsd";
 		case PLATFORM_NETBSD:
 			return "netbsd";
 		case PLATFORM_OPENBSD:
 			return "openbsd";
-		/*case PLATFORM_EMSCRIPTEN:
-			return "emscripten";*/
 		case PLATFORM_DOS4GW:
 			return "DOS4GW";
 		case PLATFORM_HAIKU:
@@ -79,6 +81,12 @@ const char *Q_PlatformStringByID (const int platform)
 			return "hurd";
 		case PLATFORM_PSP:
 			return "psp";
+
+		// [FWGS, 06.12.26]
+		case PLATFORM_PS4:
+			return "ps4";
+		case PLATFORM_3DS:
+			return "3ds";
 		}
 
 	return "unknown";
@@ -98,7 +106,7 @@ const char *Q_buildos (void)
 
 /***
 ============
-Q_ArchitectureStringByID [FWGS, 01.07.26]
+Q_ArchitectureStringByID
 
 Returns name of the architecture by it's ID. Without any spaces
 ============
@@ -112,12 +120,12 @@ const char *Q_ArchitectureStringByID (int arch, unsigned int abi, int endianness
 		{
 		case ARCHITECTURE_AMD64:
 			return "amd64";
+
 		case ARCHITECTURE_X86:
 			return "i386";
+
 		case ARCHITECTURE_E2K:
 			return "e2k";
-		/*case ARCHITECTURE_JS:
-			return "javascript";*/
 
 		case ARCHITECTURE_PPC:
 			return endianness == ENDIANNESS_LITTLE ?
@@ -133,12 +141,13 @@ const char *Q_ArchitectureStringByID (int arch, unsigned int abi, int endianness
 			// no support for big endian ARM here
 			if (endianness == ENDIANNESS_LITTLE)
 				{
-				const unsigned int ver = (abi >> ARCH_ARM_VER_SHIFT) & ARCH_ARM_VER_MASK;
-				const int hardfp = FBitSet (abi, ARCH_ARM_HARDFP);
+				const unsigned int	ver = (abi >> ARCH_ARM_VER_SHIFT) & ARCH_ARM_VER_MASK;
+				const int	hardfp = FBitSet (abi, ARCH_ARM_HARDFP);
 
 				if (is64)
 					return "arm64";	// keep as arm64, it's not aarch64!
 
+				// [FWGS, 06.12.26]
 				switch (ver)
 					{
 					case 8:
@@ -146,11 +155,14 @@ const char *Q_ArchitectureStringByID (int arch, unsigned int abi, int endianness
 					case 7:
 						return hardfp ? "armv7hf" : "armv7l";
 					case 6:
-						return "armv6l";
+						/*return "armv6l";*/
+						return hardfp ? "armv6hf" : "armv6l";
 					case 5:
-						return "armv5l";
+						/*return "armv5l";*/
+						return hardfp ? "armv5hf" : "armv5l";
 					case 4:
-						return "armv4l";
+						/*return "armv4l";*/
+						return hardfp ? "armv4hf" : "armv4l";
 					}
 				}
 			break;
@@ -218,8 +230,6 @@ void COM_StripIntelSuffix (char *out)
 	if (strlen (suffix + 1) != 4)
 		return;
 
-	/*if ((suffix[1] == 'i') && (suffix[2] >= '3') && (suffix[2] <= '6') &&
-		(suffix[3] == '8') && (suffix[4] == '6'))*/
 	if ((suffix[1] == 'i') &&
 		(suffix[2] >= '3') && (suffix[2] <= '6') &&
 		(suffix[3] == '8') &&
@@ -273,8 +283,7 @@ int COM_GenerateLibraryName (char *out, size_t size,
 	int len;
 
 	// [FWGS, 01.07.26]
-	/*if (((platform == PLATFORM_WIN32) || (platform == PLATFORM_LINUX) || (platform == PLATFORM_APPLE)))*/
-	if (((platform == PLATFORM_WIN32) || (platform == PLATFORM_LINUX) || (platform == PLATFORM_APPLE)))
+	if ((platform == PLATFORM_WIN32) || (platform == PLATFORM_LINUX) || (platform == PLATFORM_APPLE))
 		{
 		if (arch == ARCHITECTURE_X86)
 			{
@@ -282,7 +291,8 @@ int COM_GenerateLibraryName (char *out, size_t size,
 			}
 		else
 			{
-			len = snprintf (out, size, "%s%s_%s.%s", prefix, name, Q_ArchitectureStringByID (arch, abi, endianness, is64), ext);
+			len = snprintf (out, size, "%s%s_%s.%s", prefix, name,
+				Q_ArchitectureStringByID (arch, abi, endianness, is64), ext);
 			}
 		}
 	else

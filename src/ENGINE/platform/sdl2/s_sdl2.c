@@ -95,7 +95,7 @@ qboolean SNDDMA_Init (void)
 	// or us.
 	//
 	// Also, fun note, GoldSrc seems doesn't use SDL2 for sound stuff at all, as nothing
-	// reference SDL audio functions there. It's probably has DirectSound backend, that's
+	// reference SDL audio functions there. It probably has DirectSound backend, that's
 	// why modders never stumble upon this bug
 #if XASH_WIN32
 	const char	*driver = "directsound";

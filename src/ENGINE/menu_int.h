@@ -21,6 +21,7 @@ GNU General Public License for more details
 #include "wrect.h"
 #include "xash3d_types.h"	// [FWGS, 01.01.24]
 #include "net_api.h"		// [FWGS, 01.07.24]
+#include "triangleapi.h"	// [FWGS, 06.12.26]
 
 // FWGS: a macro for mainui_cpp, indicating that mainui should be compiled for
 // Xash3D 1.0 interface
@@ -250,6 +251,14 @@ typedef struct ui_extendedfuncs_s
 	// on the next pfnEnableTextInput( true ), even if text input is enabled already
 	// it's used when user activates the text field, for example with gamepad
 	void (*pfnSetTextInputBuffer)(const char *text);
+
+	// [FWGS, 06.12.26] binds the picture as pTriAPI texture, must be called after pTriAPI->RenderMode
+	// returns 0 if hPic is invalid
+	int (*pfnPIC_Bind)(HIMAGE hPic);
+
+	// [FWGS, 06.12.26] vertices are in screen pixels, not clipped by PIC_EnableScissor
+	// overrides the color set by PIC_Set
+	struct triangleapi_s	*pTriAPI;
 	} ui_extendedfuncs_t;
 
 // deprecated export from old engine

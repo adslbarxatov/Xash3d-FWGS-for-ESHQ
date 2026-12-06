@@ -278,11 +278,12 @@ typedef struct fs_api_s
 
 typedef struct fs_interface_t
 	{
-	// [FWGS, 01.12.24] logging
+	// logging
 	void (*_Con_Printf)(const char *fmt, ...) FORMAT_CHECK (1);		// typical console allowed messages
 	void (*_Con_DPrintf)(const char *fmt, ...) FORMAT_CHECK (1);	// -dev 1
 	void (*_Con_Reportf)(const char *fmt, ...) FORMAT_CHECK (1);	// -dev 2
-	void (*_Sys_Error)(const char *fmt, ...) FORMAT_CHECK (1);
+	/*void (*_Sys_Error)(const char *fmt, ...) FORMAT_CHECK (1);*/
+	void (*_Sys_Error)(const char *fmt, ...) FORMAT_CHECK (1) NORETURN;	// [FWGS, 06.12.26]
 
 	// [FWGS, 01.07.26] memory
 	poolhandle_t (*_Mem_AllocPool)(const char *name, unsigned int flags, const char *filename, int fileline);

@@ -41,7 +41,6 @@ For more information, please refer to <http://unlicense.org/>
 // OPERATING SYSTEM DEFINES
 //================================================================
 
-// [FWGS, 01.07.26]
 #define PLATFORM_WIN32		1
 #define PLATFORM_LINUX		2
 #define PLATFORM_FREEBSD	3
@@ -61,23 +60,29 @@ For more information, please refer to <http://unlicense.org/>
 #define PLATFORM_HURD		17
 #define PLATFORM_PSP		18
 
-// [FWGS, 01.07.26]
+// [FWGS, 06.12.26]
+#define PLATFORM_IOS		19
+#define PLATFORM_PS4		20
+#define PLATFORM_3DS		21
+
 #if XASH_WIN32
 	#define XASH_PLATFORM PLATFORM_WIN32
 #elif XASH_ANDROID
 	#define XASH_PLATFORM PLATFORM_ANDROID
 #elif XASH_LINUX
 	#define XASH_PLATFORM PLATFORM_LINUX
-#elif XASH_APPLE
+
+// [FWGS, 06.12.26]
+#elif XASH_OSX
 	#define XASH_PLATFORM PLATFORM_APPLE
+#elif XASH_IOS
+	#define XASH_PLATFORM PLATFORM_IOS
 #elif XASH_FREEBSD
 	#define XASH_PLATFORM PLATFORM_FREEBSD
 #elif XASH_NETBSD
 	#define XASH_PLATFORM PLATFORM_NETBSD
 #elif XASH_OPENBSD
 	#define XASH_PLATFORM PLATFORM_OPENBSD
-/*elif XASH_EMSCRIPTEN
-	define XASH_PLATFORM PLATFORM_EMSCRIPTEN*/
 #elif XASH_DOS4GW
 	#define XASH_PLATFORM PLATFORM_DOS4GW
 #elif XASH_HAIKU
@@ -98,6 +103,12 @@ For more information, please refer to <http://unlicense.org/>
 	#define XASH_PLATFORM PLATFORM_HURD
 #elif XASH_PSP
 	#define XASH_PLATFORM PLATFORM_PSP
+
+// [FWGS, 06.12.26]
+#elif XASH_PS4
+	#define XASH_PLATFORM PLATFORM_PS4
+#elif XASH_3DS
+	#define XASH_PLATFORM PLATFORM_3DS
 #else
 	#error
 #endif
@@ -128,8 +139,6 @@ For more information, please refer to <http://unlicense.org/>
 	#define XASH_ARCHITECTURE ARCHITECTURE_ARM
 #elif XASH_MIPS
 	#define XASH_ARCHITECTURE ARCHITECTURE_MIPS
-/*elif XASH_JS
-	define XASH_ARCHITECTURE ARCHITECTURE_JS*/
 #elif XASH_E2K
 	#define XASH_ARCHITECTURE ARCHITECTURE_E2K
 #elif XASH_RISCV
