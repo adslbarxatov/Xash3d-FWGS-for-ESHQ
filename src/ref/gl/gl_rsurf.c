@@ -398,7 +398,7 @@ void GL_SubdivideSurface (model_t *loadmodel, msurface_t *fa)
 
 /***
 ================
-GL_BuildPolygonFromSurface [FWGS, 01.07.26]
+GL_BuildPolygonFromSurface
 ================
 ***/
 static int GL_BuildPolygonFromSurface (model_t *mod, msurface_t *fa)
@@ -412,7 +412,9 @@ static int GL_BuildPolygonFromSurface (model_t *mod, msurface_t *fa)
 		{
 		gl_texture_t	*glt = R_GetTexture (fa->texinfo->texture->gl_texturenum);
 		texture_t	*tex = fa->texinfo->texture;
-		Assert ((glt != NULL) && (tex != NULL));
+
+		// [FWGS, 06.12.26]
+		/*Assert ((glt != NULL) && (tex != NULL));*/
 
 		// update conveyor widths for keep properly speed of scrolling
 		glt->srcWidth = tex->width;
@@ -2415,7 +2417,8 @@ void R_GenerateVBO (void)
 					pglBufferDataARB (GL_ARRAY_BUFFER_ARB, vbo->array_len * sizeof (vbovertex_t),
 						vbo->array, GL_STATIC_DRAW_ARB);
 
-					Assert (len == vbo->array_len);
+					// [FWGS, 06.12.26]
+					/*Assert (len == vbo->array_len);*/
 
 					vbo = vbo->next;
 					vbotex = vbotex->next;
@@ -2456,7 +2459,8 @@ void R_GenerateVBO (void)
 			}
 		}
 	
-	Assert (len == vbo->array_len);
+	// [FWGS, 06.12.26]
+	/*Assert (len == vbo->array_len);*/
 
 	// upload last array
 	pglGenBuffersARB (1, &vbo->glindex);
@@ -3465,7 +3469,7 @@ static void R_ClearVBOState (qboolean drawlightmap, qboolean drawtextures)
 
 /***
 =====================
-R_DrawVBO [FWGS, 01.07.26]
+R_DrawVBO
 
 Draw generated index arrays
 =====================
@@ -3482,8 +3486,11 @@ void R_DrawVBO (qboolean drawlightmap, qboolean drawtextures)
 	GL_SetupFogColorForSurfacesEx (1, 0.5f, false);
 	R_SetupVBOArrayStatic (vbo, drawlightmap, drawtextures);
 
+	// [FWGS, 06.12.26]
 	mtst.skiptexture = !drawtextures;
-	mtst.tmu_dt = (glConfig.max_texture_units > 2) && (r_vbo_detail.value == 2) ? XASH_TEXTURE2 : -1;
+	/*mtst.tmu_dt = (glConfig.max_texture_units > 2) && (r_vbo_detail.value == 2) ? XASH_TEXTURE2 : -1;*/
+	mtst.tmu_dt = (glConfig.max_texture_units > 2) && (glConfig.max_texture_coords > 2) && (r_vbo_detail.value == 2) ?
+		XASH_TEXTURE2 : -1;
 
 	// setup limits
 	if (vbos.minlightmap > vbos.minarraysplit_lm)
@@ -3502,9 +3509,7 @@ void R_DrawVBO (qboolean drawlightmap, qboolean drawtextures)
 	for (int k = vbos.minlightmap; k < vbos.maxlightmap; k++)
 		{
 		if (drawlightmap)
-			{
 			GL_Bind (mtst.tmu_lm, mtst.lm = tr.lightmapTextures[k]);
-			}
 
 		for (int j = vbos.mintexture; j < vbos.maxtexture; j++)
 			{
@@ -3614,15 +3619,13 @@ qboolean R_AddSurfToVBO (msurface_t *surf, qboolean buildlightmap)
 		// fullbright textures are rare, no sense to build VBO for them
 		R_RenderFullbrightForSurface (surf, surf->texinfo->texture);
 
-		/*// draw details in regular way
-		if (r_vbo_detail.value)
-			R_RenderDetailsForSurface (surf, surf->texinfo->texture);*/
 		texture_t	*t = R_TextureAnim (WORLDMODEL->textures[texturenum]);
 
-		// mode 1 needs lightmaps; mode 2 needs a third texture unit
+		// [FWGS, 06.12.26] mode 1 needs lightmaps; mode 2 needs a third texture unit
 		qboolean	vbo_detail_pass = t->dt_texturenum &&
 			(((r_vbo_detail.value == 1) && buildlightmap) ||
-			((r_vbo_detail.value == 2) && (glConfig.max_texture_units > 2)));
+			/*((r_vbo_detail.value == 2) && (glConfig.max_texture_units > 2)));*/
+			((r_vbo_detail.value == 2) && (glConfig.max_texture_units > 2) && (glConfig.max_texture_coords > 2)));
 
 		// keep the regular pass when VBO cannot draw the detail texture
 		if (!vbo_detail_pass)

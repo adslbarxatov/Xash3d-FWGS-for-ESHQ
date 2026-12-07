@@ -40,12 +40,13 @@ static int R_RankForRenderMode (int rendermode)
 	return 0;
 	}
 
-// [FWGS, 01.12.24]
 void R_AllowFog (qboolean allowed)
 	{
 	if (allowed)
 		{
-		if (glState.isFogEnabled && gl_fog.value)
+		/*if (glState.isFogEnabled && gl_fog.value)*/
+		// [FWGS, 06.12.26] 2D mode keeps fog away from HUD, console and menu
+		if (glState.isFogEnabled && gl_fog.value && !glState.in2DMode)
 			pglEnable (GL_FOG);
 		}
 	else
@@ -256,6 +257,10 @@ qboolean R_AddEntity (struct cl_entity_s *clent, int type)
 	if (!r_drawentities->value)
 		return false;	// not allow to drawing
 
+	// [FWGS, 06.12.26]
+	if (!clent || !clent->model)
+		return false;	// if set to invisible, skip
+
 	// [FWGS, 01.05.26]
 	if (FBitSet (clent->curstate.effects, EF_NODRAW))
 		return false;	// done
@@ -315,7 +320,6 @@ qboolean R_AddEntity (struct cl_entity_s *clent, int type)
 R_SetClearColor [FWGS, 01.12.26]
 =============
 ***/
-/*static void R_Clear (int bitMask)*/
 static void R_SetClearColor (void)
 	{
 	if (ENGINE_GET_PARM (PARM_DEV_OVERVIEW))
@@ -623,7 +627,7 @@ void R_SetupGL (qboolean set_gl_state)
 
 /***
 =============
-R_RecursiveFindWaterTexture [FWGS, 01.07.26]
+R_RecursiveFindWaterTexture
 
 using to find source waterleaf with
 watertexture to grab fog values from it
@@ -633,10 +637,11 @@ static gl_texture_t *R_RecursiveFindWaterTexture (const mnode_t *node, const mno
 	{
 	gl_texture_t	*tex = NULL;
 
-	// assure the initial node is not null
+	// [FWGS, 06.12.26]
+	/*// assure the initial node is not null
 	// we could check it here, but we would rather check it
 	// outside the call to get rid of one additional recursion level
-	Assert (node != NULL);
+	Assert (node != NULL);*/
 
 	// ignore solid nodes
 	if (node->contents == CONTENTS_SOLID)
@@ -851,7 +856,7 @@ void R_DrawFog (void)
 
 /***
 =============
-R_DrawEntitiesOnList [FWGS, 01.07.26]
+R_DrawEntitiesOnList
 =============
 ***/
 static void R_DrawEntitiesOnList (void)
@@ -865,11 +870,13 @@ static void R_DrawEntitiesOnList (void)
 		RI.currententity = tr.draw_list->solid_entities[i];
 		RI.currentmodel = RI.currententity->model;
 
-		if (!RI.currentmodel && RI.currententity->player && !FBitSet (RI.rvp.flags, RF_DRAW_WORLD))
+		// [FWGS, 06.12.26]
+		/*if (!RI.currentmodel && RI.currententity->player && !FBitSet (RI.rvp.flags, RF_DRAW_WORLD))*/
+		if (!RI.currentmodel)
 			continue;
 
-		Assert (RI.currententity != NULL);
-		Assert (RI.currentmodel != NULL);
+		/*Assert (RI.currententity != NULL);
+		Assert (RI.currentmodel != NULL);*/
 
 		switch (RI.currentmodel->type)
 			{
@@ -903,11 +910,13 @@ static void R_DrawEntitiesOnList (void)
 		RI.currententity = tr.draw_list->solid_entities[i];
 		RI.currentmodel = RI.currententity->model;
 
-		if (!RI.currentmodel && RI.currententity->player && !FBitSet (RI.rvp.flags, RF_DRAW_WORLD))
+		// [FWGS, 06.12.26]
+		/*if (!RI.currentmodel && RI.currententity->player && !FBitSet (RI.rvp.flags, RF_DRAW_WORLD))*/
+		if (!RI.currentmodel)
 			continue;
 
-		Assert (RI.currententity != NULL);
-		Assert (RI.currentmodel != NULL);
+		/*Assert (RI.currententity != NULL);
+		Assert (RI.currentmodel != NULL);*/
 
 		switch (RI.currentmodel->type)
 			{
@@ -954,11 +963,13 @@ static void R_DrawEntitiesOnList (void)
 		if (tr.blend <= 0.0f)
 			continue;
 
-		if (!RI.currentmodel && RI.currententity->player && !FBitSet (RI.rvp.flags, RF_DRAW_WORLD))
+		// [FWGS, 06.12.26]
+		/*if (!RI.currentmodel && RI.currententity->player && !FBitSet (RI.rvp.flags, RF_DRAW_WORLD))*/
+		if (!RI.currentmodel)
 			continue;
 
-		Assert (RI.currententity != NULL);
-		Assert (RI.currentmodel != NULL);
+		/*Assert (RI.currententity != NULL);
+		Assert (RI.currentmodel != NULL);*/
 
 		switch (RI.currentmodel->type)
 			{

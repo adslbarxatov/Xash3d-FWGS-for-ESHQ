@@ -33,7 +33,6 @@ static const int	g_button_mapping[] =
 	K_DPAD_UP, K_DPAD_DOWN, K_DPAD_LEFT, K_DPAD_RIGHT,
 	K_MISC_BUTTON,
 	K_PADDLE1_BUTTON, K_PADDLE2_BUTTON, K_PADDLE3_BUTTON, K_PADDLE4_BUTTON,
-	/*K_TOUCHPAD,*/
 	K_TOUCHPAD,			// left pad click on Steam Controller and Steam Deck
 	K_MISC2_BUTTON,		// right pad click
 	// FIXME: I guess, K_MISC2_BUTTON stays there forever for compatibility
@@ -204,8 +203,6 @@ static void SDLash_SetActiveGamepad (SDL_JoystickID id)
 		{
 		// [FWGS, 08.11.26]
 		g_current_gamepad = NULL;
-		/*Joy_SetCapabilities (false);
-		Joy_SetCapabilities (false, 0);*/
 		Joy_SetCapabilities (false, 0, NULL);
 		Joy_SetCalibrationState (JOY_NOT_CALIBRATED);
 		}
@@ -223,8 +220,6 @@ static void SDLash_SetActiveGamepad (SDL_JoystickID id)
 			}
 
 		// [FWGS, 08.11.26]
-		/*Joy_SetCapabilities (have_gyro);
-		Joy_SetCapabilities (have_gyro, SDL_GetNumGamepadTouchpads (g_current_gamepad));*/
 		Joy_SetCapabilities (have_gyro, SDL_GetNumGamepadTouchpads (g_current_gamepad),
 			SDLash_GamepadPreset (g_current_gamepad));
 		}
@@ -383,32 +378,47 @@ void Platform_CalibrateGamepadGyro (void)
 	SDLash_RestartCalibration ();
 	}
 
-// [FWGS, 01.09.26]
-void Platform_Vibrate2 (float time, int val1, int val2, uint flags)
+// [FWGS, 06.12.26] removed Platform_Vibrate2, Platform_Vibrate
+
+// [FWGS, 06.12.26]
+/*void Platform_Vibrate2 (float time, int val1, int val2, uint flags)*/
+/***
+=============
+SDLash_GamepadVibrate
+=============
+***/
+qboolean SDLash_GamepadVibrate (float time, int low_freq, int high_freq)
 	{
 	SDL_Gamepad	*gc = g_current_gamepad;
 
 	if ((g_current_gamepad_id == 0) || !gc)
-		return;
+		/*return;*/
+		return false;
 
-	if (val1 < 0)
-		val1 = COM_RandomLong (0x7FFF, 0xFFFF);
+	/*if (val1 < 0)
+		val1 = COM_RandomLong (0x7FFF, 0xFFFF);*/
+	if (low_freq < 0)
+		low_freq = COM_RandomLong (0x7FFF, 0xFFFF);
 
-	if (val2 < 0)
-		val2 = COM_RandomLong (0x7FFF, 0xFFFF);
+	/*if (val2 < 0)
+		val2 = COM_RandomLong (0x7FFF, 0xFFFF);*/
+	if (high_freq < 0)
+		high_freq = COM_RandomLong (0x7FFF, 0xFFFF);
 
 	Uint32	ms = (Uint32)ceil (time);
-	SDL_RumbleGamepad (gc, val1, val2, ms);
-	}
+	/*SDL_RumbleGamepad (gc, val1, val2, ms);
+	}*/
+	SDL_RumbleGamepad (gc, low_freq, high_freq, ms);
 
-/***
-=============
-Platform_Vibrate [FWGS, 01.09.26]
-=============
-***/
-void Platform_Vibrate (float time, char flags)
+	/*
+	=============
+	Platform_Vibrate [FWGS, 01.09.26]
+	=============
+	/
+	void Platform_Vibrate (float time, char flags)
 	{
-	Platform_Vibrate2 (time, -1, -1, flags);
+	Platform_Vibrate2 (time, -1, -1, flags);*/
+	return true;
 	}
 
 /***

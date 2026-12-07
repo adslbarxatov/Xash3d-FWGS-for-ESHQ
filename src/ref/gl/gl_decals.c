@@ -321,7 +321,6 @@ static void R_ClipIntersect (float *one, float *two, float *out, int edge)
 
 		// [FWGS, 01.10.26]
 		out[3] = one[3] + (two[3] - one[3]) * t;
-		/*out[5] = one[5] + (two[4] - one[5]) * t;*/
 		out[5] = one[5] + (two[5] - one[5]) * t;
 		}
 
@@ -478,7 +477,6 @@ static decal_t *R_DecalIntersect (decalinfo_t *decalinfo, msurface_t *surf, int 
 			if ((vUnionMin[0] < 1) && (vUnionMin[1] < 1) && (vUnionMax[0] > 0) && (vUnionMax[1] > 0))
 				{
 				// [FWGS, 01.10.26] figure out how much of this intersects the (0,0) - (1,1) bbox
-				/*float	flArea = (vUnionMax[0] - vUnionMin[1]) * (vUnionMax[1] - vUnionMin[1]);*/
 				float	flArea = (vUnionMax[0] - vUnionMin[0]) * (vUnionMax[1] - vUnionMin[1]);
 
 				if (flArea > 0.6f)
@@ -901,14 +899,14 @@ void DrawSingleDecal (decal_t *pDecal, msurface_t *fa)
 	pglEnd ();
 	}
 
-// [FWGS, 01.07.26]
 void DrawSurfaceDecals (msurface_t *fa, qboolean single, qboolean reverse)
 	{
 	if (!fa->pdecals)
 		return;
 
+	// [FWGS, 06.12.26]
 	cl_entity_t	*e = RI.currententity;
-	Assert (e != NULL);
+	/*Assert (e != NULL);*/
 
 	if (single)
 		{
@@ -1036,14 +1034,14 @@ void DrawSurfaceDecals (msurface_t *fa, qboolean single, qboolean reverse)
 		}
 	}
 
-// [FWGS, 01.07.26]
 void DrawDecalsBatch (void)
 	{
 	if (!tr.num_draw_decals)
 		return;
 
+	// [FWGS, 06.12.26]
 	cl_entity_t	*e = RI.currententity;
-	Assert (e != NULL);
+	/*Assert (e != NULL);*/
 
 	if (e->curstate.rendermode != kRenderTransTexture)
 		{
@@ -1249,7 +1247,6 @@ remove all decals from anything
 used for full decals restart
 ===============
 ***/
-/*void R_ClearAllDecals (void)*/
 void R_ClearAllDecals (qboolean includePermanent)
 	{
 	// because gDecalCount may be zeroed after recach the decal limit

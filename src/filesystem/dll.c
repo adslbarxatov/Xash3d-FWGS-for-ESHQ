@@ -38,8 +38,10 @@ static void Mem_FreePoolStub (poolhandle_t *poolptr, const char *filename, int f
 
 static void *Mem_AllocStub (poolhandle_t poolptr, size_t size, qboolean clear, const char *filename, int fileline)
 	{
-	void *ptr = malloc (size);
-	if (clear) memset (ptr, 0, size);
+	void	*ptr = malloc (size);
+	if (clear)
+		memset (ptr, 0, size);
+
 	return ptr;
 	}
 
@@ -55,16 +57,18 @@ static void Mem_FreeStub (void *data, const char *filename, int fileline)
 
 static void Con_PrintfStub (const char *fmt, ...)
 	{
-	va_list ap;
+	va_list	ap;
 
 	va_start (ap, fmt);
 	vprintf (fmt, ap);
 	va_end (ap);
 	}
 
-static void Sys_ErrorStub (const char *fmt, ...)
+// [FWGS, 06.12.26]
+/*static void Sys_ErrorStub (const char *fmt, ...)*/
+NORETURN static void Sys_ErrorStub (const char *fmt, ...)
 	{
-	va_list ap;
+	va_list	ap;
 
 	va_start (ap, fmt);
 	vfprintf (stderr, fmt, ap);
@@ -75,7 +79,7 @@ static void Sys_ErrorStub (const char *fmt, ...)
 
 static qboolean FS_GetRootDirectory (char *path, size_t size)
 	{
-	size_t dirlen = Q_strlen (fs_rootdir);
+	size_t	dirlen = Q_strlen (fs_rootdir);
 
 	if (dirlen >= size)	// check for possible overflow
 		return false;
@@ -89,7 +93,7 @@ static void *Sys_GetNativeObjectStub (const char *object)
 	return NULL;
 	}
 
-fs_interface_t g_engfuncs =
+fs_interface_t	g_engfuncs =
 	{
 	Con_PrintfStub,
 	Con_PrintfStub,
@@ -151,7 +155,7 @@ static qboolean FS_InitInterface (int version, const fs_interface_t *engfuncs)
 	return true;
 	}
 
-const fs_api_t g_api =
+const fs_api_t	g_api =
 	{
 	FS_InitStdio,
 	FS_ShutdownStdio,

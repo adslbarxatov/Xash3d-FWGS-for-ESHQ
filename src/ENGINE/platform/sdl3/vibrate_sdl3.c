@@ -13,6 +13,9 @@ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
 GNU General Public License for more details
 ***/
 
+// ESHQ: ограничение компиляции
+#if (XASH_SDL >= 3)
+
 #include "common.h"
 #include "platform_sdl3.h"
 
@@ -173,3 +176,6 @@ void Platform_Vibrate (float time, char flags)
 	{
 	Platform_Vibrate2 (time, -1, -1, flags);
 	}
+
+// ESHQ: ограничение компиляции
+#endif

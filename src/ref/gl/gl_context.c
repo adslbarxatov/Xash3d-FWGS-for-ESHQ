@@ -79,7 +79,6 @@ static qboolean Mod_LooksLikeWaterTexture (const char *name)
 	// [FWGS, 01.10.26]
 	if (!FBitSet (gp_host->features, ENGINE_QUAKE_COMPATIBLE))
 		{
-		/*if (!Q_strncmp (name, "water", 5) || !Q_strnicmp (name, "laser", 5))*/
 		if (!Q_strnicmp (name, "water", 5) || !Q_strnicmp (name, "laser", 5))
 			return true;
 		}
@@ -110,7 +109,8 @@ static void Mod_BrushUnloadTextures (model_t *mod)
 
 static void Mod_UnloadTextures (model_t *mod)
 	{
-	Assert (mod != NULL);
+	// [FWGS, 06.12.26]
+	/*Assert (mod != NULL);*/
 
 	switch (mod->type)
 		{
@@ -136,7 +136,6 @@ static void Mod_UnloadTextures (model_t *mod)
 			break;
 
 		default:
-			/*Assert (0);*/
 			gEngfuncs.Con_Printf (S_ERROR "%s: unsupported type %d\n", __func__, mod->type);
 			break;
 		}
@@ -184,7 +183,6 @@ static qboolean Mod_ProcessRenderData (model_t *mod, qboolean create, const byte
 
 // [FWGS, 01.02.24] removed R_TextureFilteringEnabled
 
-// [FWGS, 01.07.26]
 static intptr_t GL_RefGetParm (int parm, int arg)
 	{
 	switch (parm)
@@ -213,8 +211,12 @@ static intptr_t GL_RefGetParm (int parm, int arg)
 		case PARM_TEX_DEPTH:
 			return R_GetTexture (arg)->depth;
 
+		// [FWGS, 06.12.26]
 		case PARM_TEX_SKYBOX:
-			Assert ((arg >= 0) && (arg < 6));
+			/*Assert ((arg >= 0) && (arg < 6));*/
+			if ((arg < 0) || (arg >= SKYBOX_MAX_SIDES))
+				return 0;
+
 			return tr.skyboxTextures[arg];
 
 		case PARM_TEX_SKYTEXNUM:
@@ -396,24 +398,13 @@ static void GAME_EXPORT R_SetupSky (int *skyboxTextures)
 	}
 
 // [FWGS, 08.11.26]
-/*static qboolean R_SetDisplayTransform (ref_screen_rotation_t rotate, int offset_x, int offset_y,
-	float scale_x, float scale_y)*/
 static qboolean R_SetDisplayTransform (ref_screen_rotation_t rotate, int offset_x, int offset_y,
 	float unused1_default_at_1, float unused2_default_at_1)
 	{
-	/*qboolean	ret = true;*/
-
 	tr.rotation = rotate;
 	tr.offset_x = offset_x;
 	tr.offset_y = offset_y;
 
-	/*if (offset_x || offset_y)
-		{
-		gEngfuncs.Con_Printf ("offset transform not supported\n");
-		ret = false;
-		}
-
-	return ret;*/
 	return true;
 	}
 
@@ -452,7 +443,6 @@ static void *GAME_EXPORT R_GetProcAddress (const char *name)
 #if XASH_GL4ES
 	return gl4es_GetProcAddress (name);
 #else
-	/*return gEngfuncs.GL_GetProcAddress (name);*/
 	return GL_GetProcAddress (name);
 #endif
 	}

@@ -16,10 +16,10 @@ GNU General Public License for more details
 #include "gl_local.h"
 #include "xash3d_mathlib.h"
 
-// [FWGS, 01.02.25]
 static void GL_FrustumSetPlane (gl_frustum_t *out, int side, const vec3_t vecNormal, float flDist)
 	{
-	Assert ((side >= 0) && (side < FRUSTUM_PLANES));
+	// [FWGS, 06.12.26]
+	/*Assert ((side >= 0) && (side < FRUSTUM_PLANES));*/
 
 	out->planes[side].type = PlaneTypeForNormal (vecNormal);
 	out->planes[side].signbits = SignbitsForPlane (vecNormal);
@@ -32,8 +32,6 @@ static void GL_FrustumSetPlane (gl_frustum_t *out, int side, const vec3_t vecNor
 // [FWGS, 01.07.26]
 void GL_FrustumInitProj (gl_frustum_t *out, float flZNear, float flZFar, float flFovX, float flFovY)
 	{
-	/*float	xs, xc;
-	vec3_t	farpoint, nearpoint;*/
 	vec3_t	normal, iforward;
 	float	xs, xc;
 
@@ -79,8 +77,6 @@ void GL_FrustumInitProj (gl_frustum_t *out, float flZNear, float flZFar, float f
 void GL_FrustumInitOrtho (gl_frustum_t *out, float xLeft, float xRight, float yTop, float yBottom,
 	float flZNear, float flZFar)
 	{
-	/*vec3_t	iforward, iright, iup;*/
-
 	// setup the near and far planes
 	float orgOffset = DotProduct (RI.cullorigin, RI.cull_vforward);
 
@@ -115,8 +111,7 @@ void GL_FrustumInitOrtho (gl_frustum_t *out, float xLeft, float xRight, float yT
 // ==============================
 qboolean GL_FrustumCullBox (const gl_frustum_t *out, const vec3_t mins, const vec3_t maxs, int userClipFlags)
 	{
-	int iClipFlags = (userClipFlags != 0) ? userClipFlags : out->clipFlags;
-	/*int	i, bit;*/
+	int	iClipFlags = (userClipFlags != 0) ? userClipFlags : out->clipFlags;
 
 	if (unlikely (r_nocull.value))
 		return false;
@@ -124,10 +119,9 @@ qboolean GL_FrustumCullBox (const gl_frustum_t *out, const vec3_t mins, const ve
 	if (!iClipFlags)
 		return false;
 
-	/*for (i = FRUSTUM_PLANES, bit = 1; i > 0; i--, bit <<= 1)*/
 	for (int i = FRUSTUM_PLANES, bit = 1; i > 0; i--, bit <<= 1)
 		{
-		const struct mplane_t *p = &out->planes[FRUSTUM_PLANES - i];
+		const struct mplane_t	*p = &out->planes[FRUSTUM_PLANES - i];
 
 		if (!FBitSet (iClipFlags, bit))
 			continue;
@@ -185,8 +179,7 @@ qboolean GL_FrustumCullBox (const gl_frustum_t *out, const vec3_t mins, const ve
 // [FWGS, 01.07.26]
 qboolean GL_FrustumCullSphere (const gl_frustum_t *out, const vec3_t center, float radius, int userClipFlags)
 	{
-	int iClipFlags = userClipFlags != 0 ? userClipFlags : out->clipFlags;
-	/*int	i, bit;*/
+	int	iClipFlags = userClipFlags != 0 ? userClipFlags : out->clipFlags;
 
 	if (unlikely (r_nocull.value))
 		return false;
@@ -194,10 +187,9 @@ qboolean GL_FrustumCullSphere (const gl_frustum_t *out, const vec3_t center, flo
 	if (!iClipFlags)
 		return false;
 
-	/*for (i = FRUSTUM_PLANES, bit = 1; i > 0; i--, bit <<= 1)*/
 	for (int i = FRUSTUM_PLANES, bit = 1; i > 0; i--, bit <<= 1)
 		{
-		const struct mplane_t *p = &out->planes[FRUSTUM_PLANES - i];
+		const struct mplane_t	*p = &out->planes[FRUSTUM_PLANES - i];
 
 		if (!FBitSet (iClipFlags, bit))
 			continue;

@@ -461,7 +461,7 @@ void Sys_Warn (const char *format, ...)
 
 /***
 ================
-Sys_Error
+Sys_Error [FWGS, 01.12.26]
 
 NOTE: we must prepare engine to shutdown
 before call this
@@ -469,32 +469,52 @@ before call this
 ***/
 void Sys_Error (const char *error, ...)
 	{
-	va_list	argptr;
+	static char		s_fatal_error[MAX_PRINT_MSG];
+	va_list		argptr;
 	char	text[MAX_PRINT_MSG];
 
 	// enable cursor before debugger call
 	if (!Host_IsDedicated ())
 		Platform_SetCursorType (dc_arrow);
 
-	// don't multiple executes
-	if (host.status == HOST_ERR_FATAL)
-		return; 
-
-	// [FWGS, 25.12.24] make sure that console received last message
-	if (host.change_game)
-		Platform_Sleep (200);
-
-	error_on_exit = 1;
-
-	host.status = HOST_ERR_FATAL;
 	va_start (argptr, error);
 	Q_vsnprintf (text, MAX_PRINT_MSG, error, argptr);
 	va_end (argptr);
 
+	error_on_exit = 1;
+
+	// the first error may not be printed yet, e.g. when the game dll fails in SV_SysError
+	/* don't multiple executes*/
+	if (host.status == HOST_ERR_FATAL)
+		{
+		Sys_Print (s_fatal_error);
+		Sys_Print ("During handling of the error above, another error occurred:\n");
+		Sys_Print (text);
+		Sys_QuitImmediately ("another error occurred while handling an error");
+		}
+
+	if (host.shutdown_issued)
+		{
+		Sys_Print (text);
+		Sys_QuitImmediately ("an error occurred during shutdown");
+		}
+		/*return; */
+
+	// make sure that console received last message
+	if (host.change_game)
+		Platform_Sleep (200);
+
+	/*error_on_exit = 1;*/
+
+	host.status = HOST_ERR_FATAL;
+	/*va_start (argptr, error);
+	Q_vsnprintf (text, MAX_PRINT_MSG, error, argptr);
+	va_end (argptr);*/
+	Q_strncpy (s_fatal_error, text, sizeof (s_fatal_error));
+
 	Sys_DebugBreak ();
 	SV_SysError (text);
 
-	// [FWGS, 01.06.25]
 	if (!Host_IsDedicated ())
 		{
 #if XASH_SDL >= 2
@@ -533,6 +553,35 @@ void Sys_Quit (const char *reason)
 	{
 	Host_ShutdownWithReason (reason);
 	Host_ExitInMain ();
+	}
+
+/***
+================
+Sys_QuitImmediately [FWGS, 01.12.26]
+
+for errors raised while the engine goes down, skips the rest of the shutdown
+================
+***/
+void Sys_QuitImmediately (const char *reason)
+	{
+	static qboolean	s_quitting;
+
+	error_on_exit = 1;
+
+	if (!s_quitting)
+		{
+		s_quitting = true;
+		Con_Printf (S_NOTE "Quitting immediately due to reason \"%s\"\n", reason);
+		Sys_CloseLog (reason);
+		}
+
+#if XASH_ENABLE_MAIN
+	Host_ExitInMain ();
+#else
+	// external launcher like game_launch unloads the engine once Host_Main returns,
+	// while threads and libraries that weren't shut down still run its code
+	_exit (error_on_exit);
+#endif
 	}
 
 /***
@@ -642,21 +691,13 @@ Sys_NewInstanceArgs [FWGS, 08.11.26]
 newargs must have space for argc + 4 pointers
 ==================
 ***/
-/*qboolean Sys_NewInstance (const char *gamedir, const char *finalmsg)*/
 static int Sys_NewInstanceArgs (char **newargs, int argc, const char **argv, const char *gamedir)
 	{
 	qboolean	replaced_arg = false;
 	int		count = 0;
 
-	/*if XASH_NSWITCH
-	char	newargs[4096];
-	const char	*exe = host.argv[0];	// arg 0 is always the full NRO path
-
-	for (int i = 0; i < host.argc; i++)*/
 	for (int i = 0; i < argc; i++)
 		{
-		/*Q_strncat (newargs, host.argv[i], sizeof (newargs));
-		Q_strncat (newargs, " ", sizeof (newargs));*/
 		// library overrides belong to the previous game
 		if (!Q_stricmp (argv[i], "-dll") || !Q_stricmp (argv[i], "-clientlib") || !Q_stricmp (argv[i], "-menulib"))
 			{
@@ -664,13 +705,10 @@ static int Sys_NewInstanceArgs (char **newargs, int argc, const char **argv, con
 			continue;
 			}
 
-		/*if (!Q_stricmp (host.argv[i], "-game"))*/
 		newargs[count++] = strdup (argv[i]);
 
 		if (!Q_stricmp (argv[i], "-game"))
 			{
-			/*Q_strncat (newargs, gamedir, sizeof (newargs));
-			Q_strncat (newargs, " ", sizeof (newargs));*/
 			newargs[count++] = strdup (gamedir);
 
 			replaced_arg = true;
@@ -680,29 +718,15 @@ static int Sys_NewInstanceArgs (char **newargs, int argc, const char **argv, con
 
 	if (!replaced_arg)
 		{
-		/*Q_strncat (newargs, "-game ", sizeof (newargs));
-		Q_strncat (newargs, gamedir, sizeof (newargs));*/
 		newargs[count++] = strdup ("-game");
 		newargs[count++] = strdup (gamedir);
 		}
 
-	/*Q_strncat (newargs, " -changegame", sizeof (newargs));*/
 	newargs[count++] = strdup ("-changegame");
 	newargs[count] = NULL;
 
-	/*// just restart the entire thing
-	printf ("envSetNextLoad exe: `%s`\n", exe);
-	printf ("envSetNextLoad argv:\n`%s`\n", newargs);*/
 	return count;
 	}
-
-/*Host_ShutdownWithReason (finalmsg);
-	envSetNextLoad (exe, newargs);
-	exit (0);
-
-#else
-
-	char	*exe = NULL;*/
 
 /***
 ==================
@@ -720,36 +744,18 @@ qboolean Sys_NewInstance (const char *gamedir, const char *finalmsg)
 	// don't use engine allocation utils here
 	// they will be freed after Host_Shutdown
 	char	**newargs = calloc (host.argc + 4, sizeof (*newargs));
-	/*int		i;
-	
-	for (i = 0; i < host.argc; i++)
-		{
-		newargs[i] = strdup (host.argv[i]);*/
 	int		count = Sys_NewInstanceArgs (newargs, host.argc, host.argv, gamedir);
 
-	/*	if (!Q_stricmp (newargs[i], "-game"))
-			{
-			newargs[i + 1] = strdup (gamedir);
-			replaced_arg = true;
-			i++;
-			}
-		}*/
 #if XASH_NSWITCH
 	char	cmdline[4096] = "";
 	const char	*exe = host.argv[0];	// arg 0 is always the full NRO path
 
-	/*if (!replaced_arg)*/
 	for (int i = 0; i < count; i++)
 		{
-		/*newargs[i++] = strdup ("-game");
-		newargs[i++] = strdup (gamedir);*/
 		if (i > 0)
 			Q_strncat (cmdline, " ", sizeof (cmdline));
 		Q_strncat (cmdline, newargs[i], sizeof (cmdline));
 		}
-
-	/*newargs[i++] = strdup ("-changegame");
-	newargs[i] = NULL;*/
 
 	// just restart the entire thing
 	printf ("envSetNextLoad exe: `%s`\n", exe);
@@ -789,7 +795,6 @@ qboolean Sys_NewInstance (const char *gamedir, const char *finalmsg)
 
 #endif
 
-	/*for (; i >= 0; i--)*/
 	for (int i = 0; i < count; i++)
 		free (newargs[i]);
 

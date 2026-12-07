@@ -395,7 +395,6 @@ pfnGetPlayerState
 static entity_state_t *R_StudioGetPlayerState (int index)
 	{
 	// [FWGS, 01.10.26]
-	/*if (!FBitSet (RI.rvp.flags, RF_DRAW_WORLD))*/
 	if (!FBitSet (RI.rvp.flags, RF_DRAW_WORLD) && RI.currententity)
 		return &RI.currententity->curstate;
 
@@ -1021,7 +1020,7 @@ static void R_StudioSaveBones (void)
 
 /***
 ====================
-StudioBuildNormalTable [FWGS, 01.07.26]
+StudioBuildNormalTable
 
 NOTE: m_pSubModel must be set
 ====================
@@ -1030,7 +1029,8 @@ static void R_StudioBuildNormalTable (void)
 	{
 	cl_entity_t	*e = RI.currententity;
 
-	Assert (m_pSubModel != NULL);
+	// [FWGS, 06.12.26]
+	/*Assert (m_pSubModel != NULL);*/
 
 	// reset chrome cache
 	for (int i = 0; i < m_pStudioHeader->numbones; i++)
@@ -1070,7 +1070,7 @@ static void R_StudioBuildNormalTable (void)
 
 /***
 ====================
-StudioGenerateNormals [FWGS, 01.07.26]
+StudioGenerateNormals
 
 NOTE: m_pSubModel must be set
 g_studio.verts must be computed
@@ -1078,7 +1078,8 @@ g_studio.verts must be computed
 ***/
 static void R_StudioGenerateNormals (void)
 	{
-	Assert (m_pSubModel != NULL);
+	// [FWGS, 06.12.26]
+	/*Assert (m_pSubModel != NULL);*/
 
 	for (int i = 0; i < m_pSubModel->numverts; i++)
 		VectorClear (g_studio.norms[i]);
@@ -3473,7 +3474,6 @@ void R_DrawViewModel (void)
 		return;
 
 	// [FWGS, 01.10.26] adjust the depth range to prevent view model from poking into walls
-	/*pglDepthRange (gldepthmin, gldepthmin + 0.3f * (gldepthmax - gldepthmin));*/
 	pglDepthRange (gldepthmin, gldepthmin + VIEWMODEL_DEPTH_RANGE * (gldepthmax - gldepthmin));
 	RI.currentmodel = RI.currententity->model;
 

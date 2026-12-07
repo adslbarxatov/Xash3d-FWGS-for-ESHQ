@@ -220,16 +220,23 @@ void NET_MasterClear (void)
 
 /***
 ========================
-NET_QueryServerByAddress [FWGS, 01.07.26]
+NET_QueryServerByAddress [FWGS, 06.12.26]
 ========================
 ***/
 void NET_QueryServerByAddress (netadr_t adr, connprotocol_t proto)
 	{
 	if (proto == PROTO_GOLDSRC)
+		{
+#if !XASH_DEDICATED
+		CL_ServerQueryTrack (adr);
+#endif
 		Netchan_OutOfBand (NS_CLIENT, adr, sizeof (A2S_GOLDSRC_INFO),
 			(const byte *)A2S_GOLDSRC_INFO);	// includes null terminator
+		}
 	else
+		{
 		Netchan_OutOfBandPrint (NS_CLIENT, adr, A2A_INFO " %i", PROTOCOL_VERSION);
+		}
 	}
 
 static int NET_ParseMasterStaticBody (const byte *body, size_t size)
@@ -270,7 +277,6 @@ static int NET_ParseMasterStaticBody (const byte *body, size_t size)
 			adr.port = MSG_BigShort (PORT_SERVER);
 
 		// [FWGS, 01.10.26]
-		/*NET_QueryServerByAddress (adr, gs);*/
 		NET_QueryServerByAddress (adr, gs ? PROTO_GOLDSRC : PROTO_CURRENT);
 		count++;
 		}

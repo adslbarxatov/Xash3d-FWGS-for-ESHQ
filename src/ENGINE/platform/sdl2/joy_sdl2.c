@@ -221,8 +221,6 @@ static void SDLash_SetActiveGameController (SDL_JoystickID id)
 		{
 		// [FWGS, 08.11.26]
 		g_current_gamepad = NULL;
-		/*Joy_SetCapabilities (false);
-		Joy_SetCapabilities (false, 0);*/
 		Joy_SetCapabilities (false, 0, NULL);
 		Joy_SetCalibrationState (JOY_NOT_CALIBRATED);
 		}
@@ -247,8 +245,6 @@ static void SDLash_SetActiveGameController (SDL_JoystickID id)
 #endif
 
 		// [FWGS, 08.11.26]
-		/*Joy_SetCapabilities (have_gyro);
-		Joy_SetCapabilities (have_gyro, num_touchpads);*/
 		Joy_SetCapabilities (have_gyro, num_touchpads, SDLash_GameControllerPreset (g_current_gamepad));
 		}
 	}
@@ -418,34 +414,55 @@ void Platform_CalibrateGamepadGyro (void)
 	SDLash_RestartCalibration ();
 	}
 
-// [FWGS, 01.07.26]
-void Platform_Vibrate2 (float time, int val1, int val2, uint flags)
+// [FWGS, 06.12.26] removed Platform_Vibrate2, Platform_Vibrate
+
+// [FWGS, 06.12.26]
+/*void Platform_Vibrate2 (float time, int val1, int val2, uint flags)*/
+/***
+=============
+SDLash_GamepadVibrate
+=============
+***/
+qboolean SDLash_GamepadVibrate (float time, int low_freq, int high_freq)
 	{
 #if SDL_VERSION_ATLEAST( 2, 0, 9 )
 	SDL_GameController	*gc = g_current_gamepad;
 
 	if ((g_current_gamepad_id < 0) || !gc)
-		return;
+		/*return;*/
+		return false;
 
-	if (val1 < 0)
-		val1 = COM_RandomLong (0x7FFF, 0xFFFF);
+	/*if (val1 < 0)
+		val1 = COM_RandomLong (0x7FFF, 0xFFFF);*/
+	if (low_freq < 0)
+		low_freq = COM_RandomLong (0x7FFF, 0xFFFF);
 
-	if (val2 < 0)
-		val2 = COM_RandomLong (0x7FFF, 0xFFFF);
+	/*if (val2 < 0)
+		val2 = COM_RandomLong (0x7FFF, 0xFFFF);*/
+	if (high_freq < 0)
+		high_freq = COM_RandomLong (0x7FFF, 0xFFFF);
 
 	Uint32	ms = (Uint32)ceil (time);
-	SDL_GameControllerRumble (gc, val1, val2, ms);
-#endif
-	}
+	/*SDL_GameControllerRumble (gc, val1, val2, ms);
+	endif
+	}*/
+	SDL_GameControllerRumble (gc, low_freq, high_freq, ms);
 
-/***
+	/*
 =============
 Platform_Vibrate
 =============
-***/
+/
 void Platform_Vibrate (float time, char flags)
 	{
-	Platform_Vibrate2 (time, -1, -1, flags);
+	Platform_Vibrate2 (time, -1, -1, flags);*/
+	return true;
+
+#else
+
+	return false;
+
+#endif
 	}
 
 /***

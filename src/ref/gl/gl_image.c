@@ -99,7 +99,7 @@ qboolean GL_TextureFilteringEnabled (const gl_texture_t *tex)
 
 /***
 =================
-GL_ApplyTextureParams [FWGS, 01.07.26]
+GL_ApplyTextureParams
 =================
 ***/
 void GL_ApplyTextureParams (gl_texture_t *tex)
@@ -107,7 +107,8 @@ void GL_ApplyTextureParams (gl_texture_t *tex)
 	if (!glw_state.initialized)
 		return;
 
-	Assert (tex != NULL);
+	// [FWGS, 06.12.26]
+	/*Assert (tex != NULL);*/
 
 	// multisample textures does not support any sampling state changing
 	if (FBitSet (tex->flags, TF_MULTISAMPLE))
@@ -217,14 +218,15 @@ void GL_ApplyTextureParams (gl_texture_t *tex)
 
 /***
 =================
-GL_UpdateTextureParams [FWGS, 01.07.26]
+GL_UpdateTextureParams
 =================
 ***/
 static void GL_UpdateTextureParams (int iTexture)
 	{
 	gl_texture_t	*tex = &gl_textures[iTexture];
 
-	Assert (tex != NULL);
+	// [FWGS, 06.12.26]
+	/*Assert (tex != NULL);*/
 
 	if (!tex->texnum)
 		return;	// free slot
@@ -434,10 +436,10 @@ static size_t GL_CalcTextureSize (GLenum format, int width, int height, int dept
 	return size;
 	}
 
-// [FWGS, 01.07.26]
 static int GL_CalcMipmapCount (gl_texture_t *tex, qboolean haveBuffer)
 	{
-	Assert (tex != NULL);
+	// [FWGS, 06.12.26]
+	/*Assert (tex != NULL);*/
 
 	if (!haveBuffer || (tex->target == GL_TEXTURE_3D))
 		return 1;
@@ -462,7 +464,7 @@ static int GL_CalcMipmapCount (gl_texture_t *tex, qboolean haveBuffer)
 
 /***
 ================
-GL_SetTextureDimensions [FWGS, 01.07.26]
+GL_SetTextureDimensions
 ================
 ***/
 static void GL_SetTextureDimensions (gl_texture_t *tex, int width, int height, int depth)
@@ -470,7 +472,8 @@ static void GL_SetTextureDimensions (gl_texture_t *tex, int width, int height, i
 	int	maxTextureSize = 0;
 	int	maxDepthSize = 1;
 
-	Assert (tex != NULL);
+	// [FWGS, 06.12.26]
+	/*Assert (tex != NULL);*/
 
 	switch (tex->target)
 		{
@@ -498,8 +501,9 @@ static void GL_SetTextureDimensions (gl_texture_t *tex, int width, int height, i
 			maxTextureSize = glConfig.max_3d_texture_size;
 			break;
 
-		default:
-			Assert (false);
+		// [FWGS, 06.12.26]
+		/*default:
+			Assert (false);*/
 		}
 
 	// store original sizes
@@ -565,8 +569,9 @@ GL_SetTextureTarget
 ***/
 static void GL_SetTextureTarget (gl_texture_t *tex, rgbdata_t *pic)
 	{
-	Assert (pic != NULL);
-	Assert (tex != NULL);
+	// [FWGS, 06.12.26]
+	/*Assert (pic != NULL);
+	Assert (tex != NULL);*/
 
 	// correct depth size
 	pic->depth = Q_max (1, pic->depth);
@@ -630,7 +635,8 @@ static void GL_SetTextureFormat (gl_texture_t *tex, pixformat_t format, int chan
 	qboolean	haveColor = (channelMask & IMAGE_HAS_COLOR);
 	qboolean	haveAlpha = (channelMask & IMAGE_HAS_ALPHA);
 
-	Assert (tex != NULL);
+	// [FWGS, 06.12.26]
+	/*Assert (tex != NULL);*/
 
 	if (ImageCompressed (format))
 		{
@@ -871,9 +877,6 @@ static void GL_BuildMipMap (byte *in, int srcWidth, int srcHeight, int srcDepth,
 						VectorSet (normal, 0.5f, 0.5f, 1.0f);
 
 					// [FWGS, 01.10.26]
-					/*out[0] = 128 + (byte)(127.0f * normal[0]);
-					out[1] = 128 + (byte)(127.0f * normal[1]);
-					out[2] = 128 + (byte)(127.0f * normal[2]);*/
 					out[0] = (byte)(128 + (int)(127.0f * normal[0]));
 					out[1] = (byte)(128 + (int)(127.0f * normal[1]));
 					out[2] = (byte)(128 + (int)(127.0f * normal[2]));
@@ -910,7 +913,6 @@ static void GL_BuildMipMap (byte *in, int srcWidth, int srcHeight, int srcDepth,
 		}
 	}
 
-// [FWGS, 01.07.26]
 static void GL_TextureImageRAW (gl_texture_t *tex, GLint side, GLint level, GLint width, GLint height,
 	GLint depth, GLint type, const void *data)
 	{
@@ -920,7 +922,8 @@ static void GL_TextureImageRAW (gl_texture_t *tex, GLint side, GLint level, GLin
 	GLenum	inFormat = 0;
 	GLint	dataType;
 
-	Assert (tex != NULL);
+	// [FWGS, 06.12.26]
+	/*Assert (tex != NULL);*/
 
 	if (FBitSet (tex->flags, TF_DEPTHMAP))
 		{
@@ -944,8 +947,9 @@ static void GL_TextureImageRAW (gl_texture_t *tex, GLint side, GLint level, GLin
 			inFormat = GL_LUMINANCE;
 			break;
 
+		// [FWGS, 06.12.26]
 		case RF_COMPRESSED:
-			Assert (0);
+			/*Assert (0);*/
 			break;
 		}
 
@@ -1007,14 +1011,14 @@ static void GL_TextureImageRAW (gl_texture_t *tex, GLint side, GLint level, GLin
 		}
 	}
 
-// [FWGS, 01.07.26]
 static void GL_TextureImageCompressed (gl_texture_t *tex, GLint side, GLint level, GLint width, GLint height,
 	GLint depth, size_t size, const void *data)
 	{
 	GLuint		cubeTarget MAYBE_UNUSED = GL_TEXTURE_CUBE_MAP_POSITIVE_X_ARB;
 	qboolean	subImage MAYBE_UNUSED = FBitSet (tex->flags, TF_IMG_UPLOADED);
 
-	Assert (tex != NULL);
+	// [FWGS, 06.12.26]
+	/*Assert (tex != NULL);*/
 
 #if !XASH_GLES
 	if (tex->target == GL_TEXTURE_1D)
@@ -1050,14 +1054,15 @@ static void GL_TextureImageCompressed (gl_texture_t *tex, GLint side, GLint leve
 
 /***
 ===============
-GL_CheckTexImageError [FWGS, 01.07.26]
+GL_CheckTexImageError
 
 show GL-errors on load images
 ===============
 ***/
 static void GL_CheckTexImageError (gl_texture_t *tex)
 	{
-	Assert (tex != NULL);
+	// [FWGS, 06.12.26]
+	/*Assert (tex != NULL);*/
 
 	// catch possible errors
 	int	err;
@@ -1068,7 +1073,7 @@ static void GL_CheckTexImageError (gl_texture_t *tex)
 
 /***
 ===============
-GL_UploadTexture [FWGS, 01.07.26]
+GL_UploadTexture
 
 upload texture into video memory
 ===============
@@ -1079,8 +1084,9 @@ static qboolean GL_UploadTexture (gl_texture_t *tex, rgbdata_t *pic)
 	if (!glw_state.initialized)
 		return true;
 
-	Assert (pic != NULL);
-	Assert (tex != NULL);
+	// [FWGS, 06.12.26]
+	/*Assert (pic != NULL);
+	Assert (tex != NULL);*/
 
 	GL_SetTextureTarget (tex, pic);	// must be first
 
@@ -1282,7 +1288,6 @@ static void GL_ProcessImage (gl_texture_t *tex, rgbdata_t *pic)
 		// [FWGS, 08.11.26]
 		if (FBitSet (pic->flags, IMAGE_PLAYERDECAL) && pic->buffer && (pic->type == PF_RGBA_32) &&
 			FBitSet (pic->flags, IMAGE_HAS_ALPHA) &&
-			/*!FBitSet (pic->flags, IMAGE_PREMULTIPLIED))*/
 			!FBitSet (pic->flags, IMAGE_PREMULTIPLIED | IMAGE_COLORINDEX))
 			{
 			int		cnt = (int)(pic->width * pic->height);
@@ -1416,12 +1421,13 @@ static gl_texture_t *GL_AllocTexture (const char *name, texFlags_t flags)
 
 /***
 ================
-GL_DeleteTexture [FWGS, 01.07.26]
+GL_DeleteTexture
 ================
 ***/
 static void GL_DeleteTexture (gl_texture_t *tex)
 	{
-	Assert (tex != NULL);
+	// [FWGS, 06.12.26]
+	/*Assert (tex != NULL);*/
 
 	// already freed?
 	if (!tex->texnum)
@@ -1482,7 +1488,7 @@ static void GL_DeleteTexture (gl_texture_t *tex)
 
 /***
 ================
-GL_UpdateTexSize [FWGS, 01.07.26]
+GL_UpdateTexSize
 
 recalc image room
 ================
@@ -1492,8 +1498,12 @@ void GL_UpdateTexSize (int texnum, int width, int height, int depth)
 	if ((texnum <= 0) || (texnum >= MAX_TEXTURES))
 		return;
 
+	// [FWGS, 06.12.26]
 	gl_texture_t	*tex = &gl_textures[texnum];
-	int		numSides = FBitSet (tex->flags, TF_CUBEMAP) ? 6 : 1;
+	if (!tex->texnum)
+		return;	// free slot
+
+	int	numSides = FBitSet (tex->flags, TF_CUBEMAP) ? 6 : 1;
 
 	GL_SetTextureDimensions (tex, width, height, depth);
 	tex->size = 0;	// recompute now
@@ -2375,7 +2385,6 @@ void R_ShowTextures (void)
 	// [FWGS, 01.10.26]
 	if (showHelp)
 		{
-		/*gEngfuncs.CL_CenterPrint ("use '<-' and '->' keys to change atlas page, ESC to quit", 0.25f);*/
 		gEngfuncs.CL_CenterPrint ("use '<-' and '->' keys to change atlas page, '^' and 'v' to zoom, ESC to quit", 0.25f);
 		showHelp = false;
 		}
@@ -2383,8 +2392,6 @@ void R_ShowTextures (void)
 	pglClear (GL_COLOR_BUFFER_BIT);
 
 	// [FWGS, 01.10.26]
-	/*float	w = 200;
-	float	h = 200;*/
 	float	time = gp_cl->time * 0.5f;
 	time -= floor (time);
 
@@ -2398,10 +2405,7 @@ void R_ShowTextures (void)
 	int	charHeight;
 	gEngfuncs.Con_DrawStringLen (NULL, NULL, &charHeight);
 
-	// [FWGS, 01.10.26]
-	/*int	base_w = gpGlobals->width / w;
-	int	base_h = gpGlobals->height / (h + charHeight * 2);*/
-	// keep a tile square and fitting on screen
+	// [FWGS, 01.10.26] keep a tile square and fitting on screen
 	float	zoom = bound (SHOWTEXTURES_ZOOM_MIN, r_showtextures_zoom->value, SHOWTEXTURES_ZOOM_MAX);
 	float	w = Q_min (200.0f * zoom, gpGlobals->width);
 	float	h = Q_min (200.0f * zoom, Q_max (1.0f, gpGlobals->height - charHeight * 2.0f));

@@ -187,15 +187,17 @@ void SDLash_Init (void)
 
 	// SDL_SetHint( SDL_HINT_VIDEO_WAYLAND_EMULATE_MOUSE_WARP, "1" );
 
-	// [FWGS, 01.05.26]
+	// [FWGS, 06.12.26]
 	SDL_StopTextInput ();
 	SDLash_InitCursors ();
 	SDLash_InitSensors ();
+	SDLash_InitHaptic ();
 	}
 
-// [FWGS, 01.05.26]
+// [FWGS, 06.12.26]
 void SDLash_Shutdown (void)
 	{
+	SDLash_ShutdownHaptic ();
 	SDLash_ShutdownSensors ();
 	SDLash_FreeCursors ();
 	SDL_Quit ();

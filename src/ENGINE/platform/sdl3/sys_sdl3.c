@@ -164,14 +164,16 @@ void SDLash_Init (void)
 	// [FWGS, 01.09.26]
 	SDL_SetHint (SDL_HINT_MOUSE_RELATIVE_SYSTEM_SCALE, "0");
 
-	// [FWGS, 01.10.26]
+	// [FWGS, 06.12.26]
 	SDLash_InitCursors ();
 	SDLash_InitSensors ();
+	SDLash_InitHaptic ();
 	}
 
 void SDLash_Shutdown (void)
 	{
-	// [FWGS, 01.10.26]
+	// [FWGS, 06.12.26]
+	SDLash_ShutdownHaptic ();
 	SDLash_ShutdownSensors ();
 	SDLash_FreeCursors ();
 

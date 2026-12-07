@@ -44,7 +44,8 @@ static const char *const file_exts[] =
 	"apk", "ipa",
 	};
 
-#ifdef _DEBUG
+// [FWGS, 06.12.26] removed DBG_AssertFunction
+/*ifdef _DEBUG
 
 void DBG_AssertFunction (qboolean fExpr, const char *szExpr, const char *szFile, int szLine, const char *szMessage)
 	{
@@ -57,7 +58,7 @@ void DBG_AssertFunction (qboolean fExpr, const char *szExpr, const char *szFile,
 		Con_DPrintf (S_ERROR "ASSERT FAILED:\n %s \n(%s@%d)\n", szExpr, szFile, szLine);
 	}
 
-#endif
+endif*/
 
 static int idum = 0;
 
