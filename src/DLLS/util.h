@@ -490,12 +490,12 @@ void EMIT_SOUND_DYN (edict_t* entity, int channel, const char* sample, float vol
 	int flags, int pitch);
 
 
-inline void EMIT_SOUND (edict_t* entity, int channel, const char* sample, float volume, float attenuation)
+inline void EMIT_SOUND (edict_t *entity, int channel, const char *sample, float volume, float attenuation)
 	{
 	EMIT_SOUND_DYN (entity, channel, sample, volume, attenuation, 0, PITCH_NORM);
 	}
 
-inline void STOP_SOUND (edict_t* entity, int channel, const char* sample)
+inline void STOP_SOUND (edict_t *entity, int channel, const char *sample)
 	{
 	EMIT_SOUND_DYN (entity, channel, sample, 0, 0, SND_STOP, PITCH_NORM);
 	}

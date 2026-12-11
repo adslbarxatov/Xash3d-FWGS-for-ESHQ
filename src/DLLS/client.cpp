@@ -757,7 +757,7 @@ void ClientPrecache (void)
 	PRECACHE_SOUND (SOUND_FLASHLIGHT_ON);
 	PRECACHE_SOUND (SOUND_FLASHLIGHT_OFF);
 
-	PRECACHE_SOUND ("common/bodysplat.wav");		// Расчленёнка
+	PRECACHE_SOUND ("common/bodysplat1.wav");		// Расчленёнка
 	PRECACHE_SOUND ("common/bodysplat2.wav");
 	PRECACHE_SOUND ("common/bodysplat3.wav");
 

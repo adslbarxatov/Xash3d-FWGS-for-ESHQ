@@ -150,7 +150,7 @@ void CSqueakGrenade::Precache (void)
 	{
 	PRECACHE_MODEL ("models/w_squeak.mdl");
 	PRECACHE_SOUND ("squeek/sqk_blast1.wav");
-	PRECACHE_SOUND ("common/bodysplat.wav");
+	PRECACHE_SOUND ("common/bodysplat2.wav");
 	PRECACHE_SOUND ("squeek/sqk_die1.wav");
 	PRECACHE_SOUND ("squeek/sqk_hunt1.wav");
 	PRECACHE_SOUND ("squeek/sqk_hunt2.wav");
@@ -161,7 +161,7 @@ void CSqueakGrenade::Precache (void)
 
 void CSqueakGrenade::Killed (entvars_t* pevAttacker, int iGib)
 	{
-	pev->model = iStringNull;// make invisible
+	pev->model = iStringNull;	// make invisible
 	SetThink (&CBaseEntity::SUB_Remove);
 	SetTouch (NULL);
 	pev->nextthink = gpGlobals->time + 0.1;
@@ -192,13 +192,11 @@ void CSqueakGrenade::Killed (entvars_t* pevAttacker, int iGib)
 
 void CSqueakGrenade::GibMonster (void)
 	{
-	EMIT_SOUND_DYN (ENT (pev), CHAN_VOICE, "common/bodysplat.wav", 0.75, ATTN_MEDIUM, 0, 200);
+	EMIT_SOUND_DYN (ENT (pev), CHAN_VOICE, "common/bodysplat2.wav", 0.75, ATTN_MEDIUM, 0, 200);
 	}
 
 void CSqueakGrenade::HuntThink (void)
 	{
-	// ALERT( at_console, "think\n" );
-
 	if (!IsInWorld ())
 		{
 		SetTouch (NULL);
@@ -222,9 +220,8 @@ void CSqueakGrenade::HuntThink (void)
 	if (pev->waterlevel != 0)
 		{
 		if (pev->movetype == MOVETYPE_BOUNCE)
-			{
 			pev->movetype = MOVETYPE_FLY;
-			}
+			
 		pev->velocity = pev->velocity * 0.9;
 		pev->velocity.z += 8.0;
 		}
@@ -249,9 +246,9 @@ void CSqueakGrenade::HuntThink (void)
 
 	UTIL_MakeVectors (pev->angles);
 
-	if (m_hEnemy == NULL || !m_hEnemy->IsAlive ())
+	if ((m_hEnemy == NULL) || !m_hEnemy->IsAlive ())
 		{
-		// find target, bounce a bit towards it.
+		// find target, bounce a bit towards it
 		Look (512);
 		m_hEnemy = BestVisibleEnemy ();
 		}
@@ -264,7 +261,7 @@ void CSqueakGrenade::HuntThink (void)
 		}
 
 	// higher pitch as squeeker gets closer to detonation time
-	float flpitch = 155.0 - 60.0 * ((m_flDie - gpGlobals->time) / SQUEEK_DETONATE_DELAY);
+	float	flpitch = 155.0 - 60.0 * ((m_flDie - gpGlobals->time) / SQUEEK_DETONATE_DELAY);
 	if (flpitch < 80)
 		flpitch = 80;
 
@@ -276,8 +273,8 @@ void CSqueakGrenade::HuntThink (void)
 			m_vecTarget = vecDir.Normalize ();
 			}
 
-		float flVel = pev->velocity.Length ();
-		float flAdj = 50.0 / (flVel + 10.0);
+		float	flVel = pev->velocity.Length ();
+		float	flAdj = 50.0 / (flVel + 10.0);
 
 		if (flAdj > 1.2)
 			flAdj = 1.2;

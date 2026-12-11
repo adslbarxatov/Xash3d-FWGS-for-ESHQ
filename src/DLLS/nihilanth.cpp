@@ -1,17 +1,16 @@
 /***
-*
-*	Copyright (c) 1996-2002, Valve LLC. All rights reserved.
-*
-*	This product contains software technology licensed from Id
-*	Software, Inc. ("Id Technology").  Id Technology (c) 1996 Id Software, Inc.
-*	All Rights Reserved.
-*
-*   This source code contains proprietary and confidential information of
-*   Valve LLC and its suppliers.  Access to this code is restricted to
-*   persons who have executed a written SDK license with Valve.  Any access,
-*   use or distribution of this code by or to any unlicensed person is illegal.
-*
-****/
+Copyright (c) 1996-2002, Valve LLC. All rights reserved.
+
+This product contains software technology licensed from Id
+Software, Inc. ("Id Technology").  Id Technology (c) 1996 Id Software, Inc.
+All Rights Reserved.
+
+This source code contains proprietary and confidential information of
+Valve LLC and its suppliers.  Access to this code is restricted to
+persons who have executed a written SDK license with Valve. Any access,
+use or distribution of this code by or to any unlicensed person is illegal
+***/
+
 #if !defined( OEM_BUILD ) && !defined( HLDEMO_BUILD )
 
 #include "extdll.h"
@@ -45,15 +44,15 @@ class CNihilanth: public CBaseMonster
 			pev->absmax = pev->origin + Vector (16 * N_SCALE, 16 * N_SCALE, 28 * N_SCALE);
 			}
 
-		void HandleAnimEvent (MonsterEvent_t* pEvent);
+		void HandleAnimEvent (MonsterEvent_t *pEvent);
 
 		void HLEXPORT StartupThink (void);
 		void HLEXPORT HuntThink (void);
-		void HLEXPORT CrashTouch (CBaseEntity* pOther);
+		void HLEXPORT CrashTouch (CBaseEntity *pOther);
 		void HLEXPORT DyingThink (void);
-		void HLEXPORT StartupUse (CBaseEntity* pActivator, CBaseEntity* pCaller, USE_TYPE useType, float value);
+		void HLEXPORT StartupUse (CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE useType, float value);
 		void HLEXPORT NullThink (void);
-		void HLEXPORT CommandUse (CBaseEntity* pActivator, CBaseEntity* pCaller, USE_TYPE useType, float value);
+		void HLEXPORT CommandUse (CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE useType, float value);
 
 		void FloatSequence (void);
 		void NextActivity (void);
@@ -63,108 +62,105 @@ class CNihilanth: public CBaseMonster
 		BOOL AbsorbSphere (void);
 		BOOL EmitSphere (void);
 		void TargetSphere (USE_TYPE useType, float value);
-		CBaseEntity* RandomTargetname (const char* szName);
+		CBaseEntity *RandomTargetname (const char *szName);
 		void ShootBalls (void);
 		void MakeFriend (Vector vecPos);
 
-		int  TakeDamage (entvars_t* pevInflictor, entvars_t* pevAttacker, float flDamage, int bitsDamageType);
-		void TraceAttack (entvars_t* pevAttacker, float flDamage, Vector vecDir, TraceResult* ptr, int bitsDamageType);
+		int  TakeDamage (entvars_t *pevInflictor, entvars_t *pevAttacker, float flDamage, int bitsDamageType);
+		void TraceAttack (entvars_t *pevAttacker, float flDamage, Vector vecDir, TraceResult *ptr, int bitsDamageType);
 
 		void PainSound (void);
 		void DeathSound (void);
 
-		static const char* pAttackSounds[];	// vocalization: play sometimes when he launches an attack
-		static const char* pBallSounds[];	// the sound of the lightening ball launch
-		static const char* pShootSounds[];	// grunting vocalization: play sometimes when he launches an attack
-		static const char* pRechargeSounds[];	// vocalization: play when he recharges
-		static const char* pLaughSounds[];	// vocalization: play sometimes when hit and still has lots of health
-		static const char* pPainSounds[];	// vocalization: play sometimes when hit and has much less health and no more chargers
-		static const char* pDeathSounds[];	// vocalization: play as he dies
+		static const char *pAttackSounds[];	// vocalization: play sometimes when he launches an attack
+		static const char *pBallSounds[];	// the sound of the lightening ball launch
+		static const char *pShootSounds[];	// grunting vocalization: play sometimes when he launches an attack
+		static const char *pRechargeSounds[];	// vocalization: play when he recharges
+		static const char *pLaughSounds[];	// vocalization: play sometimes when hit and still has lots of health
+		static const char *pPainSounds[];	// vocalization: play sometimes when hit and has much less health and no more chargers
+		static const char *pDeathSounds[];	// vocalization: play as he dies
 
-		// x_teleattack1.wav	the looping sound of the teleport attack ball.
+		float	m_flForce;
+		float	m_flNextPainSound;
 
-		float m_flForce;
+		Vector	m_velocity;
+		Vector	m_avelocity;
 
-		float m_flNextPainSound;
+		Vector	m_vecTarget;
+		Vector	m_posTarget;
 
-		Vector m_velocity;
-		Vector m_avelocity;
+		Vector	m_vecDesired;
+		Vector	m_posDesired;
 
-		Vector m_vecTarget;
-		Vector m_posTarget;
+		float	m_flMinZ;
+		float	m_flMaxZ;
 
-		Vector m_vecDesired;
-		Vector m_posDesired;
+		Vector	m_vecGoal;
 
-		float  m_flMinZ;
-		float  m_flMaxZ;
+		float	m_flLastSeen;
+		float	m_flPrevSeen;
 
-		Vector m_vecGoal;
+		int		m_irritation;
 
-		float m_flLastSeen;
-		float m_flPrevSeen;
+		int		m_iLevel;
+		int		m_iTeleport;
 
-		int m_irritation;
+		EHANDLE	m_hRecharger;
 
-		int m_iLevel;
-		int m_iTeleport;
+		EHANDLE	m_hSphere[N_SPHERES];
+		int		m_iActiveSpheres;
 
-		EHANDLE m_hRecharger;
+		float	m_flAdj;
 
-		EHANDLE m_hSphere[N_SPHERES];
-		int	m_iActiveSpheres;
+		CSprite	*m_pBall;
 
-		float m_flAdj;
+		char	m_szRechargerTarget[64];
+		char	m_szDrawUse[64];
+		char	m_szTeleportUse[64];
+		char	m_szTeleportTouch[64];
+		char	m_szDeadUse[64];
+		char	m_szDeadTouch[64];
 
-		CSprite* m_pBall;
+		float	m_flShootEnd;
+		float	m_flShootTime;
 
-		char m_szRechargerTarget[64];
-		char m_szDrawUse[64];
-		char m_szTeleportUse[64];
-		char m_szTeleportTouch[64];
-		char m_szDeadUse[64];
-		char m_szDeadTouch[64];
-
-		float m_flShootEnd;
-		float m_flShootTime;
-
-		EHANDLE m_hFriend[3];
+		EHANDLE	m_hFriend[3];
 	};
 
 LINK_ENTITY_TO_CLASS (monster_nihilanth, CNihilanth);
 
 TYPEDESCRIPTION	CNihilanth::m_SaveData[] =
 	{
-		DEFINE_FIELD (CNihilanth, m_flForce, FIELD_FLOAT),
-		DEFINE_FIELD (CNihilanth, m_flNextPainSound, FIELD_TIME),
-		DEFINE_FIELD (CNihilanth, m_velocity, FIELD_VECTOR),
-		DEFINE_FIELD (CNihilanth, m_avelocity, FIELD_VECTOR),
-		DEFINE_FIELD (CNihilanth, m_vecTarget, FIELD_VECTOR),
-		DEFINE_FIELD (CNihilanth, m_posTarget, FIELD_POSITION_VECTOR),
-		DEFINE_FIELD (CNihilanth, m_vecDesired, FIELD_VECTOR),
-		DEFINE_FIELD (CNihilanth, m_posDesired, FIELD_POSITION_VECTOR),
-		DEFINE_FIELD (CNihilanth, m_flMinZ, FIELD_FLOAT),
-		DEFINE_FIELD (CNihilanth, m_flMaxZ, FIELD_FLOAT),
-		DEFINE_FIELD (CNihilanth, m_vecGoal, FIELD_VECTOR),
-		DEFINE_FIELD (CNihilanth, m_flLastSeen, FIELD_TIME),
-		DEFINE_FIELD (CNihilanth, m_flPrevSeen, FIELD_TIME),
-		DEFINE_FIELD (CNihilanth, m_irritation, FIELD_INTEGER),
-		DEFINE_FIELD (CNihilanth, m_iLevel, FIELD_INTEGER),
-		DEFINE_FIELD (CNihilanth, m_iTeleport, FIELD_INTEGER),
-		DEFINE_FIELD (CNihilanth, m_hRecharger, FIELD_EHANDLE),
-		DEFINE_ARRAY (CNihilanth, m_hSphere, FIELD_EHANDLE, N_SPHERES),
-		DEFINE_FIELD (CNihilanth, m_iActiveSpheres, FIELD_INTEGER),
-		DEFINE_FIELD (CNihilanth, m_flAdj, FIELD_FLOAT),
-		DEFINE_FIELD (CNihilanth, m_pBall, FIELD_CLASSPTR),
-		DEFINE_ARRAY (CNihilanth, m_szRechargerTarget, FIELD_CHARACTER, 64),
-		DEFINE_ARRAY (CNihilanth, m_szDrawUse, FIELD_CHARACTER, 64),
-		DEFINE_ARRAY (CNihilanth, m_szTeleportUse, FIELD_CHARACTER, 64),
-		DEFINE_ARRAY (CNihilanth, m_szTeleportTouch, FIELD_CHARACTER, 64),
-		DEFINE_ARRAY (CNihilanth, m_szDeadUse, FIELD_CHARACTER, 64),
-		DEFINE_ARRAY (CNihilanth, m_szDeadTouch, FIELD_CHARACTER, 64),
-		DEFINE_FIELD (CNihilanth, m_flShootEnd, FIELD_TIME),
-		DEFINE_FIELD (CNihilanth, m_flShootTime, FIELD_TIME),
-		DEFINE_ARRAY (CNihilanth, m_hFriend, FIELD_EHANDLE, 3),
+	DEFINE_FIELD (CNihilanth, m_flForce, FIELD_FLOAT),
+	DEFINE_FIELD (CNihilanth, m_flNextPainSound, FIELD_TIME),
+	DEFINE_FIELD (CNihilanth, m_velocity, FIELD_VECTOR),
+	DEFINE_FIELD (CNihilanth, m_avelocity, FIELD_VECTOR),
+	DEFINE_FIELD (CNihilanth, m_vecTarget, FIELD_VECTOR),
+	DEFINE_FIELD (CNihilanth, m_posTarget, FIELD_POSITION_VECTOR),
+	DEFINE_FIELD (CNihilanth, m_vecDesired, FIELD_VECTOR),
+	DEFINE_FIELD (CNihilanth, m_posDesired, FIELD_POSITION_VECTOR),
+	DEFINE_FIELD (CNihilanth, m_flMinZ, FIELD_FLOAT),
+	DEFINE_FIELD (CNihilanth, m_flMaxZ, FIELD_FLOAT),
+	DEFINE_FIELD (CNihilanth, m_vecGoal, FIELD_VECTOR),
+	DEFINE_FIELD (CNihilanth, m_flLastSeen, FIELD_TIME),
+	DEFINE_FIELD (CNihilanth, m_flPrevSeen, FIELD_TIME),
+	DEFINE_FIELD (CNihilanth, m_irritation, FIELD_INTEGER),
+	DEFINE_FIELD (CNihilanth, m_iLevel, FIELD_INTEGER),
+	DEFINE_FIELD (CNihilanth, m_iTeleport, FIELD_INTEGER),
+	DEFINE_FIELD (CNihilanth, m_hRecharger, FIELD_EHANDLE),
+	DEFINE_ARRAY (CNihilanth, m_hSphere, FIELD_EHANDLE, N_SPHERES),
+	DEFINE_FIELD (CNihilanth, m_iActiveSpheres, FIELD_INTEGER),
+	DEFINE_FIELD (CNihilanth, m_flAdj, FIELD_FLOAT),
+	DEFINE_FIELD (CNihilanth, m_pBall, FIELD_CLASSPTR),
+	DEFINE_ARRAY (CNihilanth, m_szRechargerTarget, FIELD_CHARACTER, 64),
+	DEFINE_ARRAY (CNihilanth, m_szDrawUse, FIELD_CHARACTER, 64),
+	DEFINE_ARRAY (CNihilanth, m_szTeleportUse, FIELD_CHARACTER, 64),
+	DEFINE_ARRAY (CNihilanth, m_szTeleportTouch, FIELD_CHARACTER, 64),
+	DEFINE_ARRAY (CNihilanth, m_szDeadUse, FIELD_CHARACTER, 64),
+	DEFINE_ARRAY (CNihilanth, m_szDeadTouch, FIELD_CHARACTER, 64),
+	DEFINE_FIELD (CNihilanth, m_flShootEnd, FIELD_TIME),
+	DEFINE_FIELD (CNihilanth, m_flShootTime, FIELD_TIME),
+	DEFINE_ARRAY (CNihilanth, m_hFriend, FIELD_EHANDLE, 3),
 	};
 
 IMPLEMENT_SAVERESTORE (CNihilanth, CBaseMonster);
@@ -181,9 +177,9 @@ class CNihilanthHVR: public CBaseMonster
 
 		void CircleInit (CBaseEntity* pTarget);
 		void AbsorbInit (void);
-		void TeleportInit (CNihilanth* pOwner, CBaseEntity* pEnemy, CBaseEntity* pTarget, CBaseEntity* pTouch);
+		void TeleportInit (CNihilanth *pOwner, CBaseEntity *pEnemy, CBaseEntity *pTarget, CBaseEntity *pTouch);
 		void GreenBallInit (void);
-		void ZapInit (CBaseEntity* pEnemy);
+		void ZapInit (CBaseEntity *pEnemy);
 
 		void HLEXPORT HoverThink (void);
 		BOOL CircleTarget (Vector vecTarget);
@@ -191,13 +187,13 @@ class CNihilanthHVR: public CBaseMonster
 
 		void HLEXPORT ZapThink (void);
 		void HLEXPORT TeleportThink (void);
-		void HLEXPORT TeleportTouch (CBaseEntity* pOther);
+		void HLEXPORT TeleportTouch (CBaseEntity *pOther);
 
-		void HLEXPORT RemoveTouch (CBaseEntity* pOther);
-		void HLEXPORT BounceTouch (CBaseEntity* pOther);
-		void HLEXPORT ZapTouch (CBaseEntity* pOther);
+		void HLEXPORT RemoveTouch (CBaseEntity *pOther);
+		void HLEXPORT BounceTouch (CBaseEntity *pOther);
+		void HLEXPORT ZapTouch (CBaseEntity *pOther);
 
-		CBaseEntity* RandomClassname (const char* szName);
+		CBaseEntity *RandomClassname (const char *szName);
 
 		void MovetoTarget (Vector vecTarget);
 		virtual void Crawl (void);
@@ -205,15 +201,14 @@ class CNihilanthHVR: public CBaseMonster
 		void Zap (void);
 		void Teleport (void);
 
-		float m_flIdealVel;
-		Vector m_vecIdeal;
-		CNihilanth* m_pNihilanth;
-		EHANDLE m_hTouch;
-		int m_nFrames;
+		float	m_flIdealVel;
+		Vector	m_vecIdeal;
+		CNihilanth	*m_pNihilanth;
+		EHANDLE	m_hTouch;
+		int		m_nFrames;
 	};
 
 LINK_ENTITY_TO_CLASS (nihilanth_energy_ball, CNihilanthHVR);
-
 
 TYPEDESCRIPTION	CNihilanthHVR::m_SaveData[] =
 	{
@@ -224,59 +219,58 @@ TYPEDESCRIPTION	CNihilanthHVR::m_SaveData[] =
 		DEFINE_FIELD (CNihilanthHVR, m_nFrames, FIELD_INTEGER),
 	};
 
-
 IMPLEMENT_SAVERESTORE (CNihilanthHVR, CBaseMonster);
-
 
 // =========================================================
 // Nihilanth, final Boss monster
 // =========================================================
 
-const char* CNihilanth::pAttackSounds[] =
+const char *CNihilanth::pAttackSounds[] =
 	{
-		"X/x_attack1.wav",
-		"X/x_attack2.wav",
-		"X/x_attack3.wav",
+	"X/x_attack1.wav",
+	"X/x_attack2.wav",
+	"X/x_attack3.wav",
 	};
 
-const char* CNihilanth::pBallSounds[] =
+const char *CNihilanth::pBallSounds[] =
 	{
-		"X/x_ballattack1.wav",
+	"X/x_ballattack1.wav",
 	};
 
-const char* CNihilanth::pShootSounds[] =
+const char *CNihilanth::pShootSounds[] =
 	{
-		"X/x_shoot1.wav",
+	"X/x_shoot1.wav",
 	};
 
-const char* CNihilanth::pRechargeSounds[] =
+const char *CNihilanth::pRechargeSounds[] =
 	{
-		"X/x_recharge1.wav",
-		"X/x_recharge2.wav",
-		"X/x_recharge3.wav",
+	"X/x_recharge1.wav",
+	"X/x_recharge2.wav",
+	"X/x_recharge3.wav",
 	};
 
-const char* CNihilanth::pLaughSounds[] =
+const char *CNihilanth::pLaughSounds[] =
 	{
-		"X/x_laugh1.wav",
-		"X/x_laugh2.wav",
+	"X/x_laugh1.wav",
+	"X/x_laugh2.wav",
 	};
 
-const char* CNihilanth::pPainSounds[] =
+const char *CNihilanth::pPainSounds[] =
 	{
-		"X/x_pain1.wav",
-		"X/x_pain2.wav",
+	"X/x_pain1.wav",
+	"X/x_pain2.wav",
 	};
 
-const char* CNihilanth::pDeathSounds[] =
+const char *CNihilanth::pDeathSounds[] =
 	{
-		"X/x_die1.wav",
+	"X/x_die1.wav",
 	};
 
 
 void CNihilanth::Spawn (void)
 	{
 	Precache ();
+
 	// motor
 	pev->movetype = MOVETYPE_FLY;
 	pev->solid = SOLID_BBOX;
@@ -290,7 +284,7 @@ void CNihilanth::Spawn (void)
 	pev->health = gSkillData.nihilanthHealth;
 	pev->view_ofs = Vector (0, 0, 300);
 
-	m_flFieldOfView = -1; // 360 degrees
+	m_flFieldOfView = -1;	// 360 degrees
 
 	pev->sequence = 0;
 	ResetSequenceInfo ();
@@ -306,12 +300,18 @@ void CNihilanth::Spawn (void)
 	m_iLevel = 1;
 	m_iTeleport = 1;
 
-	if (m_szRechargerTarget[0] == '\0')	strcpy (m_szRechargerTarget, "n_recharger");
-	if (m_szDrawUse[0] == '\0')			strcpy (m_szDrawUse, "n_draw");
-	if (m_szTeleportUse[0] == '\0')		strcpy (m_szTeleportUse, "n_leaving");
-	if (m_szTeleportTouch[0] == '\0')	strcpy (m_szTeleportTouch, "n_teleport");
-	if (m_szDeadUse[0] == '\0')			strcpy (m_szDeadUse, "n_dead");
-	if (m_szDeadTouch[0] == '\0')		strcpy (m_szDeadTouch, "n_ending");
+	if (m_szRechargerTarget[0] == '\0')
+		strcpy (m_szRechargerTarget, "n_recharger");
+	if (m_szDrawUse[0] == '\0')
+		strcpy (m_szDrawUse, "n_draw");
+	if (m_szTeleportUse[0] == '\0')
+		strcpy (m_szTeleportUse, "n_leaving");
+	if (m_szTeleportTouch[0] == '\0')
+		strcpy (m_szTeleportTouch, "n_teleport");
+	if (m_szDeadUse[0] == '\0')
+		strcpy (m_szDeadUse, "n_dead");
+	if (m_szDeadTouch[0] == '\0')
+		strcpy (m_szDeadTouch, "n_ending");
 	}
 
 void CNihilanth::Precache (void)
@@ -340,13 +340,9 @@ void CNihilanth::PainSound (void)
 	m_flNextPainSound = gpGlobals->time + RANDOM_FLOAT (2, 5);
 
 	if (pev->health > gSkillData.nihilanthHealth / 2)
-		{
 		EMIT_SOUND (edict (), CHAN_VOICE, RANDOM_SOUND_ARRAY (pLaughSounds), 1.0, 0.2);
-		}
 	else if (m_irritation >= 2)
-		{
 		EMIT_SOUND (edict (), CHAN_VOICE, RANDOM_SOUND_ARRAY (pPainSounds), 1.0, 0.2);
-		}
 	}
 
 void CNihilanth::DeathSound (void)
@@ -372,7 +368,7 @@ void CNihilanth::StartupThink (void)
 	m_irritation = 0;
 	m_flAdj = 512;
 
-	CBaseEntity* pEntity;
+	CBaseEntity	*pEntity;
 
 	pEntity = UTIL_FindEntityByTargetname (NULL, "n_min");
 	if (pEntity)
@@ -388,9 +384,8 @@ void CNihilanth::StartupThink (void)
 
 	m_hRecharger = this;
 	for (int i = 0; i < N_SPHERES; i++)
-		{
 		EmitSphere ();
-		}
+		
 	m_hRecharger = NULL;
 
 	SetThink (&CNihilanth::HuntThink);
@@ -462,67 +457,64 @@ void CNihilanth::DyingThink (void)
 		vecDir = Vector (RANDOM_FLOAT (-1, 1), RANDOM_FLOAT (-1, 1), RANDOM_FLOAT (-1, 1));
 		} while (DotProduct (vecDir, vecDir) > 1.0);
 
-		switch (RANDOM_LONG (1, 4))
-			{
-			case 1: // head
-				vecDir.z = fabs (vecDir.z) * 0.5;
-				vecDir = vecDir + 2 * gpGlobals->v_up;
-				break;
+	switch (RANDOM_LONG (1, 4))
+		{
+		case 1:	// head
+			vecDir.z = fabs (vecDir.z) * 0.5;
+			vecDir = vecDir + 2 * gpGlobals->v_up;
+			break;
 
-			case 2: // eyes
-				if (DotProduct (vecDir, gpGlobals->v_forward) < 0)
-					vecDir = vecDir * -1;
+		case 2:	// eyes
+			if (DotProduct (vecDir, gpGlobals->v_forward) < 0)
+				vecDir = vecDir * -1;
 
-				vecDir = vecDir + 2 * gpGlobals->v_forward;
-				break;
+			vecDir = vecDir + 2 * gpGlobals->v_forward;
+			break;
 
-			case 3: // left hand
-				if (DotProduct (vecDir, gpGlobals->v_right) > 0)
-					vecDir = vecDir * -1;
-				vecDir = vecDir - 2 * gpGlobals->v_right;
-				break;
+		case 3:	// left hand
+			if (DotProduct (vecDir, gpGlobals->v_right) > 0)
+				vecDir = vecDir * -1;
+			vecDir = vecDir - 2 * gpGlobals->v_right;
+			break;
 
-			case 4: // right hand
-				if (DotProduct (vecDir, gpGlobals->v_right) < 0)
-					vecDir = vecDir * -1;
-				vecDir = vecDir + 2 * gpGlobals->v_right;
-				break;
-			}
+		case 4:	// right hand
+			if (DotProduct (vecDir, gpGlobals->v_right) < 0)
+				vecDir = vecDir * -1;
+			vecDir = vecDir + 2 * gpGlobals->v_right;
+			break;
+		}
 
-		GetAttachment (iAttachment - 1, vecSrc, vecAngles);
+	GetAttachment (iAttachment - 1, vecSrc, vecAngles);
 
-		TraceResult tr;
+	TraceResult	tr;
+	UTIL_TraceLine (vecSrc, vecSrc + vecDir * 4096, ignore_monsters, ENT (pev), &tr);
 
-		UTIL_TraceLine (vecSrc, vecSrc + vecDir * 4096, ignore_monsters, ENT (pev), &tr);
+	MESSAGE_BEGIN (MSG_BROADCAST, SVC_TEMPENTITY);
+	WRITE_BYTE (TE_BEAMENTPOINT);
+	WRITE_SHORT (entindex () + 0x1000 * iAttachment);
+	WRITE_COORD (tr.vecEndPos.x);
+	WRITE_COORD (tr.vecEndPos.y);
+	WRITE_COORD (tr.vecEndPos.z);
+	WRITE_SHORT (g_sModelIndexLaser);
+	WRITE_BYTE (0);		// frame start
+	WRITE_BYTE (10);	// framerate
+	WRITE_BYTE (5);		// life
+	WRITE_BYTE (100);	// width
+	WRITE_BYTE (120);	// noise
+	WRITE_BYTE (64);	// r, g, b
+	WRITE_BYTE (128);	// r, g, b
+	WRITE_BYTE (255);	// r, g, b
+	WRITE_BYTE (255);	// brightness
+	WRITE_BYTE (10);	// speed
+	MESSAGE_END ();
 
-		MESSAGE_BEGIN (MSG_BROADCAST, SVC_TEMPENTITY);
-		WRITE_BYTE (TE_BEAMENTPOINT);
-		WRITE_SHORT (entindex () + 0x1000 * iAttachment);
-		WRITE_COORD (tr.vecEndPos.x);
-		WRITE_COORD (tr.vecEndPos.y);
-		WRITE_COORD (tr.vecEndPos.z);
-		WRITE_SHORT (g_sModelIndexLaser);
-		WRITE_BYTE (0); // frame start
-		WRITE_BYTE (10); // framerate
-		WRITE_BYTE (5); // life
-		WRITE_BYTE (100);  // width
-		WRITE_BYTE (120);   // noise
-		WRITE_BYTE (64);   // r, g, b
-		WRITE_BYTE (128);   // r, g, b
-		WRITE_BYTE (255);   // r, g, b
-		WRITE_BYTE (255);	// brightness
-		WRITE_BYTE (10);		// speed
-		MESSAGE_END ();
+	GetAttachment (0, vecSrc, vecAngles);
+	CNihilanthHVR* pEntity = (CNihilanthHVR*)Create ("nihilanth_energy_ball", vecSrc, pev->angles, edict ());
+	pEntity->pev->velocity = Vector (RANDOM_FLOAT (-0.7, 0.7), RANDOM_FLOAT (-0.7, 0.7), 1.0) * 600.0;
+	pEntity->GreenBallInit ();
 
-		GetAttachment (0, vecSrc, vecAngles);
-		CNihilanthHVR* pEntity = (CNihilanthHVR*)Create ("nihilanth_energy_ball", vecSrc, pev->angles, edict ());
-		pEntity->pev->velocity = Vector (RANDOM_FLOAT (-0.7, 0.7), RANDOM_FLOAT (-0.7, 0.7), 1.0) * 600.0;
-		pEntity->GreenBallInit ();
-
-		return;
+	return;
 	}
-
-
 
 void CNihilanth::CrashTouch (CBaseEntity* pOther)
 	{
@@ -534,60 +526,41 @@ void CNihilanth::CrashTouch (CBaseEntity* pOther)
 		}
 	}
 
-
-
 void CNihilanth::GibMonster (void)
 	{
-	// EMIT_SOUND_DYN(edict(), CHAN_VOICE, "common/bodysplat.wav", 0.75, ATTN_MEDIUM, 0, 200);		
 	}
-
-
 
 void CNihilanth::FloatSequence (void)
 	{
 	if (m_irritation >= 2)
-		{
 		pev->sequence = LookupSequence ("float_open");
-		}
 	else if (m_avelocity.y > 30)
-		{
 		pev->sequence = LookupSequence ("walk_r");
-		}
 	else if (m_avelocity.y < -30)
-		{
 		pev->sequence = LookupSequence ("walk_l");
-		}
 	else if (m_velocity.z > 30)
-		{
 		pev->sequence = LookupSequence ("walk_u");
-		}
 	else if (m_velocity.z < -30)
-		{
 		pev->sequence = LookupSequence ("walk_d");
-		}
 	else
-		{
 		pev->sequence = LookupSequence ("float");
-		}
 	}
-
 
 void CNihilanth::ShootBalls (void)
 	{
 	if (m_flShootEnd > gpGlobals->time)
 		{
-		Vector vecHand, vecAngle;
+		Vector	vecHand, vecAngle;
 
-		while (m_flShootTime < m_flShootEnd && m_flShootTime < gpGlobals->time)
+		while ((m_flShootTime < m_flShootEnd) && (m_flShootTime < gpGlobals->time))
 			{
 			if (m_hEnemy != NULL)
 				{
-				Vector vecSrc, vecDir;
-				CNihilanthHVR* pEntity;
+				Vector	vecSrc, vecDir;
+				CNihilanthHVR	*pEntity;
 
 				GetAttachment (2, vecHand, vecAngle);
 				vecSrc = vecHand + pev->velocity * (m_flShootTime - gpGlobals->time);
-				// vecDir = (m_posTarget - vecSrc).Normalize( );
 				vecDir = (m_posTarget - pev->origin).Normalize ();
 				vecSrc = vecSrc + vecDir * (gpGlobals->time - m_flShootTime);
 				pEntity = (CNihilanthHVR*)Create ("nihilanth_energy_ball", vecSrc, pev->angles, edict ());
@@ -596,28 +569,27 @@ void CNihilanth::ShootBalls (void)
 
 				GetAttachment (3, vecHand, vecAngle);
 				vecSrc = vecHand + pev->velocity * (m_flShootTime - gpGlobals->time);
-				// vecDir = (m_posTarget - vecSrc).Normalize( );
 				vecDir = (m_posTarget - pev->origin).Normalize ();
 				vecSrc = vecSrc + vecDir * (gpGlobals->time - m_flShootTime);
 				pEntity = (CNihilanthHVR*)Create ("nihilanth_energy_ball", vecSrc, pev->angles, edict ());
 				pEntity->pev->velocity = vecDir * 200.0;
 				pEntity->ZapInit (m_hEnemy);
 				}
+
 			m_flShootTime += 0.2;
 			}
 		}
 	}
 
-
 void CNihilanth::MakeFriend (Vector vecStart)
 	{
-	int i;
+	int	i;
 
 	for (i = 0; i < 3; i++)
 		{
-		if (m_hFriend[i] != NULL && !m_hFriend[i]->IsAlive ())
+		if ((m_hFriend[i] != NULL) && !m_hFriend[i]->IsAlive ())
 			{
-			if (pev->rendermode == kRenderNormal) // don't do it if they are already fading
+			if (pev->rendermode == kRenderNormal)	// don't do it if they are already fading
 				m_hFriend[i]->MyMonsterPointer ()->FadeMonster ();
 			m_hFriend[i] = NULL;
 			}
@@ -626,23 +598,24 @@ void CNihilanth::MakeFriend (Vector vecStart)
 			{
 			if (RANDOM_LONG (0, 1) == 0)
 				{
-				int iNode = WorldGraph.FindNearestNode (vecStart, bits_NODE_AIR);
+				int	iNode = WorldGraph.FindNearestNode (vecStart, bits_NODE_AIR);
 				if (iNode != NO_NODE)
 					{
-					CNode& node = WorldGraph.Node (iNode);
-					TraceResult tr;
-					UTIL_TraceHull (node.m_vecOrigin + Vector (0, 0, 32), node.m_vecOrigin + Vector (0, 0, 32), dont_ignore_monsters, large_hull, NULL, &tr);
+					CNode	&node = WorldGraph.Node (iNode);
+					TraceResult		tr;
+					UTIL_TraceHull (node.m_vecOrigin + Vector (0, 0, 32), node.m_vecOrigin + Vector (0, 0, 32),
+						dont_ignore_monsters, large_hull, NULL, &tr);
 					if (tr.fStartSolid == 0)
 						m_hFriend[i] = Create ("monster_alien_controller", node.m_vecOrigin, pev->angles);
 					}
 				}
 			else
 				{
-				int iNode = WorldGraph.FindNearestNode (vecStart, bits_NODE_LAND | bits_NODE_WATER);
+				int		iNode = WorldGraph.FindNearestNode (vecStart, bits_NODE_LAND | bits_NODE_WATER);
 				if (iNode != NO_NODE)
 					{
-					CNode& node = WorldGraph.Node (iNode);
-					TraceResult tr;
+					CNode	&node = WorldGraph.Node (iNode);
+					TraceResult		tr;
 					UTIL_TraceHull (node.m_vecOrigin + Vector (0, 0, 36), node.m_vecOrigin + Vector (0, 0, 36),
 						dont_ignore_monsters, human_hull, NULL, &tr);
 
@@ -683,7 +656,7 @@ void CNihilanth::NextActivity ()
 			{
 			MESSAGE_BEGIN (MSG_BROADCAST, SVC_TEMPENTITY);
 			WRITE_BYTE (TE_ELIGHT);
-			WRITE_SHORT (entindex () + 0x1000);		// entity, attachment
+			WRITE_SHORT (entindex () + 0x1000);	// entity, attachment
 			WRITE_COORD (pev->origin.x);		// origin
 			WRITE_COORD (pev->origin.y);
 			WRITE_COORD (pev->origin.z);
@@ -692,24 +665,23 @@ void CNihilanth::NextActivity ()
 			WRITE_BYTE (192);	// G
 			WRITE_BYTE (64);	// B
 			WRITE_BYTE (200);	// life * 10
-			WRITE_COORD (0); // decay
+			WRITE_COORD (0);	// decay
 			MESSAGE_END ();
 			}
 		}
 
 	if ((pev->health < gSkillData.nihilanthHealth / 2 || m_iActiveSpheres < N_SPHERES / 2) && m_hRecharger == NULL && m_iLevel <= 9)
 		{
-		char szName[64];
-
-		CBaseEntity* pEnt = NULL;
-		CBaseEntity* pRecharger = NULL;
-		float flDist = 8192;
+		char	szName[64];
+		CBaseEntity	*pEnt = NULL;
+		CBaseEntity	*pRecharger = NULL;
+		float	flDist = 8192;
 
 		sprintf (szName, "%s%d", m_szRechargerTarget, m_iLevel);
 
 		while ((pEnt = UTIL_FindEntityByTargetname (pEnt, szName)) != NULL)
 			{
-			float flLocal = (pEnt->pev->origin - pev->origin).Length ();
+			float	flLocal = (pEnt->pev->origin - pev->origin).Length ();
 			if (flLocal < flDist)
 				{
 				flDist = flLocal;
@@ -735,43 +707,40 @@ void CNihilanth::NextActivity ()
 			}
 		}
 
-	float flDist = (m_posDesired - pev->origin).Length ();
-	float flDot = DotProduct (m_vecDesired, gpGlobals->v_forward);
+	float	flDist = (m_posDesired - pev->origin).Length ();
+	float	flDot = DotProduct (m_vecDesired, gpGlobals->v_forward);
 
 	if (m_hRecharger != NULL)
 		{
 		// at we at power up yet?
 		if (flDist < 128.0)
 			{
-			int iseq = LookupSequence ("recharge");
-
+			int	iseq = LookupSequence ("recharge");
 			if (iseq != pev->sequence)
 				{
-				char szText[64];
+				char	szText[64];
 
 				sprintf (szText, "%s%d", m_szDrawUse, m_iLevel);
 				FireTargets (szText, this, this, USE_ON, 1.0);
 
 				ALERT (at_console, "fireing %s\n", szText);
 				}
+
 			pev->sequence = LookupSequence ("recharge");
 			}
 		else
 			{
 			FloatSequence ();
 			}
+
 		return;
 		}
 
-	if (m_hEnemy != NULL && !m_hEnemy->IsAlive ())
-		{
+	if ((m_hEnemy != NULL) && !m_hEnemy->IsAlive ())
 		m_hEnemy = NULL;
-		}
 
 	if (m_flLastSeen + 15 < gpGlobals->time)
-		{
 		m_hEnemy = NULL;
-		}
 
 	if (m_hEnemy == NULL)
 		{
@@ -779,11 +748,11 @@ void CNihilanth::NextActivity ()
 		m_hEnemy = BestVisibleEnemy ();
 		}
 
-	if (m_hEnemy != NULL && m_irritation != 0)
+	if ((m_hEnemy != NULL) && (m_irritation != 0))
 		{
-		if (m_flLastSeen + 5 > gpGlobals->time && flDist < 256 && flDot > 0)
+		if ((m_flLastSeen + 5 > gpGlobals->time) && (flDist < 256) && (flDot > 0))
 			{
-			if (m_irritation >= 2 && pev->health < gSkillData.nihilanthHealth / 2.0)
+			if ((m_irritation >= 2) && (pev->health < gSkillData.nihilanthHealth / 2.0))
 				{
 				pev->sequence = LookupSequence ("attack1_open");
 				}
@@ -795,22 +764,22 @@ void CNihilanth::NextActivity ()
 					}
 				else
 					{
-					char szText[64];
-
+					char	szText[64];
 					sprintf (szText, "%s%d", m_szTeleportTouch, m_iTeleport);
-					CBaseEntity* pTouch = UTIL_FindEntityByTargetname (NULL, szText);
-
+					
+					CBaseEntity	*pTouch = UTIL_FindEntityByTargetname (NULL, szText);
 					sprintf (szText, "%s%d", m_szTeleportUse, m_iTeleport);
-					CBaseEntity* pTrigger = UTIL_FindEntityByTargetname (NULL, szText);
 
-					if (pTrigger != NULL || pTouch != NULL)
+					CBaseEntity	*pTrigger = UTIL_FindEntityByTargetname (NULL, szText);
+
+					if ((pTrigger != NULL) || (pTouch != NULL))
 						{
-						pev->sequence = LookupSequence ("attack2"); // teleport
+						pev->sequence = LookupSequence ("attack2");	// teleport
 						}
 					else
 						{
 						m_iTeleport++;
-						pev->sequence = LookupSequence ("attack1"); // zap
+						pev->sequence = LookupSequence ("attack1");	// zap
 						}
 					}
 				}
@@ -837,13 +806,9 @@ void CNihilanth::HuntThink (void)
 		return;
 		}
 
-	// ALERT( at_console, "health %.0f\n", pev->health );
-
 	// if damaged, try to abosorb some spheres
-	if (pev->health < gSkillData.nihilanthHealth && AbsorbSphere ())
-		{
+	if ((pev->health < gSkillData.nihilanthHealth) && AbsorbSphere ())
 		pev->health += gSkillData.nihilanthHealth / N_SPHERES;
-		}
 
 	// get new sequence
 	if (m_fSequenceFinished)
@@ -862,6 +827,7 @@ void CNihilanth::HuntThink (void)
 			{
 			if (m_flLastSeen < gpGlobals->time - 5)
 				m_flPrevSeen = gpGlobals->time;
+
 			m_flLastSeen = gpGlobals->time;
 			m_posTarget = m_hEnemy->pev->origin;
 			m_vecTarget = (m_posTarget - pev->origin).Normalize ();
@@ -885,35 +851,30 @@ void CNihilanth::HuntThink (void)
 	Flight ();
 	}
 
-
-
 void CNihilanth::Flight (void)
 	{
 	// estimate where I'll be facing in one seconds
 	UTIL_MakeAimVectors (pev->angles + m_avelocity);
-	// Vector vecEst1 = pev->origin + m_velocity + gpGlobals->v_up * m_flForce - Vector( 0, 0, 384 );
-	// float flSide = DotProduct( m_posDesired - vecEst1, gpGlobals->v_right );
 
-	float flSide = DotProduct (m_vecDesired, gpGlobals->v_right);
-
+	float	flSide = DotProduct (m_vecDesired, gpGlobals->v_right);
 	if (flSide < 0)
 		{
 		if (m_avelocity.y < 180)
 			{
-			m_avelocity.y += 6; // 9 * (3.0/2.0);
+			m_avelocity.y += 6;		// 9 * (3.0/2.0);
 			}
 		}
 	else
 		{
 		if (m_avelocity.y > -180)
 			{
-			m_avelocity.y -= 6; // 9 * (3.0/2.0);
+			m_avelocity.y -= 6;		// 9 * (3.0/2.0);
 			}
 		}
 	m_avelocity.y *= 0.98;
 
 	// estimate where I'll be in two seconds
-	Vector vecEst = pev->origin + m_velocity * 2.0 + gpGlobals->v_up * m_flForce * 20;
+	Vector	vecEst = pev->origin + m_velocity * 2.0 + gpGlobals->v_up * m_flForce * 20;
 
 	// add immediate force
 	UTIL_MakeAimVectors (pev->angles);
@@ -922,12 +883,13 @@ void CNihilanth::Flight (void)
 	m_velocity.z += gpGlobals->v_up.z * m_flForce;
 
 
-	float flSpeed = m_velocity.Length ();
-	float flDir = DotProduct (Vector (gpGlobals->v_forward.x, gpGlobals->v_forward.y, 0), Vector (m_velocity.x, m_velocity.y, 0));
+	float	flSpeed = m_velocity.Length ();
+	float	flDir = DotProduct (Vector (gpGlobals->v_forward.x, gpGlobals->v_forward.y, 0),
+		Vector (m_velocity.x, m_velocity.y, 0));
 	if (flDir < 0)
 		flSpeed = -flSpeed;
 
-	float flDist = DotProduct (m_posDesired - vecEst, gpGlobals->v_forward);
+	float	flDist = DotProduct (m_posDesired - vecEst, gpGlobals->v_forward);
 
 	// sideways drag
 	m_velocity.x = m_velocity.x * (1.0 - fabs (gpGlobals->v_right.x) * 0.05);
@@ -952,20 +914,21 @@ void CNihilanth::Flight (void)
 	pev->angles = pev->angles + m_avelocity * 0.1;
 	}
 
-
 BOOL CNihilanth::AbsorbSphere (void)
 	{
 	for (int i = 0; i < N_SPHERES; i++)
 		{
 		if (m_hSphere[i] != NULL)
 			{
-			CNihilanthHVR* pSphere = (CNihilanthHVR*)((CBaseEntity*)m_hSphere[i]);
+			CNihilanthHVR	*pSphere = (CNihilanthHVR *)((CBaseEntity *)m_hSphere[i]);
+
 			pSphere->AbsorbInit ();
 			m_hSphere[i] = NULL;
 			m_iActiveSpheres--;
 			return TRUE;
 			}
 		}
+
 	return FALSE;
 	}
 
@@ -973,26 +936,22 @@ BOOL CNihilanth::AbsorbSphere (void)
 BOOL CNihilanth::EmitSphere (void)
 	{
 	m_iActiveSpheres = 0;
-	int empty = 0;
-	int i;
+	int	empty = 0;
+	int	i;
 
 	for (i = 0; i < N_SPHERES; i++)
 		{
 		if (m_hSphere[i] != NULL)
-			{
 			m_iActiveSpheres++;
-			}
 		else
-			{
 			empty = i;
-			}
 		}
 
 	if (m_iActiveSpheres >= N_SPHERES)
 		return FALSE;
 
-	Vector vecSrc = m_hRecharger->pev->origin;
-	CNihilanthHVR* pEntity = (CNihilanthHVR*)Create ("nihilanth_energy_ball", vecSrc, pev->angles, edict ());
+	Vector	vecSrc = m_hRecharger->pev->origin;
+	CNihilanthHVR	*pEntity = (CNihilanthHVR *)Create ("nihilanth_energy_ball", vecSrc, pev->angles, edict ());
 	pEntity->pev->velocity = pev->origin - vecSrc;
 	pEntity->CircleInit (this);
 
@@ -1002,9 +961,9 @@ BOOL CNihilanth::EmitSphere (void)
 
 void CNihilanth::TargetSphere (USE_TYPE useType, float value)
 	{
-	int i;
+	int	i;
 
-	CBaseMonster* pSphere;
+	CBaseMonster	*pSphere;
 	for (i = 0; i < N_SPHERES; i++)
 		{
 		if (m_hSphere[i] != NULL)
@@ -1014,24 +973,25 @@ void CNihilanth::TargetSphere (USE_TYPE useType, float value)
 				break;
 			}
 		}
-	if (i == N_SPHERES)
-		{
-		return;
-		}
 
-	Vector vecSrc, vecAngles;
+	if (i == N_SPHERES)
+		return;
+
+	Vector	vecSrc, vecAngles;
 	GetAttachment (2, vecSrc, vecAngles);
 	UTIL_SetOrigin (pSphere->pev, vecSrc);
 	pSphere->Use (this, this, useType, value);
-	pSphere->pev->velocity = m_vecDesired * RANDOM_FLOAT (50, 100) + Vector (RANDOM_FLOAT (-50, 50), RANDOM_FLOAT (-50, 50), RANDOM_FLOAT (-50, 50));
+	pSphere->pev->velocity = m_vecDesired * RANDOM_FLOAT (50, 100) + Vector (RANDOM_FLOAT (-50, 50),
+		RANDOM_FLOAT (-50, 50), RANDOM_FLOAT (-50, 50));
 	}
 
 void CNihilanth::HandleAnimEvent (MonsterEvent_t* pEvent)
 	{
 	switch (pEvent->event)
 		{
-		case 1:	// shoot 
+		case 1:	// shoot
 			break;
+
 		case 2:	// zen
 			if (m_hEnemy != NULL)
 				{
@@ -1042,7 +1002,7 @@ void CNihilanth::HandleAnimEvent (MonsterEvent_t* pEvent)
 
 				MESSAGE_BEGIN (MSG_BROADCAST, SVC_TEMPENTITY);
 				WRITE_BYTE (TE_ELIGHT);
-				WRITE_SHORT (entindex () + 0x3000);		// entity, attachment
+				WRITE_SHORT (entindex () + 0x3000);	// entity, attachment
 				WRITE_COORD (pev->origin.x);		// origin
 				WRITE_COORD (pev->origin.y);
 				WRITE_COORD (pev->origin.z);
@@ -1051,12 +1011,12 @@ void CNihilanth::HandleAnimEvent (MonsterEvent_t* pEvent)
 				WRITE_BYTE (128);	// G
 				WRITE_BYTE (255);	// B
 				WRITE_BYTE (10);	// life * 10
-				WRITE_COORD (128); // decay
+				WRITE_COORD (128);	// decay
 				MESSAGE_END ();
 
 				MESSAGE_BEGIN (MSG_BROADCAST, SVC_TEMPENTITY);
 				WRITE_BYTE (TE_ELIGHT);
-				WRITE_SHORT (entindex () + 0x4000);		// entity, attachment
+				WRITE_SHORT (entindex () + 0x4000);	// entity, attachment
 				WRITE_COORD (pev->origin.x);		// origin
 				WRITE_COORD (pev->origin.y);
 				WRITE_COORD (pev->origin.z);
@@ -1065,37 +1025,39 @@ void CNihilanth::HandleAnimEvent (MonsterEvent_t* pEvent)
 				WRITE_BYTE (128);	// G
 				WRITE_BYTE (255);	// B
 				WRITE_BYTE (10);	// life * 10
-				WRITE_COORD (128); // decay
+				WRITE_COORD (128);	// decay
 				MESSAGE_END ();
 
 				m_flShootTime = gpGlobals->time;
 				m_flShootEnd = gpGlobals->time + 1.0;
 				}
 			break;
+
 		case 3:	// prayer
 			if (m_hEnemy != NULL)
 				{
-				char szText[32];
-
+				char	szText[32];
 				sprintf (szText, "%s%d", m_szTeleportTouch, m_iTeleport);
-				CBaseEntity* pTouch = UTIL_FindEntityByTargetname (NULL, szText);
 
+				CBaseEntity	*pTouch = UTIL_FindEntityByTargetname (NULL, szText);
 				sprintf (szText, "%s%d", m_szTeleportUse, m_iTeleport);
-				CBaseEntity* pTrigger = UTIL_FindEntityByTargetname (NULL, szText);
 
-				if (pTrigger != NULL || pTouch != NULL)
+				CBaseEntity	*pTrigger = UTIL_FindEntityByTargetname (NULL, szText);
+
+				if ((pTrigger != NULL) || (pTouch != NULL))
 					{
 					EMIT_SOUND (edict (), CHAN_VOICE, RANDOM_SOUND_ARRAY (pAttackSounds), 1.0, 0.2);
 
-					Vector vecSrc, vecAngles;
+					Vector	vecSrc, vecAngles;
 					GetAttachment (2, vecSrc, vecAngles);
-					CNihilanthHVR* pEntity = (CNihilanthHVR*)Create ("nihilanth_energy_ball", vecSrc, pev->angles, edict ());
+
+					CNihilanthHVR	*pEntity = (CNihilanthHVR *)Create ("nihilanth_energy_ball", vecSrc, pev->angles, edict ());
 					pEntity->pev->velocity = pev->origin - vecSrc;
 					pEntity->TeleportInit (this, m_hEnemy, pTrigger, pTouch);
 					}
 				else
 					{
-					m_iTeleport++; // unexpected failure
+					m_iTeleport++;	// unexpected failure
 
 					EMIT_SOUND (edict (), CHAN_WEAPON, RANDOM_SOUND_ARRAY (pBallSounds), 1.0, 0.2);
 
@@ -1103,7 +1065,7 @@ void CNihilanth::HandleAnimEvent (MonsterEvent_t* pEvent)
 
 					MESSAGE_BEGIN (MSG_BROADCAST, SVC_TEMPENTITY);
 					WRITE_BYTE (TE_ELIGHT);
-					WRITE_SHORT (entindex () + 0x3000);		// entity, attachment
+					WRITE_SHORT (entindex () + 0x3000);	// entity, attachment
 					WRITE_COORD (pev->origin.x);		// origin
 					WRITE_COORD (pev->origin.y);
 					WRITE_COORD (pev->origin.z);
@@ -1112,12 +1074,12 @@ void CNihilanth::HandleAnimEvent (MonsterEvent_t* pEvent)
 					WRITE_BYTE (128);	// G
 					WRITE_BYTE (255);	// B
 					WRITE_BYTE (10);	// life * 10
-					WRITE_COORD (128); // decay
+					WRITE_COORD (128);	// decay
 					MESSAGE_END ();
 
 					MESSAGE_BEGIN (MSG_BROADCAST, SVC_TEMPENTITY);
 					WRITE_BYTE (TE_ELIGHT);
-					WRITE_SHORT (entindex () + 0x4000);		// entity, attachment
+					WRITE_SHORT (entindex () + 0x4000);	// entity, attachment
 					WRITE_COORD (pev->origin.x);		// origin
 					WRITE_COORD (pev->origin.y);
 					WRITE_COORD (pev->origin.z);
@@ -1126,7 +1088,7 @@ void CNihilanth::HandleAnimEvent (MonsterEvent_t* pEvent)
 					WRITE_BYTE (128);	// G
 					WRITE_BYTE (255);	// B
 					WRITE_BYTE (10);	// life * 10
-					WRITE_COORD (128); // decay
+					WRITE_COORD (128);	// decay
 					MESSAGE_END ();
 
 					m_flShootTime = gpGlobals->time;
@@ -1134,32 +1096,35 @@ void CNihilanth::HandleAnimEvent (MonsterEvent_t* pEvent)
 					}
 				}
 			break;
+
 		case 4:	// get a sphere
 			{
 			if (m_hRecharger != NULL)
 				{
 				if (!EmitSphere ())
-					{
 					m_hRecharger = NULL;
-					}
 				}
 			}
 			break;
+
 		case 5:	// start up sphere machine
 			{
 			EMIT_SOUND (edict (), CHAN_VOICE, RANDOM_SOUND_ARRAY (pRechargeSounds), 1.0, 0.2);
 			}
 			break;
+
 		case 6:
 			if (m_hEnemy != NULL)
 				{
-				Vector vecSrc, vecAngles;
+				Vector	vecSrc, vecAngles;
 				GetAttachment (2, vecSrc, vecAngles);
-				CNihilanthHVR* pEntity = (CNihilanthHVR*)Create ("nihilanth_energy_ball", vecSrc, pev->angles, edict ());
+
+				CNihilanthHVR	*pEntity = (CNihilanthHVR *)Create ("nihilanth_energy_ball", vecSrc, pev->angles, edict ());
 				pEntity->pev->velocity = pev->origin - vecSrc;
 				pEntity->ZapInit (m_hEnemy);
 				}
 			break;
+
 		case 7:
 			break;
 		}
@@ -1171,19 +1136,20 @@ void CNihilanth::CommandUse (CBaseEntity* pActivator, CBaseEntity* pCaller, USE_
 		{
 		case USE_OFF:
 			{
-			CBaseEntity* pTouch = UTIL_FindEntityByTargetname (NULL, m_szDeadTouch);
+			CBaseEntity	*pTouch = UTIL_FindEntityByTargetname (NULL, m_szDeadTouch);
 			if (pTouch && m_hEnemy != NULL)
 				pTouch->Touch (m_hEnemy);
 			}
 			break;
+
 		case USE_ON:
 			if (m_irritation == 0)
-				{
 				m_irritation = 1;
-				}
 			break;
+
 		case USE_SET:
 			break;
+
 		case USE_TOGGLE:
 			break;
 		}
@@ -1207,7 +1173,7 @@ int CNihilanth::TakeDamage (entvars_t* pevInflictor, entvars_t* pevAttacker, flo
 	return 0;
 	}
 
-void CNihilanth::TraceAttack (entvars_t* pevAttacker, float flDamage, Vector vecDir, TraceResult* ptr, int bitsDamageType)
+void CNihilanth::TraceAttack (entvars_t *pevAttacker, float flDamage, Vector vecDir, TraceResult *ptr, int bitsDamageType)
 	{
 	if (m_irritation == 3)
 		m_irritation = 2;
@@ -1217,27 +1183,27 @@ void CNihilanth::TraceAttack (entvars_t* pevAttacker, float flDamage, Vector vec
 
 	if (m_irritation != 3)
 		{
-		Vector vecBlood = (ptr->vecEndPos - pev->origin).Normalize ();
+		Vector	vecBlood = (ptr->vecEndPos - pev->origin).Normalize ();
 
 		UTIL_BloodStream (ptr->vecEndPos, vecBlood, BloodColor (), flDamage + (100 - 100 * (pev->health / gSkillData.nihilanthHealth)));
 		}
 
-	// SpawnBlood(ptr->vecEndPos, BloodColor(), flDamage * 5.0);// a little surface blood.
 	AddMultiDamage (pevAttacker, this, flDamage, bitsDamageType);
 	}
 
-CBaseEntity* CNihilanth::RandomTargetname (const char* szName)
+CBaseEntity *CNihilanth::RandomTargetname (const char *szName)
 	{
-	int total = 0;
+	int	total = 0;
+	CBaseEntity	*pEntity = NULL;
+	CBaseEntity	*pNewEntity = NULL;
 
-	CBaseEntity* pEntity = NULL;
-	CBaseEntity* pNewEntity = NULL;
 	while ((pNewEntity = UTIL_FindEntityByTargetname (pNewEntity, szName)) != NULL)
 		{
 		total++;
 		if (RANDOM_LONG (0, total - 1) < 1)
 			pEntity = pNewEntity;
 		}
+
 	return pEntity;
 	}
 
@@ -1291,18 +1257,19 @@ void CNihilanthHVR::CircleInit (CBaseEntity* pTarget)
 	m_hTargetEnt = pTarget;
 	}
 
-CBaseEntity* CNihilanthHVR::RandomClassname (const char* szName)
+CBaseEntity *CNihilanthHVR::RandomClassname (const char *szName)
 	{
-	int total = 0;
+	int	total = 0;
+	CBaseEntity	*pEntity = NULL;
+	CBaseEntity	*pNewEntity = NULL;
 
-	CBaseEntity* pEntity = NULL;
-	CBaseEntity* pNewEntity = NULL;
 	while ((pNewEntity = UTIL_FindEntityByClassname (pNewEntity, szName)) != NULL)
 		{
 		total++;
 		if (RANDOM_LONG (0, total - 1) < 1)
 			pEntity = pNewEntity;
 		}
+
 	return pEntity;
 	}
 
@@ -1311,18 +1278,11 @@ void CNihilanthHVR::HoverThink (void)
 	pev->nextthink = gpGlobals->time + 0.1;
 
 	if (m_hTargetEnt != NULL)
-		{
 		CircleTarget (m_hTargetEnt->pev->origin + Vector (0, 0, 16 * N_SCALE));
-		}
 	else
-		{
 		UTIL_Remove (this);
-		}
 
-
-	if (RANDOM_LONG (0, 99) < 5)
-		{
-		}
+	if (RANDOM_LONG (0, 99) < 5) {}
 
 	pev->frame = ((int)pev->frame + 1) % m_nFrames;
 	}
@@ -1354,8 +1314,8 @@ void CNihilanthHVR::ZapThink (void)
 	pev->nextthink = gpGlobals->time + 0.05;
 
 	// check world boundaries
-	if (m_hEnemy == NULL || pev->origin.x < -4096 || pev->origin.x > 4096 || pev->origin.y < -4096 ||
-		pev->origin.y > 4096 || pev->origin.z < -4096 || pev->origin.z > 4096)
+	if ((m_hEnemy == NULL) || (pev->origin.x < -4096) || (pev->origin.x > 4096) || (pev->origin.y < -4096) ||
+		(pev->origin.y > 4096) || (pev->origin.z < -4096) || (pev->origin.z > 4096))
 		{
 		SetTouch (NULL);
 		UTIL_Remove (this);
@@ -1363,18 +1323,16 @@ void CNihilanthHVR::ZapThink (void)
 		}
 
 	if (pev->velocity.Length () < 2000)
-		{
 		pev->velocity = pev->velocity * 1.2;
-		}
 
 	if ((m_hEnemy->Center () - pev->origin).Length () < 256)
 		{
-		TraceResult tr;
+		TraceResult	tr;
 
 		UTIL_TraceLine (pev->origin, m_hEnemy->Center (), dont_ignore_monsters, edict (), &tr);
 
-		CBaseEntity* pEntity = CBaseEntity::Instance (tr.pHit);
-		if (pEntity != NULL && pEntity->pev->takedamage)
+		CBaseEntity	*pEntity = CBaseEntity::Instance (tr.pHit);
+		if ((pEntity != NULL) && pEntity->pev->takedamage)
 			{
 			ClearMultiDamage ();
 			pEntity->TraceAttack (pev, gSkillData.nihilanthZap, pev->velocity, &tr, DMG_SHOCK);
@@ -1388,16 +1346,16 @@ void CNihilanthHVR::ZapThink (void)
 		WRITE_COORD (tr.vecEndPos.y);
 		WRITE_COORD (tr.vecEndPos.z);
 		WRITE_SHORT (g_sModelIndexLaser);
-		WRITE_BYTE (0);			// frame start
-		WRITE_BYTE (10);		// framerate
-		WRITE_BYTE (3);			// life
-		WRITE_BYTE (20);		// width
-		WRITE_BYTE (20);		// noise
-		WRITE_BYTE (64);		// r, g, b
-		WRITE_BYTE (196);		// r, g, b
-		WRITE_BYTE (255);		// r, g, b
-		WRITE_BYTE (255);		// brightness
-		WRITE_BYTE (10);		// speed
+		WRITE_BYTE (0);		// frame start
+		WRITE_BYTE (10);	// framerate
+		WRITE_BYTE (3);		// life
+		WRITE_BYTE (20);	// width
+		WRITE_BYTE (20);	// noise
+		WRITE_BYTE (64);	// r, g, b
+		WRITE_BYTE (196);	// r, g, b
+		WRITE_BYTE (255);	// r, g, b
+		WRITE_BYTE (255);	// brightness
+		WRITE_BYTE (10);	// speed
 		MESSAGE_END ();
 
 		UTIL_EmitAmbientSound (edict (), tr.vecEndPos, "weapons/electro4.wav", 0.5, ATTN_MEDIUM, 0, RANDOM_LONG (140, 160));
@@ -1412,8 +1370,8 @@ void CNihilanthHVR::ZapThink (void)
 
 	MESSAGE_BEGIN (MSG_BROADCAST, SVC_TEMPENTITY);
 	WRITE_BYTE (TE_ELIGHT);
-	WRITE_SHORT (entindex ());			// entity, attachment
-	WRITE_COORD (pev->origin.x);		// origin
+	WRITE_SHORT (entindex ());		// entity, attachment
+	WRITE_COORD (pev->origin.x);	// origin
 	WRITE_COORD (pev->origin.y);
 	WRITE_COORD (pev->origin.z);
 	WRITE_COORD (128);	// radius
@@ -1482,7 +1440,8 @@ void CNihilanthHVR::TeleportThink (void)
 	pev->nextthink = gpGlobals->time + 0.1;
 
 	// check world boundaries
-	if (m_hEnemy == NULL || !m_hEnemy->IsAlive () || pev->origin.x < -4096 || pev->origin.x > 4096 || pev->origin.y < -4096 || pev->origin.y > 4096 || pev->origin.z < -4096 || pev->origin.z > 4096)
+	if ((m_hEnemy == NULL) || !m_hEnemy->IsAlive () || (pev->origin.x < -4096) || (pev->origin.x > 4096) ||
+		(pev->origin.y < -4096) || (pev->origin.y > 4096) || (pev->origin.z < -4096) || (pev->origin.z > 4096))
 		{
 		STOP_SOUND (edict (), CHAN_WEAPON, "x/x_teleattack1.wav");
 		UTIL_Remove (this);
@@ -1546,9 +1505,9 @@ void CNihilanthHVR::AbsorbInit (void)
 	MESSAGE_END ();
 	}
 
-void CNihilanthHVR::TeleportTouch (CBaseEntity* pOther)
+void CNihilanthHVR::TeleportTouch (CBaseEntity *pOther)
 	{
-	CBaseEntity* pEnemy = m_hEnemy;
+	CBaseEntity	*pEnemy = m_hEnemy;
 
 	if (pOther == pEnemy)
 		{
@@ -1579,13 +1538,9 @@ void CNihilanthHVR::DissipateThink (void)
 	pev->scale += 0.1;
 
 	if (m_hTargetEnt != NULL)
-		{
 		CircleTarget (m_hTargetEnt->pev->origin + Vector (0, 0, 4096));
-		}
 	else
-		{
 		UTIL_Remove (this);
-		}
 
 	MESSAGE_BEGIN (MSG_BROADCAST, SVC_TEMPENTITY);
 	WRITE_BYTE (TE_ELIGHT);
@@ -1594,32 +1549,31 @@ void CNihilanthHVR::DissipateThink (void)
 	WRITE_COORD (pev->origin.y);
 	WRITE_COORD (pev->origin.z);
 	WRITE_COORD (pev->renderamt);	// radius
-	WRITE_BYTE (255);		// R
-	WRITE_BYTE (192);		// G
-	WRITE_BYTE (64);		// B
-	WRITE_BYTE (2);			// life * 10
-	WRITE_COORD (0);		// decay
+	WRITE_BYTE (255);	// R
+	WRITE_BYTE (192);	// G
+	WRITE_BYTE (64);	// B
+	WRITE_BYTE (2);		// life * 10
+	WRITE_COORD (0);	// decay
 	MESSAGE_END ();
 	}
 
 
 BOOL CNihilanthHVR::CircleTarget (Vector vecTarget)
 	{
-	BOOL fClose = FALSE;
+	BOOL	fClose = FALSE;
+	Vector	vecDest = vecTarget;
+	Vector	vecEst = pev->origin + pev->velocity * 0.5;
+	Vector	vecSrc = pev->origin;
 
-	Vector vecDest = vecTarget;
-	Vector vecEst = pev->origin + pev->velocity * 0.5;
-	Vector vecSrc = pev->origin;
 	vecDest.z = 0;
 	vecEst.z = 0;
 	vecSrc.z = 0;
-	float d1 = (vecDest - vecSrc).Length () - 24 * N_SCALE;
-	float d2 = (vecDest - vecEst).Length () - 24 * N_SCALE;
+
+	float	d1 = (vecDest - vecSrc).Length () - 24 * N_SCALE;
+	float	d2 = (vecDest - vecEst).Length () - 24 * N_SCALE;
 
 	if (m_vecIdeal == Vector (0, 0, 0))
-		{
 		m_vecIdeal = pev->velocity;
-		}
 
 	// too close
 	if ((d1 < 0) && (d2 <= d1))
@@ -1649,14 +1603,13 @@ BOOL CNihilanthHVR::CircleTarget (Vector vecTarget)
 	return fClose;
 	}
 
-
 void CNihilanthHVR::MovetoTarget (Vector vecTarget)
 	{
 	if (m_vecIdeal == Vector (0, 0, 0))
 		m_vecIdeal = pev->velocity;
 
 	// accelerate
-	float flSpeed = m_vecIdeal.Length ();
+	float	flSpeed = m_vecIdeal.Length ();
 	if (flSpeed > 300)
 		m_vecIdeal = m_vecIdeal.Normalize () * 300;
 
@@ -1667,8 +1620,8 @@ void CNihilanthHVR::MovetoTarget (Vector vecTarget)
 void CNihilanthHVR::Crawl (void)
 	{
 
-	Vector vecAim = Vector (RANDOM_FLOAT (-1, 1), RANDOM_FLOAT (-1, 1), RANDOM_FLOAT (-1, 1)).Normalize ();
-	Vector vecPnt = pev->origin + pev->velocity * 0.2 + vecAim * 128;
+	Vector	vecAim = Vector (RANDOM_FLOAT (-1, 1), RANDOM_FLOAT (-1, 1), RANDOM_FLOAT (-1, 1)).Normalize ();
+	Vector	vecPnt = pev->origin + pev->velocity * 0.2 + vecAim * 128;
 
 	MESSAGE_BEGIN (MSG_BROADCAST, SVC_TEMPENTITY);
 	WRITE_BYTE (TE_BEAMENTPOINT);
@@ -1690,7 +1643,6 @@ void CNihilanthHVR::Crawl (void)
 	MESSAGE_END ();
 	}
 
-
 void CNihilanthHVR::RemoveTouch (CBaseEntity* pOther)
 	{
 	STOP_SOUND (edict (), CHAN_WEAPON, "x/x_teleattack1.wav");
@@ -1699,14 +1651,11 @@ void CNihilanthHVR::RemoveTouch (CBaseEntity* pOther)
 
 void CNihilanthHVR::BounceTouch (CBaseEntity* pOther)
 	{
-	Vector vecDir = m_vecIdeal.Normalize ();
-
-	TraceResult tr = UTIL_GetGlobalTrace ();
-
-	float n = -DotProduct (tr.vecPlaneNormal, vecDir);
+	Vector	vecDir = m_vecIdeal.Normalize ();
+	TraceResult	tr = UTIL_GetGlobalTrace ();
+	float	n = -DotProduct (tr.vecPlaneNormal, vecDir);
 
 	vecDir = 2.0 * tr.vecPlaneNormal * n + vecDir;
-
 	m_vecIdeal = vecDir * m_vecIdeal.Length ();
 	}
 

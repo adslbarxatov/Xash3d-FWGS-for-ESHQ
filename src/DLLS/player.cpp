@@ -2430,15 +2430,11 @@ void CBasePlayer::PostThink ()
 		if (pev->watertype == CONTENTS_WATER)	// FWGS
 			{
 			// Did he hit the world or a non-moving entity?
-			// BUG - this happens all the time in water, especially when 
-			// BUG - water has current force
-			// if ( !pev->groundentity || VARS(pev->groundentity)->velocity.z == 0 )
-				// EMIT_SOUND(ENT(pev), CHAN_BODY, "player/pl_wade1.wav", 1, ATTN_MEDIUM);
 			}
 		else if (m_flFallVelocity > PLAYER_MAX_SAFE_FALL_SPEED)
-			{// after this point, we start doing damage
-
-			float flFallDamage = g_pGameRules->FlPlayerFallDamage (this);
+			{
+			// after this point, we start doing damage
+			float	flFallDamage = g_pGameRules->FlPlayerFallDamage (this);
 
 			if (flFallDamage > pev->health)
 				{
@@ -2448,11 +2444,13 @@ void CBasePlayer::PostThink ()
 				switch (RANDOM_LONG (1, 3))
 					{
 					case 1:
-						EMIT_SOUND (ENT (pev), CHAN_ITEM, "common/bodysplat.wav", 1, ATTN_MEDIUM);
+						EMIT_SOUND (ENT (pev), CHAN_ITEM, "common/bodysplat1.wav", 1, ATTN_MEDIUM);
 						break;
+
 					case 2:
 						EMIT_SOUND (ENT (pev), CHAN_ITEM, "common/bodysplat2.wav", 1, ATTN_MEDIUM);
 						break;
+
 					case 3:
 						EMIT_SOUND (ENT (pev), CHAN_ITEM, "common/bodysplat3.wav", 1, ATTN_MEDIUM);
 						break;
@@ -2474,7 +2472,7 @@ void CBasePlayer::PostThink ()
 
 	if (FBitSet (pev->flags, FL_ONGROUND))
 		{
-		if (m_flFallVelocity > 64 && !g_pGameRules->IsMultiplayer ())
+		if ((m_flFallVelocity > 64) && !g_pGameRules->IsMultiplayer ())
 			{
 			CSoundEnt::InsertSound (bits_SOUND_PLAYER, pev->origin, m_flFallVelocity, 0.2);
 			// ALERT( at_console, "fall %f\n", m_flFallVelocity );

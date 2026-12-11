@@ -1,17 +1,16 @@
 /***
-*
-*	Copyright (c) 1996-2002, Valve LLC. All rights reserved.
-*
-*	This product contains software technology licensed from Id
-*	Software, Inc. ("Id Technology").  Id Technology (c) 1996 Id Software, Inc.
-*	All Rights Reserved.
-*
-*   This source code contains proprietary and confidential information of
-*   Valve LLC and its suppliers.  Access to this code is restricted to
-*   persons who have executed a written SDK license with Valve.  Any access,
-*   use or distribution of this code by or to any unlicensed person is illegal.
-*
-****/
+Copyright (c) 1996-2002, Valve LLC. All rights reserved.
+
+This product contains software technology licensed from Id
+Software, Inc. ("Id Technology").  Id Technology (c) 1996 Id Software, Inc.
+All Rights Reserved.
+
+This source code contains proprietary and confidential information of
+Valve LLC and its suppliers.  Access to this code is restricted to
+persons who have executed a written SDK license with Valve.  Any access,
+use or distribution of this code by or to any unlicensed person is illegal
+***/
+
 // =========================================================
 // barnacle - stationary ceiling mounted 'fishing' monster
 // =========================================================
@@ -22,13 +21,14 @@
 #include	"monsters.h"
 #include	"schedule.h"
 
-#define	BARNACLE_BODY_HEIGHT		44	// how 'tall' the barnacle's model is.
+#define	BARNACLE_BODY_HEIGHT		44	// how 'tall' the barnacle's model is
 #define BARNACLE_PULL_SPEED			8
-#define BARNACLE_KILL_VICTIM_DELAY	5	// how many seconds after pulling prey in to gib them. 
+#define BARNACLE_KILL_VICTIM_DELAY	5	// how many seconds after pulling prey in to gib them
 
 // =========================================================
 // Monster's Anim Events Go Here
 // =========================================================
+
 #define	BARNACLE_AE_PUKEGIB		2
 // ESHQ
 #define BARNACLE_WILL_NOT_GIB	8
@@ -49,13 +49,13 @@ class CBarnacle : public CBaseMonster
 		virtual int		Restore (CRestore &restore);
 		static	TYPEDESCRIPTION m_SaveData[];
 
-		float m_flAltitude;
-		float m_flCachedLength;	// tongue cached length
-		float m_flKillVictimTime;
-		int   m_cGibs;		// barnacle loads up on gibs each time it kills something.
-		BOOL  m_fTongueExtended;
-		BOOL  m_fLiftingPrey;
-		float m_flTongueAdj;
+		float	m_flAltitude;
+		float	m_flCachedLength;	// tongue cached length
+		float	m_flKillVictimTime;
+		int		m_cGibs;		// barnacle loads up on gibs each time it kills something
+		BOOL	m_fTongueExtended;
+		BOOL	m_fLiftingPrey;
+		float	m_flTongueAdj;
 
 		// FIXME: need a custom barnacle model with non-generic hitgroup
 		// otherwise we can apply to damage to tongue instead of body
@@ -73,7 +73,7 @@ TYPEDESCRIPTION	CBarnacle::m_SaveData[] =
 	{
 		DEFINE_FIELD (CBarnacle, m_flAltitude, FIELD_FLOAT),
 		DEFINE_FIELD (CBarnacle, m_flKillVictimTime, FIELD_TIME),
-		DEFINE_FIELD (CBarnacle, m_cGibs, FIELD_INTEGER),// barnacle loads up on gibs each time it kills something.
+		DEFINE_FIELD (CBarnacle, m_cGibs, FIELD_INTEGER),	// barnacle loads up on gibs each time it kills something
 		DEFINE_FIELD (CBarnacle, m_fTongueExtended, FIELD_BOOLEAN),
 		DEFINE_FIELD (CBarnacle, m_fLiftingPrey, FIELD_BOOLEAN),
 		DEFINE_FIELD (CBarnacle, m_flTongueAdj, FIELD_FLOAT),
@@ -82,14 +82,13 @@ TYPEDESCRIPTION	CBarnacle::m_SaveData[] =
 
 IMPLEMENT_SAVERESTORE (CBarnacle, CBaseMonster);
 
-
 // =========================================================
 // Classify - indicates this monster's place in the 
-// relationship table.
+// relationship table
 // =========================================================
 int	CBarnacle::Classify (void)
 	{
-	return	CLASS_ALIEN_MONSTER;
+	return CLASS_ALIEN_MONSTER;
 	}
 
 // =========================================================
@@ -127,9 +126,9 @@ void CBarnacle::Spawn ()
 	pev->movetype = MOVETYPE_NONE;
 	pev->takedamage = DAMAGE_AIM;
 	m_bloodColor = BLOOD_COLOR_RED;
-	pev->effects = EF_INVLIGHT; // take light from the ceiling 
+	pev->effects = EF_INVLIGHT;		// take light from the ceiling 
 	pev->health = 25;
-	m_flFieldOfView = 0.5;// indicates the width of this monster's forward view cone ( as a dotproduct result )
+	m_flFieldOfView = 0.5;	// indicates the width of this monster's forward view cone (as a dotproduct result)
 	m_MonsterState = MONSTERSTATE_NONE;
 	m_flKillVictimTime = 0;
 	m_flCachedLength = 32;	// mins.z
@@ -156,7 +155,6 @@ int CBarnacle::TakeDamage (entvars_t *pevInflictor, entvars_t *pevAttacker, floa
 	}
 
 // =========================================================
-// =========================================================
 void CBarnacle::BarnacleThink (void)
 	{
 	CBaseEntity *pTouchEnt;
@@ -180,7 +178,7 @@ void CBarnacle::BarnacleThink (void)
 		if (!m_hEnemy->IsAlive ())
 			{
 			// someone (maybe even the barnacle) killed the prey. Reset barnacle.
-			m_fLiftingPrey = FALSE;// indicate that we're not lifting prey.
+			m_fLiftingPrey = FALSE;	// indicate that we're not lifting prey
 			m_hEnemy = NULL;
 			return;
 			}
@@ -189,13 +187,13 @@ void CBarnacle::BarnacleThink (void)
 			{
 			if (m_hEnemy != NULL && m_hEnemy->pev->deadflag != DEAD_NO)
 				{
-				// crap, someone killed the prey on the way up.
+				// crap, someone killed the prey on the way up
 				m_hEnemy = NULL;
 				m_fLiftingPrey = FALSE;
 				return;
 				}
 
-			// still pulling prey.
+			// still pulling prey
 			Vector vecNewEnemyOrigin = m_hEnemy->pev->origin;
 			vecNewEnemyOrigin.x = pev->origin.x;
 			vecNewEnemyOrigin.y = pev->origin.y;
@@ -232,8 +230,7 @@ void CBarnacle::BarnacleThink (void)
 			}
 		else
 			{
-			// prey is lifted fully into feeding position and is dangling there.
-
+			// prey is lifted fully into feeding position and is dangling there
 			pVictim = m_hEnemy->MyMonsterPointer ();
 
 			if ((m_flKillVictimTime != -1) && (gpGlobals->time > m_flKillVictimTime))
@@ -256,9 +253,11 @@ void CBarnacle::BarnacleThink (void)
 					case 0:
 						EMIT_SOUND (ENT (pev), CHAN_WEAPON, "barnacle/bcl_chew1.wav", 1, ATTN_MEDIUM);
 						break;
+
 					case 1:
 						EMIT_SOUND (ENT (pev), CHAN_WEAPON, "barnacle/bcl_chew2.wav", 1, ATTN_MEDIUM);
 						break;
+
 					case 2:
 						EMIT_SOUND (ENT (pev), CHAN_WEAPON, "barnacle/bcl_chew3.wav", 1, ATTN_MEDIUM);
 						break;
@@ -279,7 +278,7 @@ void CBarnacle::BarnacleThink (void)
 		// Stagger a bit to keep barnacles from thinking on the same frame
 
 		if (m_fSequenceFinished)
-			{// this is done so barnacle will fidget.
+			{// this is done so barnacle will fidget
 			SetActivity (ACT_IDLE);
 			m_flTongueAdj = -100;
 			}
@@ -295,9 +294,11 @@ void CBarnacle::BarnacleThink (void)
 				case 0:
 					EMIT_SOUND (ENT (pev), CHAN_WEAPON, "barnacle/bcl_chew1.wav", 1, ATTN_MEDIUM);
 					break;
+
 				case 1:
 					EMIT_SOUND (ENT (pev), CHAN_WEAPON, "barnacle/bcl_chew2.wav", 1, ATTN_MEDIUM);
 					break;
+
 				case 2:
 					EMIT_SOUND (ENT (pev), CHAN_WEAPON, "barnacle/bcl_chew3.wav", 1, ATTN_MEDIUM);
 					break;
@@ -308,7 +309,7 @@ void CBarnacle::BarnacleThink (void)
 
 		if ((pTouchEnt != NULL) && m_fTongueExtended)
 			{
-			// tongue is fully extended, and is touching someone.
+			// tongue is fully extended, and is touching someone
 			if (pTouchEnt->FBecomeProne ())
 				{
 				EMIT_SOUND (ENT (pev), CHAN_WEAPON, "barnacle/bcl_alert1.wav", 1, ATTN_MEDIUM);
@@ -356,7 +357,7 @@ void CBarnacle::BarnacleThink (void)
 // =========================================================
 void CBarnacle::Killed (entvars_t *pevAttacker, int iGib)
 	{
-	CBaseMonster *pVictim;
+	CBaseMonster	*pVictim;
 
 	pev->solid = SOLID_NOT;
 	pev->takedamage = DAMAGE_NO;
@@ -374,6 +375,7 @@ void CBarnacle::Killed (entvars_t *pevAttacker, int iGib)
 		case 0:
 			EMIT_SOUND (ENT (pev), CHAN_WEAPON, "barnacle/bcl_die1.wav", 1, ATTN_MEDIUM);
 			break;
+
 		case 1:
 			EMIT_SOUND (ENT (pev), CHAN_WEAPON, "barnacle/bcl_die2.wav", 1, ATTN_MEDIUM);
 			break;
@@ -393,7 +395,6 @@ void CBarnacle::Killed (entvars_t *pevAttacker, int iGib)
 	SetThink (&CBarnacle::WaitTillDead);
 	}
 
-// =========================================================
 // =========================================================
 void CBarnacle::WaitTillDead (void)
 	{
@@ -449,7 +450,7 @@ CBaseEntity *CBarnacle::TongueTouchEnt (float *pflLength)
 	maxs.z = pev->origin.z;
 	mins.z -= length;
 
-	CBaseEntity *pList[10];
+	CBaseEntity	*pList[10];
 	int count = UTIL_EntitiesInBox (pList, 10, mins, maxs, (FL_CLIENT | FL_MONSTER));
 	if (count)
 		{

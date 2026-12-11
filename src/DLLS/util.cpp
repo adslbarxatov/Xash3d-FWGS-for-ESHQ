@@ -1529,7 +1529,6 @@ void UTIL_BubbleTrail (Vector from, Vector to, int count)
 	MESSAGE_END ();
 	}
 
-
 void UTIL_Remove (CBaseEntity *pEntity)
 	{
 	if (!pEntity)
@@ -1539,7 +1538,6 @@ void UTIL_Remove (CBaseEntity *pEntity)
 	pEntity->pev->flags |= FL_KILLME;
 	pEntity->pev->targetname = 0;
 	}
-
 
 BOOL UTIL_IsValidEntity (edict_t *pent)
 	{
