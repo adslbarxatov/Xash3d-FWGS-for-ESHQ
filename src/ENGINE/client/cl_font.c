@@ -97,7 +97,7 @@ void CL_SetFontColor (cl_font_t *font, const rgba_t color)
 qboolean Con_LoadFixedWidthFont (const char *fontname, cl_font_t *font, float scale, convar_t *rendermode, uint texFlags)
 	{
 	/*int font_width, i;*/
-	int font_width;
+	int	font_width;
 
 	if (!rendermode)
 		return false;
@@ -262,13 +262,13 @@ int CL_DrawCharacter (float x, float y, int number, const rgba_t color, cl_font_
 // [FWGS, 01.04.26]
 int CL_DrawString (float x, float y, const char *s, const rgba_t color, cl_font_t *font, int flags)
 	{
-	int draw_len = 0;
+	int	draw_len = 0;
 
 	if (!font || !font->valid)
 		return 0;
 
 	if (FBitSet (flags, FONT_DRAW_UTF8))
-		Con_UtfProcessChar (0); // clear utf state
+		Con_UtfProcessChar (0);	// clear utf state
 
 	if (!FBitSet (flags, FONT_DRAW_NORENDERMODE))
 		CL_SetFontRendermode (font);
@@ -321,8 +321,8 @@ int CL_DrawString (float x, float y, const char *s, const rgba_t color, cl_font_
 // [FWGS, 01.03.25]
 int CL_DrawStringf (cl_font_t *font, float x, float y, const rgba_t color, int flags, const char *fmt, ...)
 	{
-	va_list va;
-	char buf[MAX_VA_STRING];
+	va_list	va;
+	char	buf[MAX_VA_STRING];
 
 	va_start (va, fmt);
 	Q_vsnprintf (buf, sizeof (buf), fmt, va);
@@ -339,7 +339,7 @@ void CL_DrawCharacterLen (cl_font_t *font, int number, int *width, int *height)
 	if (width)
 		{
 		if (number == '\t')
-			*width = CL_CalcTabStop (font, 0); // at least return max tabstop
+			*width = CL_CalcTabStop (font, 0);	// at least return max tabstop
 		else
 			*width = font->charWidths[number & 255];
 		}
@@ -350,7 +350,7 @@ void CL_DrawCharacterLen (cl_font_t *font, int number, int *width, int *height)
 
 void CL_DrawStringLen (cl_font_t *font, const char *s, int *width, int *height, int flags)
 	{
-	int draw_len = 0;
+	int	draw_len = 0;
 
 	if (!font || !font->valid)
 		return;
@@ -370,7 +370,7 @@ void CL_DrawStringLen (cl_font_t *font, const char *s, int *width, int *height, 
 
 	while (*s)
 		{
-		int number;
+		int	number;
 
 		if (*s == '\n')
 			{
@@ -383,6 +383,7 @@ void CL_DrawStringLen (cl_font_t *font, const char *s, int *width, int *height, 
 				if (height)
 					*height += font->charHeight;
 				}
+
 			continue;
 			}
 		else if (*s == '\t')

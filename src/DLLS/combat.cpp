@@ -339,11 +339,11 @@ void CBaseMonster::GibMonster (void)
 				ATTN_MEDIUM, 0, sizeCoeff);
 			break;
 
-		// ESHQ: этот звук пока не удаётся найти
+		/*// ESHQ: этот звук пока не удаётся найти
 		case 1:
 			EMIT_SOUND_DYN (ENT (pev), CHAN_WEAPON, "common/bodysplat2.wav", 1.0f, 
 				ATTN_MEDIUM, 0, sizeCoeff);
-			break;
+			break;*/
 
 		case 2:
 		default:	// Возможные 3.0f и чуть более
